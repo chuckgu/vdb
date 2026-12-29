@@ -1,0 +1,4590 @@
+{
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "rust": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "z3": "Z3 version 4.16.0 - 64 bit"
+  },
+  "domains": {
+    "reservation": {
+      "files": {
+        "reservation.json": "940734a681c8a956fa0e9ce1acb403860f116ba07e39e42e83f7525976115e2b",
+        "reservation.seed.json": "da5454391e2bea6f656a0e3273c0e3550d4a4dd129ebd25a3e986e0f6be18124"
+      },
+      "counts": {
+        "actions": 5,
+        "all_static": 0,
+        "invariants": 13,
+        "guarded": 1,
+        "runtime": 11,
+        "range_static": 9,
+        "range_runtime": 1,
+        "accepted": 7,
+        "rejected": 8,
+        "invalid_models": 2
+      },
+      "plans": {
+        "reserve": {
+          "action": "reserve",
+          "operations": {
+            "Booking": "insert",
+            "Room": "read"
+          },
+          "checks": [
+            {
+              "rule": "fitsRoom",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Booking.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.end",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.guest",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.party",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.start",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.room",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "chronology",
+              "kind": "each",
+              "stage": "runtime"
+            },
+            {
+              "rule": "maxDuration",
+              "kind": "each",
+              "stage": "runtime"
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "fitsRoom"
+              ]
+            },
+            {
+              "rule": "noDoubleBooking",
+              "kind": "pairs",
+              "stage": "runtime"
+            },
+            {
+              "rule": "guestAvailable",
+              "kind": "pairs",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "reschedule": {
+          "action": "reschedule",
+          "operations": {
+            "Booking": "update"
+          },
+          "checks": [
+            {
+              "rule": "activeOnly",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Booking.end",
+              "kind": "range",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Booking.start",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameDuration",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "chronology",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "maxDuration",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDoubleBooking",
+              "kind": "pairs",
+              "stage": "runtime"
+            },
+            {
+              "rule": "guestAvailable",
+              "kind": "pairs",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "cancel": {
+          "action": "cancel",
+          "operations": {
+            "Booking": "update"
+          },
+          "checks": [
+            {
+              "rule": "once",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Booking.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "closed",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "chronology",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "maxDuration",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDoubleBooking",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "guestAvailable",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "resize": {
+          "action": "resize",
+          "operations": {
+            "Room": "update"
+          },
+          "checks": [
+            {
+              "rule": "Room.seats",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "purge": {
+          "action": "purge",
+          "operations": {
+            "Booking": "delete"
+          },
+          "checks": [
+            {
+              "rule": "cancelledOnly",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDoubleBooking",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "guestAvailable",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "cases": [
+        {
+          "action": "reserve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 100,
+            "end": 160,
+            "room": 1,
+            "guest": 1,
+            "party": 2
+          },
+          "revision": 2,
+          "code": "ok"
+        },
+        {
+          "action": "reserve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "start": 160,
+            "end": 220,
+            "room": 1,
+            "guest": 2,
+            "party": 2
+          },
+          "revision": 3,
+          "code": "ok"
+        },
+        {
+          "action": "reserve",
+          "result": "noDoubleBooking",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 105,
+            "end": 140,
+            "room": 1,
+            "guest": 3,
+            "party": 2
+          },
+          "revision": 3,
+          "code": "constraint"
+        },
+        {
+          "action": "reserve",
+          "result": "guestAvailable",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 120,
+            "end": 160,
+            "room": 2,
+            "guest": 1,
+            "party": 2
+          },
+          "revision": 3,
+          "code": "constraint"
+        },
+        {
+          "action": "reserve",
+          "result": "chronology",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 100,
+            "end": 100,
+            "room": 1,
+            "guest": 1,
+            "party": 2
+          },
+          "revision": 3,
+          "code": "guard"
+        },
+        {
+          "action": "reserve",
+          "result": "maxDuration",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 220,
+            "end": 500,
+            "room": 1,
+            "guest": 1,
+            "party": 2
+          },
+          "revision": 3,
+          "code": "guard"
+        },
+        {
+          "action": "reserve",
+          "result": "fitsRoom",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 220,
+            "end": 250,
+            "room": 1,
+            "guest": 1,
+            "party": 5
+          },
+          "revision": 3,
+          "code": "guard"
+        },
+        {
+          "action": "resize",
+          "result": "capacity",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "seats": 1
+          },
+          "revision": 3,
+          "code": "constraint"
+        },
+        {
+          "action": "reschedule",
+          "result": "noDoubleBooking",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 101
+          },
+          "revision": 3,
+          "code": "constraint"
+        },
+        {
+          "action": "reschedule",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 40
+          },
+          "revision": 4,
+          "code": "ok"
+        },
+        {
+          "action": "cancel",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          },
+          "revision": 5,
+          "code": "ok"
+        },
+        {
+          "action": "cancel",
+          "result": "once",
+          "actor": null,
+          "args": {
+            "key": 1
+          },
+          "revision": 5,
+          "code": "guard"
+        },
+        {
+          "action": "reserve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 40,
+            "end": 100,
+            "room": 1,
+            "guest": 1,
+            "party": 2
+          },
+          "revision": 6,
+          "code": "ok"
+        },
+        {
+          "action": "purge",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          },
+          "revision": 7,
+          "code": "ok"
+        },
+        {
+          "action": "resize",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "seats": 2
+          },
+          "revision": 8,
+          "code": "ok"
+        }
+      ],
+      "invalid": [
+        {
+          "path": "reschedule.write.Booking.update.end",
+          "value": "start + 1",
+          "error": "unsafe_action",
+          "condition": "sameDuration"
+        },
+        {
+          "path": "reserve.write.Booking.insert.room",
+          "value": "guest",
+          "error": "unit",
+          "condition": null
+        }
+      ],
+      "reopened": {
+        "revision": 8,
+        "rows": {
+          "Booking": 2,
+          "Room": 2
+        },
+        "references": 6,
+        "sum_rules": 0,
+        "sha256": "f1610006fc4b45c0742f3738cd0848814e0d6f42ac8eecab4b409d65d8e87a0d"
+      }
+    },
+    "hr": {
+      "files": {
+        "hr.json": "1e75361174937bdd3931fb21f6c83b46d877d67a2f9c5fd1dd1cb21590fdb440",
+        "hr.seed.json": "a459ec0c52895c9d9abfe4f50d8101920447adc5029c31f61a1a9ec1e104a9f7"
+      },
+      "counts": {
+        "actions": 5,
+        "all_static": 0,
+        "invariants": 13,
+        "guarded": 1,
+        "runtime": 7,
+        "range_static": 7,
+        "range_runtime": 1,
+        "accepted": 8,
+        "rejected": 6,
+        "invalid_models": 2
+      },
+      "plans": {
+        "submit": {
+          "action": "submit",
+          "operations": {
+            "Leave": "insert"
+          },
+          "checks": [
+            {
+              "rule": "Leave.days",
+              "kind": "range",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Leave.end",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Leave.start",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Leave.status",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Leave.employee",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "pending",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "inOrder",
+              "kind": "each",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "Leave.days"
+              ]
+            },
+            {
+              "rule": "accurateDays",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noOverlap",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "approve": {
+          "action": "approve",
+          "operations": {
+            "Leave": "update",
+            "Employee": "read"
+          },
+          "checks": [
+            {
+              "rule": "onlyPending",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "independentReview",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Leave.status",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noExtension",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "inOrder",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "accurateDays",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "runtime"
+            },
+            {
+              "rule": "noOverlap",
+              "kind": "pairs",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "withdraw": {
+          "action": "withdraw",
+          "operations": {
+            "Leave": "update"
+          },
+          "checks": [
+            {
+              "rule": "openRequest",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Leave.status",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "inOrder",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "accurateDays",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noOverlap",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "setQuota": {
+          "action": "setQuota",
+          "operations": {
+            "Employee": "update"
+          },
+          "checks": [
+            {
+              "rule": "Employee.quota",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "purge": {
+          "action": "purge",
+          "operations": {
+            "Leave": "delete"
+          },
+          "checks": [
+            {
+              "rule": "withdrawnOnly",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noOverlap",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "cases": [
+        {
+          "action": "submit",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 10,
+            "end": 16,
+            "employee": 1
+          },
+          "revision": 2,
+          "code": "ok"
+        },
+        {
+          "action": "approve",
+          "result": "independentReview",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "reviewer": 1
+          },
+          "revision": 2,
+          "code": "guard"
+        },
+        {
+          "action": "approve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "reviewer": 2
+          },
+          "revision": 3,
+          "code": "ok"
+        },
+        {
+          "action": "approve",
+          "result": "onlyPending",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "reviewer": 2
+          },
+          "revision": 3,
+          "code": "guard"
+        },
+        {
+          "action": "submit",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "start": 14,
+            "end": 17,
+            "employee": 1
+          },
+          "revision": 4,
+          "code": "ok"
+        },
+        {
+          "action": "approve",
+          "result": "noOverlap",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "reviewer": 2
+          },
+          "revision": 4,
+          "code": "constraint"
+        },
+        {
+          "action": "submit",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 20,
+            "end": 25,
+            "employee": 1
+          },
+          "revision": 5,
+          "code": "ok"
+        },
+        {
+          "action": "approve",
+          "result": "withinQuota",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "reviewer": 2
+          },
+          "revision": 5,
+          "code": "constraint"
+        },
+        {
+          "action": "setQuota",
+          "result": "withinQuota",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "days": 5
+          },
+          "revision": 5,
+          "code": "constraint"
+        },
+        {
+          "action": "withdraw",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          },
+          "revision": 6,
+          "code": "ok"
+        },
+        {
+          "action": "approve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "reviewer": 2
+          },
+          "revision": 7,
+          "code": "ok"
+        },
+        {
+          "action": "purge",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          },
+          "revision": 8,
+          "code": "ok"
+        },
+        {
+          "action": "setQuota",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "days": 5
+          },
+          "revision": 9,
+          "code": "ok"
+        },
+        {
+          "action": "submit",
+          "result": "Leave.days",
+          "actor": null,
+          "args": {
+            "key": 4,
+            "employee": 1,
+            "start": 20,
+            "end": 10
+          },
+          "revision": 9,
+          "code": "guard"
+        }
+      ],
+      "invalid": [
+        {
+          "path": "approve.write.Leave.update.days",
+          "value": "1",
+          "error": "unsafe_action",
+          "condition": "noExtension"
+        },
+        {
+          "path": "submit.write.Leave.insert.status",
+          "value": "1",
+          "error": "unsafe_action",
+          "condition": "pending"
+        }
+      ],
+      "reopened": {
+        "revision": 9,
+        "rows": {
+          "Employee": 2,
+          "Leave": 2
+        },
+        "references": 6,
+        "sum_rules": 1,
+        "sha256": "7b46d98a8ce9712aac950fc4d819c5bc6895de03cc5faee831c43a605fae9679"
+      }
+    },
+    "health": {
+      "files": {
+        "health.json": "b89760af4d775ad4476d6196bd430704bedbd18c1193894ef9664af54ce7782b",
+        "health.seed.json": "c822899eb5563e3fdd2ed966cea2eb4624d85f27f9b9a46a21b80dca92c6a893"
+      },
+      "counts": {
+        "actions": 5,
+        "all_static": 1,
+        "invariants": 12,
+        "guarded": 1,
+        "runtime": 8,
+        "range_static": 11,
+        "range_runtime": 0,
+        "accepted": 7,
+        "rejected": 7,
+        "invalid_models": 2
+      },
+      "plans": {
+        "record": {
+          "action": "record",
+          "operations": {
+            "Visit": "insert"
+          },
+          "checks": [
+            {
+              "rule": "Visit.day",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Visit.patient",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "prescribe": {
+          "action": "prescribe",
+          "operations": {
+            "Visit": "read",
+            "Prescription": "insert"
+          },
+          "checks": [
+            {
+              "rule": "Prescription.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.drug",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.end",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.start",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.patient",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.visit",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "identified",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "treatmentPeriod",
+              "kind": "each",
+              "stage": "runtime"
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "runtime"
+            },
+            {
+              "rule": "noDuplicate",
+              "kind": "pairs",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "extend": {
+          "action": "extend",
+          "operations": {
+            "Prescription": "update"
+          },
+          "checks": [
+            {
+              "rule": "activeOnly",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "onlyLonger",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Prescription.end",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameDrug",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "treatmentPeriod",
+              "kind": "each",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "onlyLonger"
+              ]
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDuplicate",
+              "kind": "pairs",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "stop": {
+          "action": "stop",
+          "operations": {
+            "Prescription": "update"
+          },
+          "checks": [
+            {
+              "rule": "once",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Prescription.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "treatmentPeriod",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDuplicate",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "correctDate": {
+          "action": "correctDate",
+          "operations": {
+            "Visit": "update"
+          },
+          "checks": [
+            {
+              "rule": "Visit.day",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "cases": [
+        {
+          "action": "record",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 30,
+            "patient": 2,
+            "day": 30
+          },
+          "revision": 2,
+          "code": "ok"
+        },
+        {
+          "action": "prescribe",
+          "result": "afterVisit",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 9,
+            "end": 12,
+            "drug": 7,
+            "visit": 10
+          },
+          "revision": 2,
+          "code": "constraint"
+        },
+        {
+          "action": "prescribe",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 10,
+            "end": 15,
+            "drug": 7,
+            "visit": 10
+          },
+          "revision": 3,
+          "code": "ok"
+        },
+        {
+          "action": "prescribe",
+          "result": "noDuplicate",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "start": 13,
+            "end": 15,
+            "drug": 7,
+            "visit": 10
+          },
+          "revision": 3,
+          "code": "constraint"
+        },
+        {
+          "action": "prescribe",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "start": 15,
+            "end": 18,
+            "drug": 7,
+            "visit": 10
+          },
+          "revision": 4,
+          "code": "ok"
+        },
+        {
+          "action": "prescribe",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 10,
+            "end": 15,
+            "drug": 7,
+            "visit": 20
+          },
+          "revision": 5,
+          "code": "ok"
+        },
+        {
+          "action": "prescribe",
+          "result": "treatmentPeriod",
+          "actor": null,
+          "args": {
+            "key": 4,
+            "start": 15,
+            "end": 12,
+            "drug": 7,
+            "visit": 10
+          },
+          "revision": 5,
+          "code": "guard"
+        },
+        {
+          "action": "extend",
+          "result": "noDuplicate",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "end": 16
+          },
+          "revision": 5,
+          "code": "constraint"
+        },
+        {
+          "action": "extend",
+          "result": "onlyLonger",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "end": 14
+          },
+          "revision": 5,
+          "code": "guard"
+        },
+        {
+          "action": "stop",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 2
+          },
+          "revision": 6,
+          "code": "ok"
+        },
+        {
+          "action": "extend",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "end": 16
+          },
+          "revision": 7,
+          "code": "ok"
+        },
+        {
+          "action": "correctDate",
+          "result": "afterVisit",
+          "actor": null,
+          "args": {
+            "key": 10,
+            "day": 11
+          },
+          "revision": 7,
+          "code": "constraint"
+        },
+        {
+          "action": "correctDate",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 10,
+            "day": 9
+          },
+          "revision": 8,
+          "code": "ok"
+        },
+        {
+          "action": "record",
+          "result": "reference",
+          "actor": null,
+          "args": {
+            "key": 31,
+            "patient": 99,
+            "day": 10
+          },
+          "revision": 8,
+          "code": "reference"
+        }
+      ],
+      "invalid": [
+        {
+          "path": "prescribe.write.Prescription.insert.patient",
+          "value": "1",
+          "error": "unsafe_action",
+          "condition": "identified"
+        },
+        {
+          "path": "extend.write.Prescription.update.drug",
+          "value": "99",
+          "error": "unsafe_action",
+          "condition": "sameDrug"
+        }
+      ],
+      "reopened": {
+        "revision": 8,
+        "rows": {
+          "Patient": 2,
+          "Prescription": 3,
+          "Visit": 3
+        },
+        "references": 17,
+        "sum_rules": 0,
+        "sha256": "e6a47d754eb45fe0be7b4d994ecf906d7c203bf084a82fedcc437d4e87157b7c"
+      }
+    },
+    "logistics": {
+      "files": {
+        "logistics.json": "bdaaf734b5a329e19ee09eab8eff441765a15e8dd1a944f13dfc5f4f6fb88972",
+        "logistics.seed.json": "2ddd114807ca1a5da8b03743f858bfe2b24aa0926f56664999fd7c5931474901"
+      },
+      "counts": {
+        "actions": 5,
+        "all_static": 0,
+        "invariants": 11,
+        "guarded": 2,
+        "runtime": 7,
+        "range_static": 7,
+        "range_runtime": 4,
+        "accepted": 6,
+        "rejected": 7,
+        "invalid_models": 2
+      },
+      "plans": {
+        "ship": {
+          "action": "ship",
+          "operations": {
+            "Stock": "update",
+            "Shipment": "insert"
+          },
+          "checks": [
+            {
+              "rule": "inStock",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Stock.available",
+              "kind": "range",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "inStock"
+              ]
+            },
+            {
+              "rule": "Stock.outbound",
+              "kind": "range",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "inStock"
+              ]
+            },
+            {
+              "rule": "Shipment.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Shipment.qty",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Shipment.sku",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "exactDebit",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "conserved",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinCapacity",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "returnGoods": {
+          "action": "returnGoods",
+          "operations": {
+            "Stock": "update",
+            "Shipment": "update"
+          },
+          "checks": [
+            {
+              "rule": "sameSku",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "onlyOnce",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Stock.available",
+              "kind": "range",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Stock.outbound",
+              "kind": "range",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Shipment.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "restored",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "conserved",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinCapacity",
+              "kind": "each",
+              "stage": "runtime"
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "sameSku",
+                "onlyOnce"
+              ]
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "restock": {
+          "action": "restock",
+          "operations": {
+            "Stock": "update"
+          },
+          "checks": [
+            {
+              "rule": "Stock.available",
+              "kind": "range",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Stock.initial",
+              "kind": "range",
+              "stage": "runtime"
+            },
+            {
+              "rule": "noOutflow",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "conserved",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinCapacity",
+              "kind": "each",
+              "stage": "runtime"
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "resize": {
+          "action": "resize",
+          "operations": {
+            "Stock": "update"
+          },
+          "checks": [
+            {
+              "rule": "Stock.capacity",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "conserved",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinCapacity",
+              "kind": "each",
+              "stage": "runtime"
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "purge": {
+          "action": "purge",
+          "operations": {
+            "Shipment": "delete"
+          },
+          "checks": [
+            {
+              "rule": "inactive",
+              "kind": "require",
+              "stage": "runtime"
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "inactive"
+              ]
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "cases": [
+        {
+          "action": "ship",
+          "result": "inStock",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1,
+            "qty": 11
+          },
+          "revision": 1,
+          "code": "guard"
+        },
+        {
+          "action": "ship",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1,
+            "qty": 5
+          },
+          "revision": 2,
+          "code": "ok"
+        },
+        {
+          "action": "returnGoods",
+          "result": "sameSku",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 2
+          },
+          "revision": 2,
+          "code": "guard"
+        },
+        {
+          "action": "purge",
+          "result": "inactive",
+          "actor": null,
+          "args": {
+            "key": 1
+          },
+          "revision": 2,
+          "code": "guard"
+        },
+        {
+          "action": "resize",
+          "result": "withinCapacity",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "capacity": 4
+          },
+          "revision": 2,
+          "code": "guard"
+        },
+        {
+          "action": "resize",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "capacity": 6
+          },
+          "revision": 3,
+          "code": "ok"
+        },
+        {
+          "action": "returnGoods",
+          "result": "withinCapacity",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1
+          },
+          "revision": 3,
+          "code": "guard"
+        },
+        {
+          "action": "resize",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "capacity": 12
+          },
+          "revision": 4,
+          "code": "ok"
+        },
+        {
+          "action": "returnGoods",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1
+          },
+          "revision": 5,
+          "code": "ok"
+        },
+        {
+          "action": "returnGoods",
+          "result": "onlyOnce",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1
+          },
+          "revision": 5,
+          "code": "guard"
+        },
+        {
+          "action": "purge",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          },
+          "revision": 6,
+          "code": "ok"
+        },
+        {
+          "action": "restock",
+          "result": "withinCapacity",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "qty": 3
+          },
+          "revision": 6,
+          "code": "guard"
+        },
+        {
+          "action": "restock",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "qty": 2
+          },
+          "revision": 7,
+          "code": "ok"
+        }
+      ],
+      "invalid": [
+        {
+          "path": "ship.write.Stock.update.available",
+          "value": "Stock.available + qty",
+          "error": "unsafe_action",
+          "condition": "exactDebit"
+        },
+        {
+          "path": "returnGoods.write.Stock.update.available",
+          "value": "Stock.available",
+          "error": "unsafe_action",
+          "condition": "restored"
+        }
+      ],
+      "reopened": {
+        "revision": 7,
+        "rows": {
+          "Shipment": 0,
+          "Stock": 2
+        },
+        "references": 2,
+        "sum_rules": 1,
+        "sha256": "c12a48a6ef8c49a48c9efe19f3f584b77ab5ec286e85dbcdb2050b7e051eec6a"
+      }
+    },
+    "saas": {
+      "files": {
+        "saas.json": "2e0c204d5d653808e08497d366481499c4dc4390b31ae1c8ae36a20e0c4f3aa0",
+        "saas.seed.json": "4ce8ceb8dd1bde0b5e1c03373811a3e7dd3f8090305fa93ae7519dc54f275a29"
+      },
+      "counts": {
+        "actions": 6,
+        "all_static": 1,
+        "invariants": 10,
+        "guarded": 5,
+        "runtime": 11,
+        "range_static": 8,
+        "range_runtime": 0,
+        "accepted": 8,
+        "rejected": 8,
+        "invalid_models": 2
+      },
+      "plans": {
+        "createFolder": {
+          "action": "createFolder",
+          "operations": {
+            "Folder": "insert"
+          },
+          "checks": [
+            {
+              "rule": "Folder.tenant",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Folder.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "upload": {
+          "action": "upload",
+          "operations": {
+            "Folder": "read",
+            "Document": "insert"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Folder.read",
+              "kind": "scope",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Document.size",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Document.title",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Document.tenant",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Document.folder",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Document.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Folder.read"
+              ]
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "runtime"
+            },
+            {
+              "rule": "uniqueTitle",
+              "kind": "pairs",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "move": {
+          "action": "move",
+          "operations": {
+            "Document": "update",
+            "Folder": "read"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Document.read",
+              "kind": "scope",
+              "stage": "runtime"
+            },
+            {
+              "rule": "isolation.Folder.read",
+              "kind": "scope",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Document.folder",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Document.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Document.read"
+              ]
+            },
+            {
+              "rule": "samePayload",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Document.read",
+                "isolation.Folder.read"
+              ]
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "uniqueTitle",
+              "kind": "pairs",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "rename": {
+          "action": "rename",
+          "operations": {
+            "Document": "update"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Document.read",
+              "kind": "scope",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Document.title",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Document.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Document.read"
+              ]
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "uniqueTitle",
+              "kind": "pairs",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "deleteFile": {
+          "action": "deleteFile",
+          "operations": {
+            "Document": "delete"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Document.read",
+              "kind": "scope",
+              "stage": "runtime"
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "uniqueTitle",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "resizePlan": {
+          "action": "resizePlan",
+          "operations": {
+            "Tenant": "update"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Tenant.read",
+              "kind": "scope",
+              "stage": "runtime"
+            },
+            {
+              "rule": "Tenant.quota",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Tenant.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Tenant.read"
+              ]
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "runtime"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "cases": [
+        {
+          "action": "createFolder",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 11
+          },
+          "revision": 2,
+          "code": "ok"
+        },
+        {
+          "action": "upload",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "title": 7,
+            "size": 60,
+            "folder": 10
+          },
+          "revision": 3,
+          "code": "ok"
+        },
+        {
+          "action": "upload",
+          "result": "uniqueTitle",
+          "actor": 1,
+          "args": {
+            "key": 2,
+            "title": 7,
+            "size": 30,
+            "folder": 10
+          },
+          "revision": 3,
+          "code": "constraint"
+        },
+        {
+          "action": "upload",
+          "result": "storageQuota",
+          "actor": 1,
+          "args": {
+            "key": 2,
+            "title": 8,
+            "size": 45,
+            "folder": 10
+          },
+          "revision": 3,
+          "code": "constraint"
+        },
+        {
+          "action": "upload",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 2,
+            "title": 7,
+            "size": 40,
+            "folder": 11
+          },
+          "revision": 4,
+          "code": "ok"
+        },
+        {
+          "action": "upload",
+          "result": "ok",
+          "actor": 2,
+          "args": {
+            "key": 3,
+            "title": 7,
+            "size": 100,
+            "folder": 20
+          },
+          "revision": 5,
+          "code": "ok"
+        },
+        {
+          "action": "upload",
+          "result": "isolation.Folder.read",
+          "actor": 1,
+          "args": {
+            "key": 4,
+            "title": 9,
+            "size": 1,
+            "folder": 20
+          },
+          "revision": 5,
+          "code": "scope"
+        },
+        {
+          "action": "move",
+          "result": "isolation.Folder.read",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "folder": 20
+          },
+          "revision": 5,
+          "code": "scope"
+        },
+        {
+          "action": "move",
+          "result": "uniqueTitle",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "folder": 11
+          },
+          "revision": 5,
+          "code": "constraint"
+        },
+        {
+          "action": "rename",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "title": 8
+          },
+          "revision": 6,
+          "code": "ok"
+        },
+        {
+          "action": "move",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "folder": 11
+          },
+          "revision": 7,
+          "code": "ok"
+        },
+        {
+          "action": "deleteFile",
+          "result": "isolation.Document.read",
+          "actor": 2,
+          "args": {
+            "key": 1
+          },
+          "revision": 7,
+          "code": "scope"
+        },
+        {
+          "action": "resizePlan",
+          "result": "storageQuota",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "quota": 99
+          },
+          "revision": 7,
+          "code": "constraint"
+        },
+        {
+          "action": "deleteFile",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 2
+          },
+          "revision": 8,
+          "code": "ok"
+        },
+        {
+          "action": "resizePlan",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "quota": 60
+          },
+          "revision": 9,
+          "code": "ok"
+        },
+        {
+          "action": "rename",
+          "result": "scope",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "title": 9
+          },
+          "revision": 9,
+          "code": "scope"
+        }
+      ],
+      "invalid": [
+        {
+          "path": "createFolder.write.Folder.insert.tenant",
+          "value": "actor + 1",
+          "error": "unsafe_action",
+          "condition": "isolation.Folder.write"
+        },
+        {
+          "path": "move.write.Document.update.size",
+          "value": "1",
+          "error": "unsafe_action",
+          "condition": "samePayload"
+        }
+      ],
+      "reopened": {
+        "revision": 9,
+        "rows": {
+          "Document": 2,
+          "Folder": 3,
+          "Tenant": 2
+        },
+        "references": 14,
+        "sum_rules": 1,
+        "sha256": "d0870a18909078e48ab502b86e8ab90bdc89b3a16f970f4618ae08485509d7cb"
+      }
+    }
+  },
+  "totals": {
+    "actions": 26,
+    "all_static": 2,
+    "invariants": 59,
+    "guarded": 10,
+    "runtime": 44,
+    "range_static": 42,
+    "range_runtime": 6,
+    "accepted": 36,
+    "rejected": 36,
+    "invalid_models": 10
+  },
+  "throughput": {
+    "reservation": {
+      "modes": {
+        "off": {
+          "median": 2808.5015419000692,
+          "low": 1702.9425432463256,
+          "high": 3587.2820258491415,
+          "tps": [
+            1899.398948063399,
+            2694.73610459854,
+            1702.9425432463256,
+            1942.4551506075013,
+            2991.3477836048733,
+            3161.0631047061242,
+            2437.1278066727805,
+            3253.7831785739295,
+            3587.2820258491415,
+            2496.592013743479,
+            2922.266979201598,
+            3209.041863208816
+          ]
+        },
+        "verified": {
+          "median": 2573.620142343685,
+          "low": 1563.5775521690553,
+          "high": 3259.8569638433346,
+          "tps": [
+            2266.1673379390704,
+            2594.336905069777,
+            1933.336216051752,
+            1563.5775521690553,
+            3167.95400685174,
+            2798.4914629740506,
+            2418.953932757824,
+            3188.0630021191446,
+            3127.4810509771387,
+            1578.9995786394393,
+            2552.9033796175936,
+            3259.8569638433346
+          ]
+        },
+        "recheck": {
+          "median": 2696.5353698299996,
+          "low": 1612.7612895358718,
+          "high": 3295.5643493246544,
+          "tps": [
+            2208.5535444065017,
+            2478.0935641590154,
+            1612.7612895358718,
+            1897.3771688234694,
+            2971.3546554441905,
+            2976.6354696277895,
+            2378.4342535040214,
+            3102.3792170452857,
+            3295.5643493246544,
+            2153.599572734818,
+            2914.9771755009833,
+            3230.087511482372
+          ]
+        }
+      },
+      "vs_off_pct": -8.363228435241554,
+      "vs_recheck_pct": -4.55826498185572
+    },
+    "hr": {
+      "modes": {
+        "off": {
+          "median": 2559.5641156787106,
+          "low": 1910.0466798994103,
+          "high": 3632.642894998429,
+          "tps": [
+            3632.642894998429,
+            2004.9047017497892,
+            3146.486523758001,
+            3077.2936220344964,
+            2749.099975810068,
+            2580.3283947662153,
+            2283.4815912002614,
+            1910.0466798994103,
+            2318.196832128489,
+            2850.6090766132256,
+            2421.165289767095,
+            2538.7998365912063
+          ]
+        },
+        "verified": {
+          "median": 2372.009041293754,
+          "low": 1722.7238386787742,
+          "high": 3182.068118051578,
+          "tps": [
+            2329.8903096136623,
+            1722.7238386787742,
+            2930.9531551252753,
+            2744.9461449072082,
+            2341.7170911331773,
+            2530.6318737032016,
+            2298.2365352762745,
+            1924.777929185009,
+            2286.14304639944,
+            3182.068118051578,
+            2423.732545279419,
+            2402.3009914543304
+          ]
+        },
+        "recheck": {
+          "median": 2475.6355922150974,
+          "low": 1828.8391749810248,
+          "high": 3262.9973021385354,
+          "tps": [
+            3219.4255982171694,
+            2135.3165322884356,
+            3103.5542080598493,
+            3262.9973021385354,
+            2546.3807420168732,
+            2736.005393863634,
+            2404.8904424133216,
+            1828.8391749810248,
+            2170.4566612836798,
+            2637.208824331482,
+            2294.1060025731626,
+            2317.599229617945
+          ]
+        }
+      },
+      "vs_off_pct": -7.327617746946857,
+      "vs_recheck_pct": -4.18585640177449
+    },
+    "health": {
+      "modes": {
+        "off": {
+          "median": 2728.9333260189724,
+          "low": 1961.9680514808563,
+          "high": 3206.5007661303134,
+          "tps": [
+            2084.310421692148,
+            2217.9797647410232,
+            1961.9680514808563,
+            2958.4384924034734,
+            2978.945788632532,
+            2782.8169834537835,
+            2545.5651690636114,
+            2883.330069626452,
+            3206.5007661303134,
+            2889.0853174317976,
+            2585.5695940463165,
+            2675.049668584161
+          ]
+        },
+        "verified": {
+          "median": 2403.077845439975,
+          "low": 1692.2438677301825,
+          "high": 2829.9310904409867,
+          "tps": [
+            1909.532914424909,
+            2135.02094878107,
+            1692.2438677301825,
+            2619.8498944722414,
+            2566.22282517469,
+            2829.9310904409867,
+            2335.1068195982853,
+            2816.401276159825,
+            2662.8024318168027,
+            2471.0488712816646,
+            2163.525390252231,
+            2183.322075152453
+          ]
+        },
+        "recheck": {
+          "median": 2296.0940803287695,
+          "low": 1755.0944736503895,
+          "high": 2580.5657585999616,
+          "tps": [
+            1907.9926587597463,
+            2037.0281751392902,
+            1755.0944736503895,
+            2398.270959057471,
+            2222.407808707637,
+            2537.81458562076,
+            2368.556589678945,
+            2580.5657585999616,
+            2370.8034078570277,
+            2426.398487625823,
+            2223.6315709785936,
+            2131.839287064976
+          ]
+        }
+      },
+      "vs_off_pct": -11.940763721565972,
+      "vs_recheck_pct": 4.659380729551255
+    },
+    "logistics": {
+      "modes": {
+        "off": {
+          "median": 2818.981714892132,
+          "low": 1627.5927735669218,
+          "high": 3592.944030549456,
+          "tps": [
+            3271.9325649245147,
+            3551.3057934069843,
+            3539.078295167369,
+            3516.20284814903,
+            1998.5770027647764,
+            1627.5927735669218,
+            2486.533969694791,
+            2420.0307533600794,
+            3151.4294600894727,
+            3592.944030549456,
+            2211.012325754595,
+            2107.0049659939687
+          ]
+        },
+        "verified": {
+          "median": 2844.104631309073,
+          "low": 1658.9552644114508,
+          "high": 3737.957789345286,
+          "tps": [
+            3408.867610709645,
+            3737.957789345286,
+            3509.6855095573237,
+            3480.116758461015,
+            1740.5963432654526,
+            1658.9552644114508,
+            2428.7479049361255,
+            2822.043356933455,
+            2866.1659056846906,
+            3640.492354596318,
+            2174.692930172674,
+            2491.271701462115
+          ]
+        },
+        "recheck": {
+          "median": 2405.429277898892,
+          "low": 1603.151642493777,
+          "high": 3606.6567387178375,
+          "tps": [
+            3092.1067954904925,
+            3452.573643474487,
+            2456.77187526712,
+            3368.616476711129,
+            1807.4766993836502,
+            1603.151642493777,
+            2111.2377756033984,
+            2354.0866805306637,
+            2958.744776876414,
+            3606.6567387178375,
+            2182.1570794916606,
+            2154.110531214708
+          ]
+        }
+      },
+      "vs_off_pct": 0.8912053698050482,
+      "vs_recheck_pct": 18.236884261812826
+    },
+    "saas": {
+      "modes": {
+        "off": {
+          "median": 3337.199615307485,
+          "low": 3131.223561648402,
+          "high": 3748.2099735123566,
+          "tps": [
+            3364.82255200813,
+            3167.006339093084,
+            3303.8588684412434,
+            3145.86885116892,
+            3353.0412846307986,
+            3323.412801874391,
+            3415.546972096262,
+            3748.2099735123566,
+            3177.143497299449,
+            3350.98642874058,
+            3573.173767055339,
+            3131.223561648402
+          ]
+        },
+        "verified": {
+          "median": 3138.2830491208083,
+          "low": 2878.6072218782847,
+          "high": 3632.094412056798,
+          "tps": [
+            3168.365847243924,
+            2926.9033778431494,
+            2933.8440850276606,
+            2914.7032917250963,
+            3207.9447826823543,
+            3228.1411184411913,
+            3108.200250997693,
+            3302.6051581626857,
+            2980.0792412382993,
+            3632.094412056798,
+            3333.103791849543,
+            2878.6072218782847
+          ]
+        },
+        "recheck": {
+          "median": 3145.509859771768,
+          "low": 2541.6269431279898,
+          "high": 3442.555997779067,
+          "tps": [
+            3168.234005367607,
+            3107.5913305210142,
+            2870.3209619808945,
+            2976.416041946135,
+            3122.7857141759287,
+            3189.0726823174477,
+            3189.9469353988725,
+            3442.555997779067,
+            2937.104331556185,
+            3417.978883130094,
+            3332.7498851275323,
+            2541.6269431279898
+          ]
+        }
+      },
+      "vs_off_pct": -5.960583396757613,
+      "vs_recheck_pct": -0.2297500555755394
+    },
+    "combined": {
+      "modes": {
+        "off": {
+          "median": 2668.4930395328593,
+          "low": 2500.0477694674387,
+          "high": 3022.8590252616314,
+          "tps": [
+            2653.4190225892776,
+            2606.782157190357,
+            2500.0477694674387,
+            2808.887256665311,
+            2728.7589260538048,
+            2527.109882214429,
+            2582.6019248313737,
+            2691.4783985879317,
+            3022.8590252616314,
+            2986.4627772027457,
+            2667.903048900656,
+            2669.0830301650626
+          ]
+        },
+        "verified": {
+          "median": 2483.718639799863,
+          "low": 2409.4835586228905,
+          "high": 2751.5342712736606,
+          "tps": [
+            2496.0819297708094,
+            2446.7893112460065,
+            2409.4835586228905,
+            2480.1576905444326,
+            2476.942394811165,
+            2477.18033090949,
+            2487.2795890552934,
+            2709.4132373616267,
+            2751.5342712736606,
+            2628.436952886827,
+            2467.4762913889945,
+            2590.89001750547
+          ]
+        },
+        "recheck": {
+          "median": 2524.5275612346577,
+          "low": 2205.103775741139,
+          "high": 2738.9804798809923,
+          "tps": [
+            2595.3157872584884,
+            2532.6797688993292,
+            2205.103775741139,
+            2654.9009770366765,
+            2435.8068849066076,
+            2459.6276335905627,
+            2444.2673825922434,
+            2535.606056558135,
+            2681.7974423306696,
+            2738.9804798809923,
+            2516.3753535699866,
+            2417.9982597250932
+          ]
+        }
+      },
+      "vs_off_pct": -6.92429760901091,
+      "vs_recheck_pct": -1.616497362177205
+    }
+  },
+  "samples": [
+    {
+      "domain": "reservation",
+      "round": 1,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 404338436,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 1,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 338898186,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 1,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 347738909,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 2,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 285000078,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 2,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 296029401,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 2,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 309915659,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 3,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 450984094,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 3,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 397240787,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 3,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 476201906,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 4,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 395375924,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 4,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 491181265,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 4,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 404769285,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 5,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 256740458,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 5,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 242427762,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 5,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 258467968,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 6,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 242956238,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 6,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 274433569,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 6,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 258009423,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 7,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 315125041,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 7,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 317492611,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 7,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 322901505,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 8,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 236032937,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 8,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 240898627,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 8,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 247551942,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 9,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 214089663,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 9,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 245565037,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 9,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 233040511,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 10,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 307619345,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 10,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 486383917,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 10,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 356612255,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 11,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 262809663,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 11,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 300833947,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 11,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 263466900,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 12,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 239323771,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 12,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 235593159,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "reservation",
+      "round": 12,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 237764456,
+      "sha256": "ec45edc7807f435d11b113bc752c5c89288367b0404e8315e4187d7af9fe674e",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 1,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 211416322,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 1,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 329629252,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 1,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 238551871,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 2,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 383060601,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 2,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 445805638,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 2,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 359665646,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 3,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 244081770,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 3,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 262030800,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 3,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 247458220,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 4,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 249569945,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 4,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 279786910,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 4,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 235366422,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 5,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 279364158,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 5,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 327964468,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 5,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 301604543,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 6,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 297636534,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 6,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 303481517,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 6,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 280701201,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 7,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 336328527,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 7,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 334169259,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 7,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 319349267,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 8,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 402084414,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 8,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 399007069,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 8,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 419938511,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 9,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 331291972,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 9,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 335936984,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 9,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 353842587,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 10,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 269416107,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 10,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 241352470,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 10,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 291216984,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 11,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 317202631,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 11,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 316866645,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 11,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 334770930,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 12,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 302505140,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 12,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 319693495,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "hr",
+      "round": 12,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 331377397,
+      "sha256": "36b56f87ff51ed883f1a604db083333540fec91503ded534fec1b317f0d31b0f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 1,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 368467188,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 1,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 402192596,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 1,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 402517272,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 2,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 346261049,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 2,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 359715440,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 2,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 377019822,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 3,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 391443683,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 3,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 453835298,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 3,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 437583282,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 4,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 259596406,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 4,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 293146566,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 4,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 320230705,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 5,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 257809324,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 5,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 299272531,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 5,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 345571140,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 6,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 275979342,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 6,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 271384700,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 6,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 302622581,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 7,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 301701174,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 7,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 328892877,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 7,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 324248111,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 8,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 266358683,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 8,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 272688415,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 8,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 297609157,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 9,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 239513431,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 9,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 288417943,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 9,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 323940820,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 10,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 265828079,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 10,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 310799195,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 10,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 316518496,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 11,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 297033196,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 11,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 354976190,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 11,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 345380957,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 12,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 287097473,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 12,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 351757539,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "health",
+      "round": 12,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 360252297,
+      "sha256": "d3709860de102a283b09e36595cb5aed603a1d8c45495484f56bd1e90ca4939f",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 1,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 234723664,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 1,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 225294757,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 1,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 248374345,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 2,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 216258482,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 2,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 205459784,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 2,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 222442757,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 3,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 217005654,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 3,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 218823025,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 3,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 312605337,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 4,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 218417433,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 4,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 220682251,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 4,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 227986773,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 5,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 384273410,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 5,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 441228090,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 5,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 424901743,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 6,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 471862503,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 6,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 462941959,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 6,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 479056366,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 7,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 308863667,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 7,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 316212316,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 7,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 363767648,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 8,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 317351339,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 8,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 272143232,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 8,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 326241173,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 9,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 243698934,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 9,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 267953784,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 9,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 259569533,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 10,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 213752286,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 10,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 210960476,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 10,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 212939588,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 11,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 347352202,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 11,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 353153307,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 11,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 351945333,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 12,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 364498429,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 12,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 308276291,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "logistics",
+      "round": 12,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 356527666,
+      "sha256": "6c1351b9dbcdba71451c181ee15fd8916c1f8c46b0be1d411724db5e3cd861a7",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 1,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 228243834,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 1,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 242396250,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 1,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 242406337,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 2,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 242500304,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 2,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 262393356,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 2,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 247136743,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 3,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 232455450,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 3,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 261772602,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 3,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 267565896,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 4,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 244129694,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 4,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 263491657,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 4,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 258028444,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 5,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 229045793,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 5,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 239405617,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 5,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 245934262,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 6,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 231087754,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 6,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 237907815,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 6,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 240822357,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 7,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 224854176,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 7,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 247088327,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 7,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 240756356,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 8,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 204897806,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 8,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 232543693,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 8,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 223090053,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 9,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 241726570,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 9,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 257711268,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 9,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 261482029,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 10,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 229186246,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 10,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 211448248,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 10,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 224694191,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 11,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 214934971,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 11,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 230415867,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 11,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 230440335,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 12,
+      "block_size": 8,
+      "mode": "off",
+      "operations": 768,
+      "ns": 245271532,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 12,
+      "block_size": 8,
+      "mode": "verified",
+      "operations": 768,
+      "ns": 266795690,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    },
+    {
+      "domain": "saas",
+      "round": 12,
+      "block_size": 8,
+      "mode": "recheck",
+      "operations": 768,
+      "ns": 302168657,
+      "sha256": "959211ea8afadfb13a10f0bfafed9ded01bb481daa18ae25b9a29eccf07d078b",
+      "revision": 769
+    }
+  ]
+}

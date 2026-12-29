@@ -4,9 +4,13 @@ use serde::{Deserialize, Serialize, Serializer, ser::SerializeSeq};
 use serde_json::json;
 use std::env;
 use std::io::{self, BufRead, Write};
+use vdb_core::vdl::{Model, Store};
 use vdb_core::{Core, Error, Mutation, Result, Row, Transaction, parse};
 
 const USAGE: &str = "vdb init FILE SCHEMA.json | vdb open FILE | vdb audit FILE
+vdb compile MODEL.json | vdb vdl-init FILE MODEL.json SEED.json
+vdb vdl-open FILE [--actor ID] | vdb vdl-audit FILE
+vdl-open accepts JSON Lines with op = run, read, or explain.
 open accepts JSON Lines on stdin. Commands: describe, get, records, scan, ingest,
 txn, begin, stage, commit, rollback, audit. EOF abandons any uncommitted writes.";
 
@@ -151,16 +155,13 @@ fn execute<'a>(
     }
 }
 
-fn session(core: Core) -> Result<()> {
-    let mut pending = None;
+fn session(mut handle: impl FnMut(&str) -> Result<Vec<u8>>) -> Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());
     for line in io::stdin().lock().lines() {
         let line = line.map_err(|e| Error::new("input", e))?;
-        let reply = match execute(&core, &mut pending, &line) {
+        let reply = match handle(&line) {
             Ok(line) => line,
             Err(error) => {
-                // Never let a malformed command turn a batch into a partial commit.
-                drop(pending.take());
                 serde_json::to_vec(&json!({"ok":false,"error":error})).map_err(output_error)?
             }
         };
@@ -172,6 +173,35 @@ fn session(core: Core) -> Result<()> {
     Ok(())
 }
 
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+enum VerifiedRequest {
+    Run {
+        action: String,
+        args: Row,
+        expected_revision: Option<u64>,
+    },
+    Read {
+        table: String,
+    },
+    Explain {},
+}
+fn verified_session(db: Store, actor: Option<i64>) -> Result<()> {
+    session(|line| match parse::<VerifiedRequest>(line)? {
+        VerifiedRequest::Run {
+            action,
+            args,
+            expected_revision,
+        } => reply(db.run(&action, &args, actor, expected_revision)?),
+        VerifiedRequest::Read { table } => reply(db.read(&table, actor)?),
+        VerifiedRequest::Explain {} => reply(db.model().explain()),
+    })
+}
+
+fn input(path: &str) -> Result<String> {
+    std::fs::read_to_string(path).map_err(|e| Error::new("input", e))
+}
+
 fn run() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     match args.as_slice() {
@@ -180,7 +210,34 @@ fn run() -> Result<()> {
             let db = Core::create(file, parse(&text)?)?;
             println!("{}", json!({"ok":true,"value":db.snapshot()?.audit()?}));
         }
-        [cmd, file] if cmd == "open" => session(Core::open(file)?)?,
+        [cmd, file] if cmd == "open" => {
+            let core = Core::open(file)?;
+            let mut pending = None;
+            session(|line| {
+                let result = execute(&core, &mut pending, line);
+                if result.is_err() {
+                    drop(pending.take());
+                }
+                result
+            })?;
+        }
+        [cmd, path] if cmd == "compile" => {
+            let model = Model::compile(&input(path)?)?;
+            println!("{}", json!({"ok":true,"value":model.explain()}));
+        }
+        [cmd, file, path, seed] if cmd == "vdl-init" => {
+            let model = Model::compile(&input(path)?)?;
+            let db = Store::create(file, model, parse(&input(seed)?)?)?;
+            println!("{}", json!({"ok":true,"value":db.audit()?}));
+        }
+        [cmd, file] if cmd == "vdl-open" => verified_session(Store::open(file)?, None)?,
+        [cmd, file, flag, id] if cmd == "vdl-open" && flag == "--actor" => {
+            let actor = id.parse().map_err(|e| Error::new("scope", e))?;
+            verified_session(Store::open(file)?, Some(actor))?;
+        }
+        [cmd, file] if cmd == "vdl-audit" => {
+            println!("{}", json!({"ok":true,"value":Store::open(file)?.audit()?}))
+        }
         [cmd, file] if cmd == "audit" => {
             println!(
                 "{}",

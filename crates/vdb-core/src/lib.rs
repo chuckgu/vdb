@@ -4,6 +4,7 @@
 mod json;
 mod schema;
 mod store;
+pub mod vdl;
 
 pub use json::parse;
 pub use schema::{Row, Schema, SumRule, TableSpec, TypeSpec};
@@ -15,6 +16,10 @@ pub use store::{Audit, Core, Mutation, Receipt, Snapshot, Transaction};
 pub struct Error {
     pub code: &'static str,
     pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub condition: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub counterexample: Option<Box<Row>>,
 }
 
 impl Error {
@@ -22,6 +27,8 @@ impl Error {
         Self {
             code,
             message: message.to_string(),
+            condition: None,
+            counterexample: None,
         }
     }
 }

@@ -1,6 +1,10 @@
 # VDB · 조회 결과의 조건을 다음 연산에 넘기는 데이터베이스
 
-VDB는 정제 타입과 쿼리 간 데이터 흐름을 실험하는 독립형 임베디드 DB다. Rust와 redb로 만든 영속 저장 코어와 Python 및 Z3로 만든 검증 컴파일러 참조 구현이 있다. 두 구현은 별도로 실행한다. SQLite는 조인 실험에서 결과를 대조하는 데만 쓴다.
+VDB는 정제 타입과 쿼리 간 데이터 흐름을 실험하는 독립형 임베디드 DB다. Rust와 redb로 만든 저장 코어가 VDL 선언을 직접 컴파일하고 실행한다. Python 구현은 판정을 대조하는 참조용으로 유지한다. SQLite는 조인 실험에서 결과를 대조하는 데만 쓴다.
+
+**Rust 코어의 VDL 1 검증 · [실행과 설계](RUST_VDL.md) · [조건별 증명과 처리량](results/rust_vdl.html) · [Rust 컴파일러](crates/vdb-core/src/vdl/compiler.rs) · [측정 자료](results/rust_vdl.json)**
+
+기존 5개 도메인 선언을 그대로 사용했다. Python과 조건 판정 161건, 거래 결과 72건, 잘못된 선언 거절 10건이 일치했다. 업무 조건 113건 중 69건을 모델 컴파일 단계에서 증명했다. 같은 redb 저장 경로에서 검증을 활성화하면 처리량 중앙값은 초당 2,668건에서 2,484건으로 6.9% 감소했다. 모델 컴파일과 파일 재개방에는 Z3 실행 파일이 필요하다.
 
 **Rust 독립 실행형 DB 코어 · [설치와 명령](CORE.md) · [복구·처리량 비교](results/core.html) · [Rust 라이브러리](crates/vdb-core/src/lib.rs) · [물류 예제](examples/core/inventory.jsonl)**
 

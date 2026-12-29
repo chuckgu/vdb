@@ -14,6 +14,7 @@ type Key = (u32, i64);
 const META: TableDefinition<&str, &[u8]> = TableDefinition::new("vdb.meta.v1");
 const ROWS: TableDefinition<Key, &[u8]> = TableDefinition::new("vdb.rows.v1");
 const REFS: TableDefinition<Key, u64> = TableDefinition::new("vdb.incoming.v1");
+const VERIFIED: &[u8] = b"vdb-redb/1+vdl/1";
 const FORMAT: &[u8] = b"vdb-redb/1";
 
 #[derive(Debug, Deserialize)]
@@ -139,7 +140,15 @@ fn durable(db: &Database) -> Result<WriteTransaction> {
 impl Core {
     /// Exclusive creation. Never replace an existing path, including an empty file.
     pub fn create(path: impl AsRef<Path>, schema: Schema) -> Result<Self> {
-        let path = path.as_ref();
+        Self::initialize(path.as_ref(), schema, None, vec![])
+    }
+
+    pub(crate) fn initialize(
+        path: &Path,
+        schema: Schema,
+        source: Option<&str>,
+        seed: Vec<Mutation>,
+    ) -> Result<Self> {
         let catalog = schema.compile()?;
         let file = OpenOptions::new()
             .read(true)
@@ -153,17 +162,40 @@ impl Core {
             let mut meta = tx.open_table(META).storage()?;
             let schema = serde_json::to_vec(&catalog.schema).storage()?;
             let state = serde_json::to_vec(&State {
-                revision: 0,
+                // VDL bootstrap publishes revision 1 even with no initial records.
+                revision: u64::from(source.is_some() && seed.is_empty()),
                 counts: vec![0; catalog.tables.len()],
             })
             .storage()?;
-            meta.insert("format", FORMAT).storage()?;
+            if let Some(model) = source {
+                meta.insert("vdl", model.as_bytes()).storage()?;
+                meta.insert("format", VERIFIED).storage()?;
+            } else {
+                meta.insert("format", FORMAT).storage()?;
+            }
             meta.insert("schema", schema.as_slice()).storage()?;
             meta.insert("state", state.as_slice()).storage()?;
             tx.open_table(ROWS).storage()?;
             tx.open_table(REFS).storage()?;
         }
-        tx.commit().storage()?;
+        if seed.is_empty() {
+            tx.commit().storage()?;
+        } else {
+            let state = State {
+                revision: 0,
+                counts: vec![0; catalog.tables.len()],
+            };
+            let mut init = Transaction {
+                tx,
+                catalog: &catalog,
+                state,
+                writes: 0,
+                failed: false,
+                delta: Delta::default(),
+            };
+            init.stage(seed)?;
+            init.commit()?;
+        }
         file.sync_all().storage()?;
         #[cfg(unix)]
         File::open(
@@ -179,22 +211,31 @@ impl Core {
 
     /// Ask redb to verify physical integrity, then rebuild all logical facts.
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
+        Ok(Self::load(path.as_ref(), false)?.0)
+    }
+
+    pub(crate) fn load(path: &Path, verified: bool) -> Result<(Self, Option<String>)> {
         let db = Database::builder()
             .set_check_integrity_on_open(true)
             .open(path)
             .storage()?;
-        let catalog = {
+        let (catalog, source) = {
             let tx = db.begin_read().storage()?;
             let table = tx.open_table(META).storage()?;
-            if meta(&table, "format")? != FORMAT {
+            if meta(&table, "format")? != if verified { VERIFIED } else { FORMAT } {
                 return Err(Error::new("format", "unsupported database"));
             }
             let schema: Schema = serde_json::from_slice(&meta(&table, "schema")?).storage()?;
-            schema.compile()?
+            let source = if verified {
+                Some(String::from_utf8(meta(&table, "vdl")?).storage()?)
+            } else {
+                None
+            };
+            (schema.compile()?, source)
         };
         let core = Self { db, catalog };
         core.snapshot()?.audit()?;
-        Ok(core)
+        Ok((core, source))
     }
     pub fn schema(&self) -> &Schema {
         &self.catalog.schema
