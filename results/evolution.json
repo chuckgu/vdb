@@ -1,0 +1,6038 @@
+{
+  "config": {
+    "accounts": 1000000,
+    "agents": 8,
+    "per_agent": 1024,
+    "partitions": 64,
+    "python": "3.12.14",
+    "z3": "4.16.0",
+    "seed": 94171
+  },
+  "rounds": [
+    {
+      "step": 1,
+      "case": "require_200",
+      "margin": 250,
+      "version": 2,
+      "revision": 8123,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.26438128336257744,
+      "sync_ns": 146629171,
+      "trials": {
+        "full": {
+          "elapsed_ns": 2663429560,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 1,
+            "revision": 8122,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "Reserve.amount": 0,
+                  "Claim.amount": 0,
+                  "Account.balance": 0
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 243625563,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "cushion"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "cushion"
+                ]
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011001,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 1000000,
+              "sum_rows": 1001001,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 2
+            },
+            "validation_ns": 2419634031
+          }
+        },
+        "incremental": {
+          "elapsed_ns": 188345671,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 1,
+            "revision": 8122,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "Reserve.amount": 0,
+                  "Claim.amount": 0,
+                  "Account.balance": 0
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 188132589,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "cushion"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "cushion"
+                ]
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 0,
+              "reused_rows": 1011001,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 3,
+              "retained": 5,
+              "scalar": 0
+            },
+            "validation_ns": 110137
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 185677130,
+        "error": {
+          "code": "ok"
+        },
+        "report": {
+          "version": 2,
+          "revision": 8123,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "stronger",
+            "old_implies_new": {
+              "status": "counterexample",
+              "witness": {
+                "Reserve.amount": 0,
+                "Claim.amount": 0,
+                "Account.balance": 0
+              }
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "covered"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 185358710,
+          "mode": "incremental",
+          "applied": true,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "implication",
+              "value": true,
+              "support": [
+                "cushion"
+              ]
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "implication",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "cushion"
+              ]
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 0,
+            "reused_rows": 1011001,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 0,
+            "reused_sums": 3,
+            "retained": 5,
+            "scalar": 0
+          },
+          "validation_ns": 185861
+        }
+      },
+      "snapshot": {
+        "revision": 8123,
+        "values": {
+          "books": true,
+          "cushion": true,
+          "backing": true,
+          "covered": true,
+          "buffer": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "reads": 1001001,
+        "evaluations": 7
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000250
+      },
+      "blocked_margin": 199
+    },
+    {
+      "step": 2,
+      "case": "require_400",
+      "margin": 240,
+      "version": 2,
+      "revision": 16244,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.24045499238329576,
+      "sync_ns": 24510932,
+      "trials": {
+        "incremental": {
+          "elapsed_ns": 200029398,
+          "error": {
+            "code": "invariant",
+            "message": "Ontology assertion failed before publication",
+            "violations": [
+              "cushion"
+            ]
+          },
+          "report": {
+            "version": 2,
+            "revision": 16244,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "Claim.amount": 0,
+                  "Reserve.amount": 200,
+                  "Account.balance": 0
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [
+              "cushion",
+              "via_books_cushion"
+            ],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 199773911,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": false
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "unchanged_inputs",
+                "value": true,
+                "support": []
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "buffer": {
+                "kind": "derived",
+                "method": "unchanged_inputs",
+                "value": true,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 0,
+              "reused_rows": 1011001,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 3,
+              "retained": 4,
+              "scalar": 1
+            },
+            "validation_ns": 149906
+          }
+        },
+        "full": {
+          "elapsed_ns": 2487775780,
+          "error": {
+            "code": "invariant",
+            "message": "Ontology assertion failed before publication",
+            "violations": [
+              "cushion"
+            ]
+          },
+          "report": {
+            "version": 2,
+            "revision": 16244,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "Claim.amount": 0,
+                  "Reserve.amount": 200,
+                  "Account.balance": 0
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [
+              "cushion",
+              "via_books_cushion"
+            ],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 186232890,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": false
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": true,
+                "support": []
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "buffer": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": true,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011001,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 1000000,
+              "sum_rows": 1001001,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 4
+            },
+            "validation_ns": 2301345321
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 217674440,
+        "error": {
+          "code": "invariant",
+          "message": "Ontology assertion failed before publication",
+          "violations": [
+            "cushion"
+          ]
+        },
+        "report": {
+          "version": 2,
+          "revision": 16244,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "stronger",
+            "old_implies_new": {
+              "status": "counterexample",
+              "witness": {
+                "Claim.amount": 0,
+                "Reserve.amount": 200,
+                "Account.balance": 0
+              }
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "covered"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [],
+          "removed_facts": [],
+          "changed_facts": [
+            "cushion",
+            "via_books_cushion"
+          ],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 217396048,
+          "mode": "incremental",
+          "applied": false,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "scalar",
+              "value": false
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "unchanged_inputs",
+              "value": true,
+              "support": []
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "implication",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "buffer": {
+              "kind": "derived",
+              "method": "unchanged_inputs",
+              "value": true,
+              "support": []
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "refutation",
+              "value": false,
+              "support": [
+                "books",
+                "!cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 0,
+            "reused_rows": 1011001,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 0,
+            "reused_sums": 3,
+            "retained": 4,
+            "scalar": 1
+          },
+          "validation_ns": 137889
+        }
+      },
+      "snapshot": {
+        "revision": 16244,
+        "values": {
+          "books": true,
+          "cushion": true,
+          "backing": true,
+          "covered": true,
+          "buffer": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "reads": 1001001,
+        "evaluations": 7
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000240
+      },
+      "blocked_margin": 199
+    },
+    {
+      "step": 3,
+      "case": "require_100",
+      "margin": 220,
+      "version": 3,
+      "revision": 24366,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.3505683399704072,
+      "sync_ns": 58352803,
+      "trials": {
+        "full": {
+          "elapsed_ns": 2514528116,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 2,
+            "revision": 24365,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "weaker",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "counterexample",
+                "witness": {
+                  "Claim.amount": 0,
+                  "Reserve.amount": 100,
+                  "Account.balance": 0
+                }
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 193010807,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011001,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 1000000,
+              "sum_rows": 1001001,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 3
+            },
+            "validation_ns": 2321352491
+          }
+        },
+        "incremental": {
+          "elapsed_ns": 174477423,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 2,
+            "revision": 24365,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "weaker",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "counterexample",
+                "witness": {
+                  "Claim.amount": 0,
+                  "Reserve.amount": 100,
+                  "Account.balance": 0
+                }
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 174281436,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 0,
+              "reused_rows": 1011001,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 3,
+              "retained": 5,
+              "scalar": 0
+            },
+            "validation_ns": 102515
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 180303056,
+        "error": {
+          "code": "ok"
+        },
+        "report": {
+          "version": 3,
+          "revision": 24366,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "weaker",
+            "old_implies_new": {
+              "status": "proved"
+            },
+            "new_implies_old": {
+              "status": "counterexample",
+              "witness": {
+                "Claim.amount": -100,
+                "Reserve.amount": 0,
+                "Account.balance": -100
+              }
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "buffer",
+              "covered"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 180046468,
+          "mode": "incremental",
+          "applied": true,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "buffer": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "implication",
+              "value": true,
+              "support": [
+                "buffer"
+              ]
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "implication",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 0,
+            "reused_rows": 1011001,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 0,
+            "reused_sums": 3,
+            "retained": 5,
+            "scalar": 0
+          },
+          "validation_ns": 102465
+        }
+      },
+      "snapshot": {
+        "revision": 24366,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "cushion": true,
+          "backing": true,
+          "covered": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "reads": 1001001,
+        "evaluations": 7
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000220
+      },
+      "blocked_margin": 99
+    },
+    {
+      "step": 4,
+      "case": "reserve_cap",
+      "margin": 120,
+      "version": 4,
+      "revision": 32488,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.42765193991524825,
+      "sync_ns": 26940101,
+      "trials": {
+        "incremental": {
+          "elapsed_ns": 204232782,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 3,
+            "revision": 32487,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "stronger",
+                "old_implies_new": {
+                  "status": "counterexample",
+                  "witness": {
+                    "id": 1,
+                    "amount": 1001001
+                  }
+                },
+                "new_implies_old": {
+                  "status": "proved"
+                },
+                "action": "validate"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 202585380,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "reuse",
+                "value": false
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1000,
+              "reused_rows": 1010001,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 3,
+              "retained": 7,
+              "scalar": 0
+            },
+            "validation_ns": 1547921
+          }
+        },
+        "full": {
+          "elapsed_ns": 2571228307,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 3,
+            "revision": 32487,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "stronger",
+                "old_implies_new": {
+                  "status": "counterexample",
+                  "witness": {
+                    "id": 1,
+                    "amount": 1001001
+                  }
+                },
+                "new_implies_old": {
+                  "status": "proved"
+                },
+                "action": "validate"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 187712201,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": false
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011001,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 1000000,
+              "sum_rows": 1001001,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 3
+            },
+            "validation_ns": 2383294111
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 216956117,
+        "error": {
+          "code": "ok"
+        },
+        "report": {
+          "version": 4,
+          "revision": 32488,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "id": 1,
+                  "amount": 1001001
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "action": "validate"
+            }
+          },
+          "aggregate": {
+            "relation": "equivalent",
+            "old_implies_new": {
+              "status": "proved"
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "buffer",
+              "covered"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 215320638,
+          "mode": "incremental",
+          "applied": true,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "buffer": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "reuse",
+              "value": false
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "buffer"
+              ]
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": [
+                "books",
+                "!cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 1000,
+            "reused_rows": 1010001,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 0,
+            "reused_sums": 3,
+            "retained": 7,
+            "scalar": 0
+          },
+          "validation_ns": 1443110
+        }
+      },
+      "snapshot": {
+        "revision": 32488,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "cushion": false,
+          "backing": true,
+          "covered": true,
+          "via_books_buffer": true,
+          "via_books_cushion": false
+        },
+        "reads": 1001001,
+        "evaluations": 7
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000120
+      },
+      "blocked_margin": 99
+    },
+    {
+      "step": 5,
+      "case": "add_guarantee",
+      "margin": 150,
+      "version": 5,
+      "revision": 40610,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.2351391704507316,
+      "sync_ns": 73202570,
+      "trials": {
+        "full": {
+          "elapsed_ns": 2677256950,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 4,
+            "revision": 40609,
+            "added": [
+              "Guarantee"
+            ],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "Claim.amount": 0,
+                  "Reserve.amount": 100,
+                  "Account.balance": 0,
+                  "Guarantee.amount": 0
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "sum",
+                "reads": 64
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [
+              "combined",
+              "guaranteed",
+              "via_books_combined"
+            ],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 247909278,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": false
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": false,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011001,
+              "reused_rows": 0,
+              "new_rows": 64,
+              "references": 1000064,
+              "sum_rows": 1001065,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 5
+            },
+            "validation_ns": 2429140569
+          }
+        },
+        "incremental": {
+          "elapsed_ns": 241742517,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 4,
+            "revision": 40609,
+            "added": [
+              "Guarantee"
+            ],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "Claim.amount": 0,
+                  "Reserve.amount": 100,
+                  "Account.balance": 0,
+                  "Guarantee.amount": 0
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "sum",
+                "reads": 64
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [
+              "combined",
+              "guaranteed",
+              "via_books_combined"
+            ],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 241078703,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "reuse",
+                "value": false
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": false,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 0,
+              "reused_rows": 1011001,
+              "new_rows": 64,
+              "references": 64,
+              "sum_rows": 64,
+              "reused_sums": 3,
+              "retained": 7,
+              "scalar": 2
+            },
+            "validation_ns": 521078
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 228450560,
+        "error": {
+          "code": "ok"
+        },
+        "report": {
+          "version": 5,
+          "revision": 40610,
+          "added": [
+            "Guarantee"
+          ],
+          "tables": {
+            "Account": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "stronger",
+            "old_implies_new": {
+              "status": "counterexample",
+              "witness": {
+                "Claim.amount": 0,
+                "Reserve.amount": 100,
+                "Account.balance": 0,
+                "Guarantee.amount": 0
+              }
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "buffer",
+              "covered"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Guarantee",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "sum",
+              "reads": 64
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [
+            "combined",
+            "guaranteed",
+            "via_books_combined"
+          ],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 228013730,
+          "mode": "incremental",
+          "applied": true,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "buffer": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "guaranteed": {
+              "kind": "root",
+              "method": "scalar",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "reuse",
+              "value": false
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "buffer"
+              ]
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "combined": {
+              "kind": "derived",
+              "method": "scalar",
+              "value": false,
+              "support": []
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_combined": {
+              "kind": "derived",
+              "method": "refutation",
+              "value": false,
+              "support": [
+                "books",
+                "!combined"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": [
+                "books",
+                "!cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 0,
+            "reused_rows": 1011001,
+            "new_rows": 64,
+            "references": 64,
+            "sum_rows": 64,
+            "reused_sums": 3,
+            "retained": 7,
+            "scalar": 2
+          },
+          "validation_ns": 300645
+        }
+      },
+      "snapshot": {
+        "revision": 40610,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false
+        },
+        "reads": 1001065,
+        "evaluations": 10
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000150,
+        "Guarantee_amount": 64
+      },
+      "blocked_margin": 99
+    },
+    {
+      "step": 6,
+      "case": "sum_held",
+      "margin": 210,
+      "version": 6,
+      "revision": 48732,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.40186360494447787,
+      "sync_ns": 35302971,
+      "trials": {
+        "incremental": {
+          "elapsed_ns": 282996659,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 5,
+            "revision": 48731,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "sum",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [
+              "holds"
+            ],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 243150708,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "holds": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "guaranteed",
+                  "cushion"
+                ]
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 0,
+              "reused_rows": 1011065,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 1000000,
+              "reused_sums": 4,
+              "retained": 10,
+              "scalar": 1
+            },
+            "validation_ns": 39645057
+          }
+        },
+        "full": {
+          "elapsed_ns": 2668735355,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 5,
+            "revision": 48731,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "sum",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 64
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [
+              "holds"
+            ],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 226554446,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "holds": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "guaranteed",
+                  "cushion"
+                ]
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011065,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 1000064,
+              "sum_rows": 2001065,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 5
+            },
+            "validation_ns": 2441844250
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 317836324,
+        "error": {
+          "code": "ok"
+        },
+        "report": {
+          "version": 6,
+          "revision": 48732,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Guarantee": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "equivalent",
+            "old_implies_new": {
+              "status": "proved"
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "buffer",
+              "covered",
+              "guaranteed"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Account",
+              "expr": "held",
+              "unit": "KRW",
+              "action": "sum",
+              "reads": 1000000
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Guarantee",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [
+            "holds"
+          ],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 283076594,
+          "mode": "incremental",
+          "applied": true,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "buffer": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "guaranteed": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "holds": {
+              "kind": "root",
+              "method": "scalar",
+              "value": true
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "buffer"
+              ]
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "combined": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "guaranteed",
+                "cushion"
+              ]
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_combined": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "combined"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 0,
+            "reused_rows": 1011065,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 1000000,
+            "reused_sums": 4,
+            "retained": 10,
+            "scalar": 1
+          },
+          "validation_ns": 34530002
+        }
+      },
+      "snapshot": {
+        "revision": 48732,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": true,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": true,
+          "via_books_buffer": true,
+          "via_books_combined": true,
+          "via_books_cushion": true
+        },
+        "reads": 2001065,
+        "evaluations": 11
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000210,
+        "Guarantee_amount": 64,
+        "Account_held": 9500000
+      },
+      "blocked_margin": 99
+    },
+    {
+      "step": 7,
+      "case": "held_19",
+      "margin": 160,
+      "version": 7,
+      "revision": 56854,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.4192836784134351,
+      "sync_ns": 63609551,
+      "trials": {
+        "full": {
+          "elapsed_ns": 2884049861,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 6,
+            "revision": 56853,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "stronger",
+                "old_implies_new": {
+                  "status": "counterexample",
+                  "witness": {
+                    "id": 1,
+                    "balance": 20,
+                    "held": 20,
+                    "owner": 1
+                  }
+                },
+                "new_implies_old": {
+                  "status": "proved"
+                },
+                "action": "validate"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 64
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 280486321,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": false
+              },
+              "holds": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": false,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011065,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 1000064,
+              "sum_rows": 2001065,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 6
+            },
+            "validation_ns": 2603348645
+          }
+        },
+        "incremental": {
+          "elapsed_ns": 2480282461,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 6,
+            "revision": 56853,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "stronger",
+                "old_implies_new": {
+                  "status": "counterexample",
+                  "witness": {
+                    "id": 1,
+                    "balance": 20,
+                    "held": 20,
+                    "owner": 1
+                  }
+                },
+                "new_implies_old": {
+                  "status": "proved"
+                },
+                "action": "validate"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 246791548,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "reuse",
+                "value": false
+              },
+              "holds": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": [
+                  "books",
+                  "!combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1000000,
+              "reused_rows": 11065,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 5,
+              "retained": 11,
+              "scalar": 0
+            },
+            "validation_ns": 2233293675
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 2464394141,
+        "error": {
+          "code": "ok"
+        },
+        "report": {
+          "version": 7,
+          "revision": 56854,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "id": 1,
+                  "balance": 20,
+                  "held": 20,
+                  "owner": 1
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "action": "validate"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Guarantee": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "equivalent",
+            "old_implies_new": {
+              "status": "proved"
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "buffer",
+              "covered",
+              "guaranteed"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Account",
+              "expr": "held",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Guarantee",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 277437871,
+          "mode": "incremental",
+          "applied": true,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "buffer": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "guaranteed": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "reuse",
+              "value": false
+            },
+            "holds": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "buffer"
+              ]
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "combined": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": []
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_combined": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": [
+                "books",
+                "!combined"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": [
+                "books",
+                "!cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 1000000,
+            "reused_rows": 11065,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 0,
+            "reused_sums": 5,
+            "retained": 11,
+            "scalar": 0
+          },
+          "validation_ns": 2186501742
+        }
+      },
+      "snapshot": {
+        "revision": 56854,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false
+        },
+        "reads": 2001065,
+        "evaluations": 11
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000160,
+        "Guarantee_amount": 64,
+        "Account_held": 9500000
+      },
+      "blocked_margin": 99
+    },
+    {
+      "step": 8,
+      "case": "held_10",
+      "margin": 180,
+      "version": 7,
+      "revision": 64975,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.5534931697539995,
+      "sync_ns": 26606129,
+      "trials": {
+        "incremental": {
+          "elapsed_ns": 226499271,
+          "error": {
+            "code": "row_invariant",
+            "message": "Existing row violates proposed ontology",
+            "table": "Account",
+            "key": 11,
+            "violation": {
+              "code": "input",
+              "message": "Input outside declared type",
+              "field": "held",
+              "expected": "Property_Account_held"
+            }
+          },
+          "report": {
+            "version": 7,
+            "revision": 64975,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "stronger",
+                "old_implies_new": {
+                  "status": "counterexample",
+                  "witness": {
+                    "id": 1,
+                    "balance": 11,
+                    "held": 11,
+                    "owner": 1
+                  }
+                },
+                "new_implies_old": {
+                  "status": "proved"
+                },
+                "action": "validate"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse"
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "reuse"
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse"
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse"
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse"
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 226258998,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {},
+            "work": {
+              "validated_rows": 11,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 0
+            },
+            "validation_ns": 67622
+          }
+        },
+        "full": {
+          "elapsed_ns": 230798899,
+          "error": {
+            "code": "row_invariant",
+            "message": "Existing row violates proposed ontology",
+            "table": "Account",
+            "key": 11,
+            "violation": {
+              "code": "input",
+              "message": "Input outside declared type",
+              "field": "held",
+              "expected": "Property_Account_held"
+            }
+          },
+          "report": {
+            "version": 7,
+            "revision": 64975,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "stronger",
+                "old_implies_new": {
+                  "status": "counterexample",
+                  "witness": {
+                    "id": 1,
+                    "balance": 11,
+                    "held": 11,
+                    "owner": 1
+                  }
+                },
+                "new_implies_old": {
+                  "status": "proved"
+                },
+                "action": "validate"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse"
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "reuse"
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse"
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse"
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse"
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 230530053,
+            "mode": "full",
+            "applied": false,
+            "proofs": {},
+            "work": {
+              "validated_rows": 11,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 0
+            },
+            "validation_ns": 83116
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 238923517,
+        "error": {
+          "code": "row_invariant",
+          "message": "Existing row violates proposed ontology",
+          "table": "Account",
+          "key": 11,
+          "violation": {
+            "code": "input",
+            "message": "Input outside declared type",
+            "field": "held",
+            "expected": "Property_Account_held"
+          }
+        },
+        "report": {
+          "version": 7,
+          "revision": 64975,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "id": 1,
+                  "balance": 11,
+                  "held": 11,
+                  "owner": 1
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "action": "validate"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Guarantee": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "equivalent",
+            "old_implies_new": {
+              "status": "proved"
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "buffer",
+              "covered",
+              "guaranteed"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse"
+            },
+            {
+              "table": "Account",
+              "expr": "held",
+              "unit": "KRW",
+              "action": "reuse"
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse"
+            },
+            {
+              "table": "Guarantee",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse"
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse"
+            }
+          ],
+          "added_facts": [],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 238600328,
+          "mode": "incremental",
+          "applied": false,
+          "proofs": {},
+          "work": {
+            "validated_rows": 11,
+            "reused_rows": 0,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 0,
+            "reused_sums": 0
+          },
+          "validation_ns": 153292
+        }
+      },
+      "snapshot": {
+        "revision": 64975,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false
+        },
+        "reads": 2001065,
+        "evaluations": 11
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000180,
+        "Guarantee_amount": 64,
+        "Account_held": 9500000
+      },
+      "blocked_margin": 99
+    },
+    {
+      "step": 9,
+      "case": "held_99",
+      "margin": 110,
+      "version": 8,
+      "revision": 73097,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.38227276684262157,
+      "sync_ns": 79381195,
+      "trials": {
+        "full": {
+          "elapsed_ns": 2916310416,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 7,
+            "revision": 73096,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "weaker",
+                "old_implies_new": {
+                  "status": "proved"
+                },
+                "new_implies_old": {
+                  "status": "counterexample",
+                  "witness": {
+                    "id": 1,
+                    "balance": 20,
+                    "held": 20,
+                    "owner": 1
+                  }
+                },
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 64
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 254837735,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": false
+              },
+              "holds": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": false,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011065,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 1000064,
+              "sum_rows": 2001065,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 6
+            },
+            "validation_ns": 2661241332
+          }
+        },
+        "incremental": {
+          "elapsed_ns": 270214953,
+          "error": {
+            "code": "ok"
+          },
+          "report": {
+            "version": 7,
+            "revision": 73096,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "weaker",
+                "old_implies_new": {
+                  "status": "proved"
+                },
+                "new_implies_old": {
+                  "status": "counterexample",
+                  "witness": {
+                    "id": 1,
+                    "balance": 20,
+                    "held": 20,
+                    "owner": 1
+                  }
+                },
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "equivalent",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "buffer",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 269932315,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "buffer": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "reuse",
+                "value": false
+              },
+              "holds": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "buffer"
+                ]
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": [
+                  "books",
+                  "!combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 0,
+              "reused_rows": 1011065,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 5,
+              "retained": 11,
+              "scalar": 0
+            },
+            "validation_ns": 152520
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 249078673,
+        "error": {
+          "code": "ok"
+        },
+        "report": {
+          "version": 8,
+          "revision": 73097,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "weaker",
+              "old_implies_new": {
+                "status": "proved"
+              },
+              "new_implies_old": {
+                "status": "counterexample",
+                "witness": {
+                  "id": 1,
+                  "balance": 20,
+                  "held": 20,
+                  "owner": 1
+                }
+              },
+              "action": "reuse"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Guarantee": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "equivalent",
+            "old_implies_new": {
+              "status": "proved"
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "buffer",
+              "covered",
+              "guaranteed"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Account",
+              "expr": "held",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Guarantee",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 248724948,
+          "mode": "incremental",
+          "applied": true,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "buffer": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "guaranteed": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "reuse",
+              "value": false
+            },
+            "holds": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "buffer"
+              ]
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "combined": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": []
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_combined": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": [
+                "books",
+                "!combined"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": [
+                "books",
+                "!cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 0,
+            "reused_rows": 1011065,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 0,
+            "reused_sums": 5,
+            "retained": 11,
+            "scalar": 0
+          },
+          "validation_ns": 153902
+        }
+      },
+      "snapshot": {
+        "revision": 73097,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false
+        },
+        "reads": 2001065,
+        "evaluations": 11
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000110,
+        "Guarantee_amount": 64,
+        "Account_held": 9500000
+      },
+      "blocked_margin": 99
+    },
+    {
+      "step": 10,
+      "case": "require_200",
+      "margin": 140,
+      "version": 8,
+      "revision": 81218,
+      "commits": 8120,
+      "rejected": 72,
+      "active": 8,
+      "peak": 5,
+      "overlap": 0.3905804845497145,
+      "sync_ns": 37794280,
+      "trials": {
+        "incremental": {
+          "elapsed_ns": 309023845,
+          "error": {
+            "code": "invariant",
+            "message": "Ontology assertion failed before publication",
+            "violations": [
+              "cushion"
+            ]
+          },
+          "report": {
+            "version": 8,
+            "revision": 81218,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "Claim.amount": 0,
+                  "Reserve.amount": 100,
+                  "Account.balance": 0,
+                  "Guarantee.amount": 64
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 0
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 308720476,
+            "mode": "incremental",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "reuse",
+                "value": false
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "holds": {
+                "kind": "root",
+                "method": "reuse",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "unchanged_inputs",
+                "value": true,
+                "support": []
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "buffer": {
+                "kind": "derived",
+                "method": "unchanged_inputs",
+                "value": true,
+                "support": []
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "unchanged_inputs",
+                "value": false,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": [
+                  "books",
+                  "!combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "reuse",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 0,
+              "reused_rows": 1011065,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 5,
+              "retained": 10,
+              "scalar": 0
+            },
+            "validation_ns": 153052
+          }
+        },
+        "full": {
+          "elapsed_ns": 2986219062,
+          "error": {
+            "code": "invariant",
+            "message": "Ontology assertion failed before publication",
+            "violations": [
+              "cushion"
+            ]
+          },
+          "report": {
+            "version": 8,
+            "revision": 81218,
+            "added": [],
+            "tables": {
+              "Account": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Claim": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Customer": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Guarantee": {
+                "relation": "identical",
+                "action": "reuse"
+              },
+              "Reserve": {
+                "relation": "identical",
+                "action": "reuse"
+              }
+            },
+            "aggregate": {
+              "relation": "stronger",
+              "old_implies_new": {
+                "status": "counterexample",
+                "witness": {
+                  "Claim.amount": 0,
+                  "Reserve.amount": 100,
+                  "Account.balance": 0,
+                  "Guarantee.amount": 64
+                }
+              },
+              "new_implies_old": {
+                "status": "proved"
+              },
+              "entailed": [
+                "backing",
+                "books",
+                "covered",
+                "guaranteed"
+              ]
+            },
+            "measures": [
+              {
+                "table": "Account",
+                "expr": "balance",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Account",
+                "expr": "held",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000000
+              },
+              {
+                "table": "Claim",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1
+              },
+              {
+                "table": "Guarantee",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 64
+              },
+              {
+                "table": "Reserve",
+                "expr": "amount",
+                "unit": "KRW",
+                "action": "reuse",
+                "reads": 1000
+              }
+            ],
+            "added_facts": [],
+            "removed_facts": [],
+            "changed_facts": [],
+            "invalidate_plans": [],
+            "invalidate_results": [
+              "edit_Reserve_amount"
+            ],
+            "compile_ns": 313992521,
+            "mode": "full",
+            "applied": false,
+            "proofs": {
+              "books": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "cushion": {
+                "kind": "root",
+                "method": "scalar",
+                "value": false
+              },
+              "guaranteed": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "holds": {
+                "kind": "root",
+                "method": "scalar",
+                "value": true
+              },
+              "backing": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": true,
+                "support": []
+              },
+              "covered": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "backing"
+                ]
+              },
+              "buffer": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": true,
+                "support": []
+              },
+              "combined": {
+                "kind": "derived",
+                "method": "scalar",
+                "value": false,
+                "support": []
+              },
+              "via_books_buffer": {
+                "kind": "derived",
+                "method": "implication",
+                "value": true,
+                "support": [
+                  "books",
+                  "buffer"
+                ]
+              },
+              "via_books_combined": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!combined"
+                ]
+              },
+              "via_books_cushion": {
+                "kind": "derived",
+                "method": "refutation",
+                "value": false,
+                "support": [
+                  "books",
+                  "!cushion"
+                ]
+              }
+            },
+            "work": {
+              "validated_rows": 1011065,
+              "reused_rows": 0,
+              "new_rows": 0,
+              "references": 1000064,
+              "sum_rows": 2001065,
+              "reused_sums": 0,
+              "retained": 0,
+              "scalar": 7
+            },
+            "validation_ns": 2671741587
+          }
+        }
+      },
+      "live": {
+        "elapsed_ns": 279648982,
+        "error": {
+          "code": "invariant",
+          "message": "Ontology assertion failed before publication",
+          "violations": [
+            "cushion"
+          ]
+        },
+        "report": {
+          "version": 8,
+          "revision": 81218,
+          "added": [],
+          "tables": {
+            "Account": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Claim": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Customer": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Guarantee": {
+              "relation": "identical",
+              "action": "reuse"
+            },
+            "Reserve": {
+              "relation": "identical",
+              "action": "reuse"
+            }
+          },
+          "aggregate": {
+            "relation": "stronger",
+            "old_implies_new": {
+              "status": "counterexample",
+              "witness": {
+                "Claim.amount": -100,
+                "Reserve.amount": 0,
+                "Account.balance": -100,
+                "Guarantee.amount": 64
+              }
+            },
+            "new_implies_old": {
+              "status": "proved"
+            },
+            "entailed": [
+              "backing",
+              "books",
+              "covered",
+              "guaranteed"
+            ]
+          },
+          "measures": [
+            {
+              "table": "Account",
+              "expr": "balance",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Account",
+              "expr": "held",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Claim",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Guarantee",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            },
+            {
+              "table": "Reserve",
+              "expr": "amount",
+              "unit": "KRW",
+              "action": "reuse",
+              "reads": 0
+            }
+          ],
+          "added_facts": [],
+          "removed_facts": [],
+          "changed_facts": [],
+          "invalidate_plans": [],
+          "invalidate_results": [
+            "edit_Reserve_amount"
+          ],
+          "compile_ns": 279268046,
+          "mode": "incremental",
+          "applied": false,
+          "proofs": {
+            "books": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "cushion": {
+              "kind": "root",
+              "method": "reuse",
+              "value": false
+            },
+            "guaranteed": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "holds": {
+              "kind": "root",
+              "method": "reuse",
+              "value": true
+            },
+            "backing": {
+              "kind": "derived",
+              "method": "unchanged_inputs",
+              "value": true,
+              "support": []
+            },
+            "covered": {
+              "kind": "derived",
+              "method": "implication",
+              "value": true,
+              "support": [
+                "books",
+                "backing"
+              ]
+            },
+            "buffer": {
+              "kind": "derived",
+              "method": "unchanged_inputs",
+              "value": true,
+              "support": []
+            },
+            "combined": {
+              "kind": "derived",
+              "method": "unchanged_inputs",
+              "value": false,
+              "support": []
+            },
+            "via_books_buffer": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": true,
+              "support": [
+                "books",
+                "buffer"
+              ]
+            },
+            "via_books_combined": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": [
+                "books",
+                "!combined"
+              ]
+            },
+            "via_books_cushion": {
+              "kind": "derived",
+              "method": "reuse",
+              "value": false,
+              "support": [
+                "books",
+                "!cushion"
+              ]
+            }
+          },
+          "work": {
+            "validated_rows": 0,
+            "reused_rows": 1011065,
+            "new_rows": 0,
+            "references": 0,
+            "sum_rows": 0,
+            "reused_sums": 5,
+            "retained": 10,
+            "scalar": 0
+          },
+          "validation_ns": 174183
+        }
+      },
+      "snapshot": {
+        "revision": 81218,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false
+        },
+        "reads": 2001065,
+        "evaluations": 11
+      },
+      "amounts": {
+        "Account_balance": 1000000000,
+        "Claim_amount": 1000000000,
+        "Reserve_amount": 1000000140,
+        "Guarantee_amount": 64,
+        "Account_held": 9500000
+      },
+      "blocked_margin": 99
+    }
+  ],
+  "summary": {
+    "commits": 81200,
+    "rejected": 720,
+    "peak": 5,
+    "overlapped": 10,
+    "changes": 7,
+    "full": {
+      "validated_rows": 9099276,
+      "reused_rows": 0,
+      "new_rows": 64,
+      "references": 9000320,
+      "sum_rows": 13009329,
+      "reused_sums": 0,
+      "retained": 0,
+      "scalar": 41,
+      "elapsed_ns": 24600332306,
+      "compile_ns": 2364891815,
+      "validation_ns": 22233025453
+    },
+    "incremental": {
+      "validated_rows": 1001011,
+      "reused_rows": 8098265,
+      "new_rows": 64,
+      "references": 64,
+      "sum_rows": 1000064,
+      "reused_sums": 34,
+      "retained": 70,
+      "scalar": 4,
+      "elapsed_ns": 4577844980,
+      "compile_ns": 2300706064,
+      "validation_ns": 2275743483
+    }
+  },
+  "audit": {
+    "table": "Account",
+    "revision": 81218,
+    "commits": 81200,
+    "accounts": 1000000,
+    "opening_total": 1000000000,
+    "current_total": 1000000000,
+    "minimum_balance_ever": 145,
+    "replay_ok": true
+  },
+  "native": {
+    "revision": 81218,
+    "rows": 1000000,
+    "total": 1000000000,
+    "minimum": 241,
+    "match": true
+  },
+  "history": [
+    {
+      "version": 1,
+      "through": 8122,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          }
+        }
+      }
+    },
+    {
+      "version": 2,
+      "through": 24365,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          }
+        }
+      }
+    },
+    {
+      "version": 3,
+      "through": 32487,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          }
+        }
+      }
+    },
+    {
+      "version": 4,
+      "through": 40609,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 1001000
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          }
+        }
+      }
+    },
+    {
+      "version": 5,
+      "through": 48731,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 1001000
+            }
+          },
+          "Guarantee": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          },
+          "backer": {
+            "kind": "many_to_one",
+            "from": "Guarantee",
+            "to": "Reserve"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "guaranteed": {
+            "assert": "sum(Guarantee.amount) >= 64"
+          },
+          "combined": {
+            "observe": "sum(Reserve.amount) + sum(Guarantee.amount) >= sum(Account.balance) + 250"
+          }
+        }
+      }
+    },
+    {
+      "version": 6,
+      "through": 56853,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 1001000
+            }
+          },
+          "Guarantee": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          },
+          "backer": {
+            "kind": "many_to_one",
+            "from": "Guarantee",
+            "to": "Reserve"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "guaranteed": {
+            "assert": "sum(Guarantee.amount) >= 64"
+          },
+          "combined": {
+            "observe": "sum(Reserve.amount) + sum(Guarantee.amount) >= sum(Account.balance) + 250"
+          },
+          "holds": {
+            "observe": "sum(Account.held) >= 1"
+          }
+        }
+      }
+    },
+    {
+      "version": 7,
+      "through": 73096,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 19
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 1001000
+            }
+          },
+          "Guarantee": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          },
+          "backer": {
+            "kind": "many_to_one",
+            "from": "Guarantee",
+            "to": "Reserve"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "guaranteed": {
+            "assert": "sum(Guarantee.amount) >= 64"
+          },
+          "combined": {
+            "observe": "sum(Reserve.amount) + sum(Guarantee.amount) >= sum(Account.balance) + 250"
+          },
+          "holds": {
+            "observe": "sum(Account.held) >= 1"
+          }
+        }
+      }
+    },
+    {
+      "version": 8,
+      "through": 81218,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 99
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 1001000
+            }
+          },
+          "Guarantee": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          },
+          "backer": {
+            "kind": "many_to_one",
+            "from": "Guarantee",
+            "to": "Reserve"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "guaranteed": {
+            "assert": "sum(Guarantee.amount) >= 64"
+          },
+          "combined": {
+            "observe": "sum(Reserve.amount) + sum(Guarantee.amount) >= sum(Account.balance) + 250"
+          },
+          "holds": {
+            "observe": "sum(Account.held) >= 1"
+          }
+        }
+      }
+    }
+  ]
+}

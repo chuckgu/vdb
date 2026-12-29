@@ -1,0 +1,3417 @@
+{
+  "input_rows": {
+    "orders": 40000,
+    "shops": 4000,
+    "rates": 8,
+    "tags": 8000
+  },
+  "python": "3.12.14",
+  "z3": "4.16.0",
+  "sqlite": "3.53.1",
+  "cases": {
+    "direct": {
+      "checked": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 36000,
+            "groups": 4000,
+            "largest_group": 9
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 12000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "verified": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 36000,
+            "groups": 4000,
+            "largest_group": 9
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "plans": {
+        "totals": {
+          "source": "orders",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "s_reserve": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            },
+            "revenue": {
+              "unit": "KRW",
+              "range": [
+                5000,
+                1000000000000000
+              ]
+            },
+            "fees": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999995000000000
+              ]
+            },
+            "lines": {
+              "unit": "Rows",
+              "range": [
+                1,
+                1000000
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 1,
+          "compile_ns": 17264916,
+          "max_rows": 1000000,
+          "joins": [
+            {
+              "from": "shops",
+              "as": "s",
+              "left": "shop",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "rates",
+              "as": "r",
+              "left": "s_tier",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            }
+          ],
+          "aggregate": {
+            "group_by": [
+              "shop",
+              "s_reserve"
+            ],
+            "sum": {
+              "revenue": "gross",
+              "fees": "r_fee"
+            },
+            "count": "lines",
+            "max_group_size": 1000000,
+            "input_filters": 1,
+            "having": 0
+          },
+          "contribution": "def contribution(r, p):\n    if not ((r[2] - r[7]) >= 5000): return None\n    return (r[1], r[5], r[2], r[7],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o"
+          }
+        },
+        "settle": {
+          "source": "@totals",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999999999999999
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "revenue >= fees + s_reserve",
+              "phase": "pre",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 11757875,
+          "max_rows": 1000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@settle",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999999999999999
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : ShopId",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 10582749,
+          "max_rows": 1000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        }
+      },
+      "counts": {
+        "settle": [
+          8000,
+          0
+        ],
+        "post": [
+          20000,
+          4000
+        ],
+        "total": [
+          196024,
+          180024
+        ]
+      },
+      "checked_equal": true,
+      "sqlite_equal": true,
+      "example": {
+        "shop": 1,
+        "s_reserve": 174,
+        "revenue": 227700,
+        "fees": 2700,
+        "lines": 9
+      }
+    },
+    "copy": {
+      "checked": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 36000,
+            "groups": 4000,
+            "largest_group": 9
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "reimport": {
+          "revision": 4,
+          "rows": 4000,
+          "counts": {
+            "type": 20000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 24000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 12000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "verified": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 36000,
+            "groups": 4000,
+            "largest_group": 9
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "reimport": {
+          "revision": 4,
+          "rows": 4000,
+          "counts": {
+            "type": 20000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 24000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            0
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "plans": {
+        "totals": {
+          "source": "orders",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "s_reserve": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            },
+            "revenue": {
+              "unit": "KRW",
+              "range": [
+                5000,
+                1000000000000000
+              ]
+            },
+            "fees": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999995000000000
+              ]
+            },
+            "lines": {
+              "unit": "Rows",
+              "range": [
+                1,
+                1000000
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 1,
+          "compile_ns": 19719186,
+          "max_rows": 1000000,
+          "joins": [
+            {
+              "from": "shops",
+              "as": "s",
+              "left": "shop",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "rates",
+              "as": "r",
+              "left": "s_tier",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            }
+          ],
+          "aggregate": {
+            "group_by": [
+              "shop",
+              "s_reserve"
+            ],
+            "sum": {
+              "revenue": "gross",
+              "fees": "r_fee"
+            },
+            "count": "lines",
+            "max_group_size": 1000000,
+            "input_filters": 1,
+            "having": 0
+          },
+          "contribution": "def contribution(r, p):\n    if not ((r[2] - r[7]) >= 5000): return None\n    return (r[1], r[5], r[2], r[7],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o"
+          }
+        },
+        "settle": {
+          "source": "imported",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775806
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "revenue >= fees + s_reserve",
+              "phase": "pre",
+              "status": "runtime",
+              "counterexample": {
+                "shop": 1,
+                "s_reserve": 1,
+                "revenue": 0,
+                "fees": 0,
+                "lines": 1
+              }
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 10489854,
+          "max_rows": 9223372036854775807,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@settle",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775806
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : ShopId",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 10982205,
+          "max_rows": 9223372036854775807,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        }
+      },
+      "counts": {
+        "settle": [
+          8000,
+          4000
+        ],
+        "post": [
+          20000,
+          8000
+        ],
+        "total": [
+          220024,
+          208024
+        ]
+      },
+      "checked_equal": true,
+      "sqlite_equal": true,
+      "example": {
+        "shop": 1,
+        "s_reserve": 174,
+        "revenue": 227700,
+        "fees": 2700,
+        "lines": 9
+      }
+    },
+    "no_filter": {
+      "checked": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 40000,
+            "groups": 4000,
+            "largest_group": 10
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 12000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "verified": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 40000,
+            "groups": 4000,
+            "largest_group": 10
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            0
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "plans": {
+        "totals": {
+          "source": "orders",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "s_reserve": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            },
+            "revenue": {
+              "unit": "KRW",
+              "range": [
+                1,
+                1000000000000000
+              ]
+            },
+            "fees": {
+              "unit": "KRW",
+              "range": [
+                0,
+                1000000000000000
+              ]
+            },
+            "lines": {
+              "unit": "Rows",
+              "range": [
+                1,
+                1000000
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 15196505,
+          "max_rows": 1000000,
+          "joins": [
+            {
+              "from": "shops",
+              "as": "s",
+              "left": "shop",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "rates",
+              "as": "r",
+              "left": "s_tier",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            }
+          ],
+          "aggregate": {
+            "group_by": [
+              "shop",
+              "s_reserve"
+            ],
+            "sum": {
+              "revenue": "gross",
+              "fees": "r_fee"
+            },
+            "count": "lines",
+            "max_group_size": 1000000,
+            "input_filters": 0,
+            "having": 0
+          },
+          "contribution": "def contribution(r, p):\n    return (r[1], r[5], r[2], r[7],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o"
+          }
+        },
+        "settle": {
+          "source": "@totals",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999999999999999
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "revenue >= fees + s_reserve",
+              "phase": "pre",
+              "status": "runtime",
+              "counterexample": {
+                "shop": 1,
+                "s_reserve": 2,
+                "revenue": 1,
+                "fees": 0,
+                "lines": 1
+              },
+              "witness_scope": "abstract_constraints"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 9275544,
+          "max_rows": 1000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@settle",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999999999999999
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : ShopId",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 9052461,
+          "max_rows": 1000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        }
+      },
+      "counts": {
+        "settle": [
+          8000,
+          4000
+        ],
+        "post": [
+          20000,
+          8000
+        ],
+        "total": [
+          196024,
+          184024
+        ]
+      },
+      "checked_equal": true,
+      "sqlite_equal": true,
+      "example": {
+        "shop": 1,
+        "s_reserve": 174,
+        "revenue": 229000,
+        "fees": 3000,
+        "lines": 10
+      }
+    },
+    "wide": {
+      "checked": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 36000,
+            "groups": 4000,
+            "largest_group": 9
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 12000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "verified": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 36000,
+            "groups": 4000,
+            "largest_group": 9
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            0,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "plans": {
+        "totals": {
+          "source": "orders",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "s_reserve": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            },
+            "revenue": {
+              "unit": "KRW",
+              "range": [
+                5000,
+                9223372036854775807000000000
+              ]
+            },
+            "fees": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223325919994591533120965000
+              ]
+            },
+            "lines": {
+              "unit": "Rows",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 1,
+          "compile_ns": 15992114,
+          "max_rows": 9223372036854775807,
+          "joins": [
+            {
+              "from": "shops",
+              "as": "s",
+              "left": "shop",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 9223372036854775807,
+              "method": "primary"
+            },
+            {
+              "from": "rates",
+              "as": "r",
+              "left": "s_tier",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 9223372036854775807,
+              "method": "primary"
+            }
+          ],
+          "aggregate": {
+            "group_by": [
+              "shop",
+              "s_reserve"
+            ],
+            "sum": {
+              "revenue": "gross",
+              "fees": "r_fee"
+            },
+            "count": "lines",
+            "max_group_size": 9223372036854775807,
+            "input_filters": 1,
+            "having": 0
+          },
+          "contribution": "def contribution(r, p):\n    if not ((r[2] - r[7]) >= 5000): return None\n    return (r[1], r[5], r[2], r[7],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o"
+          }
+        },
+        "settle": {
+          "source": "@totals",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "revenue >= fees + s_reserve",
+              "phase": "pre",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "runtime",
+              "counterexample": {
+                "shop": 1,
+                "s_reserve": 1,
+                "revenue": 9223372036854775809,
+                "fees": 0,
+                "lines": 9223372037
+              },
+              "witness_scope": "abstract_constraints"
+            }
+          ],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 8392274,
+          "max_rows": 9223372036854775807,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@settle",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : ShopId",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 8370923,
+          "max_rows": 9223372036854775807,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        }
+      },
+      "counts": {
+        "settle": [
+          8000,
+          4000
+        ],
+        "post": [
+          20000,
+          8000
+        ],
+        "total": [
+          196024,
+          184024
+        ]
+      },
+      "checked_equal": true,
+      "sqlite_equal": true,
+      "example": {
+        "shop": 1,
+        "s_reserve": 174,
+        "revenue": 227700,
+        "fees": 2700,
+        "lines": 9
+      }
+    },
+    "many": {
+      "checked": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "tags": {
+          "revision": 4,
+          "rows": 8000,
+          "counts": {
+            "type": 16000,
+            "row_rule": 0,
+            "unique": 8000
+          },
+          "checks": 24000
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 80000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            },
+            {
+              "probes": 40000,
+              "matches": 80000,
+              "right_rows": 8000
+            }
+          ],
+          "aggregate": {
+            "input_rows": 80000,
+            "members": 72000,
+            "groups": 4000,
+            "largest_group": 18
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 12000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "verified": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "tags": {
+          "revision": 4,
+          "rows": 8000,
+          "counts": {
+            "type": 16000,
+            "row_rule": 0,
+            "unique": 8000
+          },
+          "checks": 24000
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 80000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            },
+            {
+              "probes": 40000,
+              "matches": 80000,
+              "right_rows": 8000
+            }
+          ],
+          "aggregate": {
+            "input_rows": 80000,
+            "members": 72000,
+            "groups": 4000,
+            "largest_group": 18
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            0,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "plans": {
+        "totals": {
+          "source": "orders",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "s_reserve": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            },
+            "revenue": {
+              "unit": "KRW",
+              "range": [
+                5000,
+                1000000000000000000000
+              ]
+            },
+            "fees": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999995000000000000000
+              ]
+            },
+            "lines": {
+              "unit": "Rows",
+              "range": [
+                1,
+                1000000000000
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 1,
+          "compile_ns": 21938387,
+          "max_rows": 1000000000000,
+          "joins": [
+            {
+              "from": "shops",
+              "as": "s",
+              "left": "shop",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "rates",
+              "as": "r",
+              "left": "s_tier",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "tags",
+              "as": "tag",
+              "left": "shop",
+              "right": "shop",
+              "left_unique": false,
+              "right_unique": false,
+              "max_rows": 1000000000000,
+              "method": "hash"
+            }
+          ],
+          "aggregate": {
+            "group_by": [
+              "shop",
+              "s_reserve"
+            ],
+            "sum": {
+              "revenue": "gross",
+              "fees": "r_fee"
+            },
+            "count": "lines",
+            "max_group_size": 1000000000000,
+            "input_filters": 1,
+            "having": 0
+          },
+          "contribution": "def contribution(r, p):\n    if not ((r[2] - r[7]) >= 5000): return None\n    return (r[1], r[5], r[2], r[7],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o"
+          }
+        },
+        "settle": {
+          "source": "@totals",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "revenue >= fees + s_reserve",
+              "phase": "pre",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "runtime",
+              "counterexample": {
+                "shop": 1,
+                "s_reserve": 1,
+                "revenue": 9223372036854775809,
+                "fees": 0,
+                "lines": 9223372037
+              },
+              "witness_scope": "abstract_constraints"
+            }
+          ],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 11054984,
+          "max_rows": 1000000000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@settle",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : ShopId",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 13816633,
+          "max_rows": 1000000000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        }
+      },
+      "counts": {
+        "settle": [
+          8000,
+          4000
+        ],
+        "post": [
+          20000,
+          8000
+        ],
+        "total": [
+          220024,
+          208024
+        ]
+      },
+      "checked_equal": true,
+      "sqlite_equal": true,
+      "example": {
+        "shop": 1,
+        "s_reserve": 174,
+        "revenue": 455400,
+        "fees": 5400,
+        "lines": 18
+      }
+    },
+    "many_raw": {
+      "checked": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "tags": {
+          "revision": 4,
+          "rows": 8000,
+          "counts": {
+            "type": 16000,
+            "row_rule": 0,
+            "unique": 8000
+          },
+          "checks": 24000
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            },
+            {
+              "probes": 40000,
+              "matches": 80000,
+              "right_rows": 8000
+            }
+          ],
+          "aggregate": {
+            "input_rows": 80000,
+            "members": 80000,
+            "groups": 4000,
+            "largest_group": 20
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 12000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "verified": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "tags": {
+          "revision": 4,
+          "rows": 8000,
+          "counts": {
+            "type": 16000,
+            "row_rule": 0,
+            "unique": 8000
+          },
+          "checks": 24000
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            },
+            {
+              "probes": 40000,
+              "matches": 80000,
+              "right_rows": 8000
+            }
+          ],
+          "aggregate": {
+            "input_rows": 80000,
+            "members": 80000,
+            "groups": 4000,
+            "largest_group": 20
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "plans": {
+        "totals": {
+          "source": "orders",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "s_reserve": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            },
+            "revenue": {
+              "unit": "KRW",
+              "range": [
+                1,
+                1000000000000000000000
+              ]
+            },
+            "fees": {
+              "unit": "KRW",
+              "range": [
+                0,
+                1000000000000000000000
+              ]
+            },
+            "lines": {
+              "unit": "Rows",
+              "range": [
+                1,
+                1000000000000
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 17164547,
+          "max_rows": 1000000000000,
+          "joins": [
+            {
+              "from": "shops",
+              "as": "s",
+              "left": "shop",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "rates",
+              "as": "r",
+              "left": "s_tier",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "tags",
+              "as": "tag",
+              "left": "shop",
+              "right": "shop",
+              "left_unique": false,
+              "right_unique": false,
+              "max_rows": 1000000000000,
+              "method": "hash"
+            }
+          ],
+          "aggregate": {
+            "group_by": [
+              "shop",
+              "s_reserve"
+            ],
+            "sum": {
+              "revenue": "gross",
+              "fees": "r_fee"
+            },
+            "count": "lines",
+            "max_group_size": 1000000000000,
+            "input_filters": 0,
+            "having": 0
+          },
+          "contribution": "def contribution(r, p):\n    return (r[1], r[5], r[2], r[7],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o"
+          }
+        },
+        "settle": {
+          "source": "@totals",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "revenue >= fees + s_reserve",
+              "phase": "pre",
+              "status": "runtime",
+              "counterexample": {
+                "shop": 1,
+                "s_reserve": 2,
+                "revenue": 1,
+                "fees": 0,
+                "lines": 1
+              },
+              "witness_scope": "abstract_constraints"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "runtime",
+              "counterexample": {
+                "shop": 1,
+                "s_reserve": 1,
+                "revenue": 9223372036854775809,
+                "fees": 0,
+                "lines": 9223372037
+              },
+              "witness_scope": "abstract_constraints"
+            }
+          ],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 9400622,
+          "max_rows": 1000000000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@settle",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : ShopId",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 8750049,
+          "max_rows": 1000000000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        }
+      },
+      "counts": {
+        "settle": [
+          8000,
+          8000
+        ],
+        "post": [
+          20000,
+          12000
+        ],
+        "total": [
+          220024,
+          212024
+        ]
+      },
+      "checked_equal": true,
+      "sqlite_equal": true,
+      "example": {
+        "shop": 1,
+        "s_reserve": 174,
+        "revenue": 458000,
+        "fees": 6000,
+        "lines": 20
+      }
+    },
+    "having": {
+      "checked": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "tags": {
+          "revision": 4,
+          "rows": 8000,
+          "counts": {
+            "type": 16000,
+            "row_rule": 0,
+            "unique": 8000
+          },
+          "checks": 24000
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 80000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            },
+            {
+              "probes": 40000,
+              "matches": 80000,
+              "right_rows": 8000
+            }
+          ],
+          "aggregate": {
+            "input_rows": 80000,
+            "members": 72000,
+            "groups": 4000,
+            "largest_group": 18
+          },
+          "having_groups": 4000,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 12000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "verified": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "tags": {
+          "revision": 4,
+          "rows": 8000,
+          "counts": {
+            "type": 16000,
+            "row_rule": 0,
+            "unique": 8000
+          },
+          "checks": 24000
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 80000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            },
+            {
+              "probes": 40000,
+              "matches": 80000,
+              "right_rows": 8000
+            }
+          ],
+          "aggregate": {
+            "input_rows": 80000,
+            "members": 72000,
+            "groups": 4000,
+            "largest_group": 18
+          },
+          "having_groups": 4000,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "plans": {
+        "totals": {
+          "source": "orders",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "s_reserve": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            },
+            "revenue": {
+              "unit": "KRW",
+              "range": [
+                5000,
+                1000000000000000
+              ]
+            },
+            "fees": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999995000000000
+              ]
+            },
+            "lines": {
+              "unit": "Rows",
+              "range": [
+                1,
+                1000000
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 1,
+          "compile_ns": 19350174,
+          "max_rows": 1000000000000,
+          "joins": [
+            {
+              "from": "shops",
+              "as": "s",
+              "left": "shop",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "rates",
+              "as": "r",
+              "left": "s_tier",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "tags",
+              "as": "tag",
+              "left": "shop",
+              "right": "shop",
+              "left_unique": false,
+              "right_unique": false,
+              "max_rows": 1000000000000,
+              "method": "hash"
+            }
+          ],
+          "aggregate": {
+            "group_by": [
+              "shop",
+              "s_reserve"
+            ],
+            "sum": {
+              "revenue": "gross",
+              "fees": "r_fee"
+            },
+            "count": "lines",
+            "max_group_size": 1000000000000,
+            "input_filters": 1,
+            "having": 1
+          },
+          "contribution": "def contribution(r, p):\n    if not ((r[2] - r[7]) >= 5000): return None\n    return (r[1], r[5], r[2], r[7],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[4] <= 1000000): return None\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not (r[4] <= 1000000): return None\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o"
+          }
+        },
+        "settle": {
+          "source": "@totals",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999999999999999
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "revenue >= fees + s_reserve",
+              "phase": "pre",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 11368022,
+          "max_rows": 1000000000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@settle",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999999999999999
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : ShopId",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 11632717,
+          "max_rows": 1000000000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        }
+      },
+      "counts": {
+        "settle": [
+          8000,
+          0
+        ],
+        "post": [
+          20000,
+          4000
+        ],
+        "total": [
+          220024,
+          204024
+        ]
+      },
+      "checked_equal": true,
+      "sqlite_equal": true,
+      "example": {
+        "shop": 1,
+        "s_reserve": 174,
+        "revenue": 455400,
+        "fees": 5400,
+        "lines": 18
+      }
+    },
+    "dedup": {
+      "checked": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "tags": {
+          "revision": 4,
+          "rows": 8000,
+          "counts": {
+            "type": 16000,
+            "row_rule": 0,
+            "unique": 8000
+          },
+          "checks": 24000
+        },
+        "tagged": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "aggregate": {
+            "input_rows": 8000,
+            "members": 8000,
+            "groups": 4000,
+            "largest_group": 2
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 36000,
+            "groups": 4000,
+            "largest_group": 9
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 8000,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            4000,
+            4000
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 12000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "verified": {
+        "orders": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 0,
+            "unique": 40000
+          },
+          "checks": 160000
+        },
+        "shops": {
+          "revision": 2,
+          "rows": 4000,
+          "counts": {
+            "type": 12000,
+            "row_rule": 0,
+            "unique": 4000
+          },
+          "checks": 16000
+        },
+        "rates": {
+          "revision": 3,
+          "rows": 8,
+          "counts": {
+            "type": 16,
+            "row_rule": 0,
+            "unique": 8
+          },
+          "checks": 24
+        },
+        "tags": {
+          "revision": 4,
+          "rows": 8000,
+          "counts": {
+            "type": 16000,
+            "row_rule": 0,
+            "unique": 8000
+          },
+          "checks": 24000
+        },
+        "tagged": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "aggregate": {
+            "input_rows": 8000,
+            "members": 8000,
+            "groups": 4000,
+            "largest_group": 2
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "totals": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "joins": [
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 8
+            },
+            {
+              "probes": 40000,
+              "matches": 40000,
+              "right_rows": 4000
+            }
+          ],
+          "aggregate": {
+            "input_rows": 40000,
+            "members": 36000,
+            "groups": 4000,
+            "largest_group": 9
+          },
+          "having_groups": 0,
+          "rows": 4000
+        },
+        "settle": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "rows": 4000
+        },
+        "save": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 4000,
+          "checks": 4000,
+          "filter_rows": 0,
+          "rows": 4000
+        }
+      },
+      "plans": {
+        "tagged": {
+          "source": "tags",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "tag_count": {
+              "unit": "Rows",
+              "range": [
+                1,
+                1000000
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 5969469,
+          "max_rows": 1000000,
+          "joins": [],
+          "aggregate": {
+            "group_by": [
+              "shop"
+            ],
+            "sum": {},
+            "count": "tag_count",
+            "max_group_size": 1000000,
+            "input_filters": 0,
+            "having": 0
+          },
+          "contribution": "def contribution(r, p):\n    return (r[1],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        },
+        "totals": {
+          "source": "orders",
+          "target": null,
+          "types": {
+            "shop": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "s_reserve": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            },
+            "revenue": {
+              "unit": "KRW",
+              "range": [
+                5000,
+                1000000000000000
+              ]
+            },
+            "fees": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999995000000000
+              ]
+            },
+            "lines": {
+              "unit": "Rows",
+              "range": [
+                1,
+                1000000
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 1,
+          "compile_ns": 23315288,
+          "max_rows": 1000000,
+          "joins": [
+            {
+              "from": "shops",
+              "as": "s",
+              "left": "shop",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "rates",
+              "as": "r",
+              "left": "s_tier",
+              "right": "id",
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "primary"
+            },
+            {
+              "from": "@tagged",
+              "as": "tag",
+              "left": "shop",
+              "right": "shop",
+              "at_most_one": true,
+              "left_unique": false,
+              "right_unique": true,
+              "max_rows": 1000000,
+              "method": "hash"
+            }
+          ],
+          "aggregate": {
+            "group_by": [
+              "shop",
+              "s_reserve"
+            ],
+            "sum": {
+              "revenue": "gross",
+              "fees": "r_fee"
+            },
+            "count": "lines",
+            "max_group_size": 1000000,
+            "input_filters": 1,
+            "having": 0
+          },
+          "contribution": "def contribution(r, p):\n    if not ((r[2] - r[7]) >= 5000): return None\n    return (r[1], r[5], r[2], r[7],)",
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2], r[3], r[4],)\n    return o"
+          }
+        },
+        "settle": {
+          "source": "@totals",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999999999999999
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "revenue >= fees + s_reserve",
+              "phase": "pre",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 13624108,
+          "max_rows": 1000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not (r[2] >= (r[3] + r[1])): fail(0)\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], ((r[2] - r[3]) - r[1]),)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@settle",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "ShopId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                999999999999999
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : ShopId",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 12278036,
+          "max_rows": 1000000,
+          "joins": [],
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1],)\n    return o"
+          }
+        }
+      },
+      "counts": {
+        "settle": [
+          8000,
+          0
+        ],
+        "post": [
+          20000,
+          4000
+        ],
+        "total": [
+          220024,
+          204024
+        ]
+      },
+      "checked_equal": true,
+      "sqlite_equal": true,
+      "example": {
+        "shop": 1,
+        "s_reserve": 174,
+        "revenue": 227700,
+        "fees": 2700,
+        "lines": 9
+      }
+    }
+  },
+  "pairs": 11,
+  "samples_ns": {
+    "checked": [
+      {
+        "compile": 38514939,
+        "ingest": 81494991,
+        "totals": 25200105,
+        "settle": 661218,
+        "save": 905814,
+        "post": 1567032,
+        "execution": 108262128
+      },
+      {
+        "compile": 39223979,
+        "ingest": 82910827,
+        "totals": 25376288,
+        "settle": 611033,
+        "save": 954837,
+        "post": 1565870,
+        "execution": 109852985
+      },
+      {
+        "compile": 36165358,
+        "ingest": 78008361,
+        "totals": 25472932,
+        "settle": 602511,
+        "save": 881688,
+        "post": 1484199,
+        "execution": 104965492
+      },
+      {
+        "compile": 35532693,
+        "ingest": 76408911,
+        "totals": 24978353,
+        "settle": 600738,
+        "save": 967686,
+        "post": 1568424,
+        "execution": 102955688
+      },
+      {
+        "compile": 37935084,
+        "ingest": 77317168,
+        "totals": 24608860,
+        "settle": 579376,
+        "save": 936059,
+        "post": 1515435,
+        "execution": 103441463
+      },
+      {
+        "compile": 38366157,
+        "ingest": 83799404,
+        "totals": 27653590,
+        "settle": 584654,
+        "save": 931431,
+        "post": 1516085,
+        "execution": 112969079
+      },
+      {
+        "compile": 38034051,
+        "ingest": 78098827,
+        "totals": 24433619,
+        "settle": 571083,
+        "save": 928597,
+        "post": 1499680,
+        "execution": 104032126
+      },
+      {
+        "compile": 48419649,
+        "ingest": 89737998,
+        "totals": 25992969,
+        "settle": 575170,
+        "save": 884722,
+        "post": 1459892,
+        "execution": 117190859
+      },
+      {
+        "compile": 41752788,
+        "ingest": 84233112,
+        "totals": 42401282,
+        "settle": 693377,
+        "save": 1429776,
+        "post": 2123153,
+        "execution": 128757547
+      },
+      {
+        "compile": 39368575,
+        "ingest": 80911780,
+        "totals": 25823256,
+        "settle": 596622,
+        "save": 944872,
+        "post": 1541494,
+        "execution": 108276530
+      },
+      {
+        "compile": 42813753,
+        "ingest": 96707152,
+        "totals": 27149047,
+        "settle": 711153,
+        "save": 917962,
+        "post": 1629115,
+        "execution": 125485314
+      }
+    ],
+    "verified": [
+      {
+        "compile": 48807567,
+        "ingest": 80683568,
+        "totals": 24388321,
+        "settle": 441389,
+        "save": 929208,
+        "post": 1370597,
+        "execution": 106442486
+      },
+      {
+        "compile": 38101772,
+        "ingest": 81638466,
+        "totals": 25761773,
+        "settle": 439236,
+        "save": 737823,
+        "post": 1177059,
+        "execution": 108577298
+      },
+      {
+        "compile": 36615752,
+        "ingest": 77878427,
+        "totals": 24974908,
+        "settle": 408631,
+        "save": 746025,
+        "post": 1154656,
+        "execution": 104007991
+      },
+      {
+        "compile": 36663182,
+        "ingest": 76059730,
+        "totals": 152314991,
+        "settle": 463813,
+        "save": 728118,
+        "post": 1191931,
+        "execution": 229566652
+      },
+      {
+        "compile": 41750725,
+        "ingest": 83881517,
+        "totals": 27512059,
+        "settle": 420078,
+        "save": 780005,
+        "post": 1200083,
+        "execution": 112593659
+      },
+      {
+        "compile": 37338572,
+        "ingest": 83190494,
+        "totals": 25395526,
+        "settle": 408140,
+        "save": 868007,
+        "post": 1276147,
+        "execution": 109862167
+      },
+      {
+        "compile": 35145775,
+        "ingest": 75276138,
+        "totals": 25059344,
+        "settle": 608339,
+        "save": 790821,
+        "post": 1399160,
+        "execution": 101734642
+      },
+      {
+        "compile": 38887356,
+        "ingest": 86422965,
+        "totals": 27228886,
+        "settle": 473137,
+        "save": 920445,
+        "post": 1393582,
+        "execution": 115045433
+      },
+      {
+        "compile": 40460417,
+        "ingest": 83263083,
+        "totals": 25932358,
+        "settle": 416332,
+        "save": 768538,
+        "post": 1184870,
+        "execution": 110380311
+      },
+      {
+        "compile": 36974197,
+        "ingest": 79217378,
+        "totals": 27509445,
+        "settle": 407098,
+        "save": 837471,
+        "post": 1244569,
+        "execution": 107971392
+      },
+      {
+        "compile": 43512276,
+        "ingest": 91592057,
+        "totals": 26266718,
+        "settle": 409772,
+        "save": 857592,
+        "post": 1267364,
+        "execution": 119126139
+      }
+    ]
+  },
+  "median_ms": {
+    "checked": {
+      "compile": 38.5149,
+      "ingest": 81.495,
+      "totals": 25.4729,
+      "settle": 0.6007,
+      "save": 0.9314,
+      "post": 1.5415,
+      "execution": 108.2765
+    },
+    "verified": {
+      "compile": 38.1018,
+      "ingest": 81.6385,
+      "totals": 25.9324,
+      "settle": 0.4201,
+      "save": 0.7908,
+      "post": 1.2446,
+      "execution": 109.8622
+    }
+  }
+}

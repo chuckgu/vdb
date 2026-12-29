@@ -1,0 +1,25 @@
+{
+  "types": {
+    "Id":      {"unit": "AccountId", "min": 1},
+    "Money":   {"unit": "KRW", "min": 0},
+    "Fee":     {"unit": "KRW", "min": 1, "max": 5000},
+    "Count":   {"unit": "Seat", "min": 0},
+    "Positive":{"unit": "KRW", "min": 1}
+  },
+  "tables": {
+    "accounts": {
+      "key": "id",
+      "fields": {"id": "Id", "balance": "Money", "held": "Money"},
+      "checks": ["held <= balance"]
+    },
+    "payouts": {
+      "key": "id",
+      "fields": {"id": "Id", "net": "Money", "fee": "Fee"}
+    },
+    "payments": {
+      "key": "id",
+      "fields": {"id": "Id", "paid": "Positive", "refunded": "Money"},
+      "checks": ["refunded <= paid"]
+    }
+  }
+}

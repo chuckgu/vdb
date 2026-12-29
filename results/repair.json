@@ -1,0 +1,3748 @@
+{
+  "requests": 75,
+  "pending": 16,
+  "repeats": 3,
+  "sessions": [
+    {
+      "text": "10일부터 19일까지 환불액을 보여줘",
+      "month": null,
+      "binding": {
+        "user": "woori",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount"
+      ]
+    },
+    {
+      "text": "10일부터 19일까지 환불액을 보여줘",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "support",
+        "day": 40
+      },
+      "acceptable": [
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "전체 기간 환불액을 보여줘",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount",
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "상품별 판매 수량",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "unitSales",
+        "orderUnits"
+      ]
+    },
+    {
+      "text": "이번 달 고객별 매출",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "sora",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales"
+      ]
+    },
+    {
+      "text": "이번 달 고객별 매출",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "kim",
+        "task": "analysis",
+        "day": 40,
+        "report": "orderCohort"
+      },
+      "acceptable": [
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "이번 달 고객별 매출",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "jun",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "이번 달 고객별 매출",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "min",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "전체 기간 매출",
+      "month": null,
+      "binding": {
+        "user": "sora",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales",
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "전체 기간 매출",
+      "month": null,
+      "binding": {
+        "user": "park",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "전체 기간 매출",
+      "month": null,
+      "binding": {
+        "user": "park",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "고객 10 상품 3 결제액",
+      "month": null,
+      "binding": {
+        "user": "jun",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "고객 10 상품 3 결제액",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "close",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "상품별 재고량",
+      "month": null,
+      "binding": {
+        "user": "jin",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "stockOnHand"
+      ]
+    },
+    {
+      "text": "상품별 재고량",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "allocation",
+        "day": 40
+      },
+      "acceptable": [
+        "freeStock"
+      ]
+    },
+    {
+      "text": "주문 건수",
+      "month": null,
+      "binding": {
+        "user": "sora",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "ordersPlaced"
+      ]
+    },
+    {
+      "text": "주문 건수",
+      "month": null,
+      "binding": {
+        "user": "woori",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paidOrders"
+      ]
+    },
+    {
+      "text": "배송일 기준 고객별 매출",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales"
+      ]
+    },
+    {
+      "text": "주문일 기준 매출액",
+      "month": null,
+      "binding": {
+        "user": "min",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "결제일 기준 매출 알려줘",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "planning",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "결제일 기준 매출 알려줘",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "planning",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "이번 달 결제 기준 상품별 매출액",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "jun",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "이번 달 결제 기준 상품별 매출액",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "min",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "환불 차감 후 매출",
+      "month": null,
+      "binding": {
+        "user": "jun",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "10일부터 19일까지 환불 차감 전 매출",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "상품 2 고객별 환불 금액",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount",
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "고객 20 상품별 환불액",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount",
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "고객별 상품별 환불액",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount",
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "일별 환불액",
+      "month": null,
+      "binding": {
+        "user": "lee",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount"
+      ]
+    },
+    {
+      "text": "일별 환불액",
+      "month": null,
+      "binding": {
+        "user": "lee",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "10일부터 19일까지 고객별 환불액",
+      "month": null,
+      "binding": {
+        "user": "woori",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount"
+      ]
+    },
+    {
+      "text": "10일부터 19일까지 고객별 환불액",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "analysis",
+        "day": 40,
+        "report": "refundCohort"
+      },
+      "acceptable": [
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "고객 30 이번 달 환불액",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "kim",
+        "task": "support",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount"
+      ]
+    },
+    {
+      "text": "고객 30 이번 달 환불액",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "kim",
+        "task": "support",
+        "day": 40
+      },
+      "acceptable": [
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "원결제일 기준 고객별 환불액",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundByPayment"
+      ]
+    },
+    {
+      "text": "이번 달 처리일 기준 환불 금액",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "refundAmount"
+      ]
+    },
+    {
+      "text": "고객별 배송 완료 매출",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales",
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "배송 매출 알려주세요",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales",
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "상품 1 배송 완료 매출액",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales",
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "고객 30 상품별 배송 매출",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales",
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "이번 달 배송 매출",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "sora",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales"
+      ]
+    },
+    {
+      "text": "이번 달 배송 매출",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "kim",
+        "task": "pricing",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "배송 완료 일별 매출",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "analysis",
+        "day": 40,
+        "report": "dailyDelivery"
+      },
+      "acceptable": [
+        "shippedSales"
+      ]
+    },
+    {
+      "text": "배송 완료 일별 매출",
+      "month": null,
+      "binding": {
+        "user": "hye",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "상품 1 일별 배송 매출액",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "planning",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales"
+      ]
+    },
+    {
+      "text": "상품 1 일별 배송 매출액",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "planning",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "판매 수량",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "unitSales",
+        "orderUnits"
+      ]
+    },
+    {
+      "text": "고객별 출고 수량",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "unitSales",
+        "orderUnits"
+      ]
+    },
+    {
+      "text": "상품 1 고객별 판매 수량",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "unitSales",
+        "orderUnits"
+      ]
+    },
+    {
+      "text": "10일부터 19일까지 고객별 상품별 출고 수량",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "unitSales",
+        "orderUnits"
+      ]
+    },
+    {
+      "text": "이번 달 일별 판매 수량",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "unitSales",
+        "orderUnits"
+      ]
+    },
+    {
+      "text": "주문 기록 기준 판매 수량",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "orderUnits"
+      ]
+    },
+    {
+      "text": "상품 3 재고",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "analysis",
+        "day": 40,
+        "report": "stockCount"
+      },
+      "acceptable": [
+        "stockOnHand"
+      ]
+    },
+    {
+      "text": "상품 3 재고",
+      "month": null,
+      "binding": {
+        "user": "dual",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "freeStock"
+      ]
+    },
+    {
+      "text": "예약 제외 상품별 재고 보여 줘",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "freeStock"
+      ]
+    },
+    {
+      "text": "상품 2 실물 재고",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "stockOnHand"
+      ]
+    },
+    {
+      "text": "상태별 주문 수",
+      "month": null,
+      "binding": {
+        "user": "sora",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "ordersPlaced"
+      ]
+    },
+    {
+      "text": "상태별 주문 수",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "analysis",
+        "day": 40,
+        "report": "paidStates"
+      },
+      "acceptable": [
+        "paidOrders"
+      ]
+    },
+    {
+      "text": "고객 10 상품 3 주문 건수",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "launch",
+        "day": 40
+      },
+      "acceptable": [
+        "ordersPlaced"
+      ]
+    },
+    {
+      "text": "고객 10 상품 3 주문 건수",
+      "month": null,
+      "binding": {
+        "user": "woori",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paidOrders"
+      ]
+    },
+    {
+      "text": "이번 달 접수 주문 건수",
+      "month": [
+        10,
+        20
+      ],
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "ordersPlaced"
+      ]
+    },
+    {
+      "text": "결제 이력이 있는 주문 건수",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paidOrders"
+      ]
+    },
+    {
+      "text": "결제 금액",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "analysis",
+        "day": 40,
+        "report": "grossPayments"
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "결제 금액",
+      "month": null,
+      "binding": {
+        "user": "woori",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "구매자별 순결제액",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "고객 20 상품별 총결제액",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "30일부터 31일까지 매출",
+      "month": null,
+      "binding": {
+        "user": "dual",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales"
+      ]
+    },
+    {
+      "text": "30일부터 31일까지 매출",
+      "month": null,
+      "binding": {
+        "user": "dual",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "30일부터 31일까지 매출",
+      "month": null,
+      "binding": {
+        "user": "dual",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "30일부터 31일까지 매출",
+      "month": null,
+      "binding": {
+        "user": "dual",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "고객 20 상품별 매출액",
+      "month": null,
+      "binding": {
+        "user": "sora",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "shippedSales",
+        "shippedByOrderDay"
+      ]
+    },
+    {
+      "text": "고객 20 상품별 매출액",
+      "month": null,
+      "binding": {
+        "user": "jun",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "고객 20 상품별 매출액",
+      "month": null,
+      "binding": {
+        "user": "min",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    },
+    {
+      "text": "상품 2 일별 결제 금액",
+      "month": null,
+      "binding": {
+        "user": "kim",
+        "task": "support",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentGross"
+      ]
+    },
+    {
+      "text": "상품 2 일별 결제 금액",
+      "month": null,
+      "binding": {
+        "user": "yeon",
+        "task": "analysis",
+        "day": 40
+      },
+      "acceptable": [
+        "paymentNet"
+      ]
+    }
+  ],
+  "runs": {
+    "assignment": {
+      "incremental": {
+        "update": {
+          "mode": "incremental",
+          "revision": 2,
+          "roots": [
+            "user:sora"
+          ],
+          "invalidated": [
+            "decision:p15",
+            "decision:p4",
+            "decision:p40",
+            "decision:p56",
+            "decision:p70",
+            "decision:p8",
+            "plan:p15",
+            "plan:p4",
+            "plan:p40",
+            "plan:p56",
+            "plan:p70",
+            "plan:p8"
+          ],
+          "plans": [
+            "p15",
+            "p4",
+            "p40",
+            "p56",
+            "p70",
+            "p8"
+          ],
+          "answers": [],
+          "rechecked_reports": [],
+          "retained_plans": 53,
+          "retained_answers": 7,
+          "retained_reports": 6,
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          15,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          56,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [
+          15,
+          56
+        ],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedByOrderDay",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "freeStock",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 100,
+        "samples": [
+          {
+            "publish_ns": 30921808,
+            "total_ns": 357948825
+          },
+          {
+            "publish_ns": 3956900,
+            "total_ns": 399942759
+          },
+          {
+            "publish_ns": 3425222,
+            "total_ns": 301519372
+          }
+        ]
+      },
+      "repair": {
+        "update": {
+          "mode": "repair",
+          "revision": 2,
+          "roots": [
+            "user:sora"
+          ],
+          "invalidated": [
+            "decision:p15",
+            "decision:p4",
+            "decision:p40",
+            "decision:p56",
+            "plan:p15",
+            "plan:p4",
+            "plan:p40",
+            "plan:p56"
+          ],
+          "plans": [
+            "p15",
+            "p4",
+            "p40",
+            "p56"
+          ],
+          "answers": [],
+          "rechecked_reports": [],
+          "retained_plans": 55,
+          "retained_answers": 7,
+          "retained_reports": 6,
+          "repair": {
+            "scopes": [
+              {
+                "user": "sora",
+                "topic": "결제액",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "equivalent",
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost_witness": null,
+                  "gained_witness": null
+                }
+              },
+              {
+                "user": "sora",
+                "topic": "매출",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "incomparable",
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost_witness": {
+                    "input": [
+                      "shippedSales",
+                      "shippedByOrderDay"
+                    ],
+                    "before": [
+                      "shippedSales"
+                    ],
+                    "after": [
+                      "shippedByOrderDay"
+                    ]
+                  },
+                  "gained_witness": {
+                    "input": [
+                      "shippedSales",
+                      "shippedByOrderDay"
+                    ],
+                    "before": [
+                      "shippedSales"
+                    ],
+                    "after": [
+                      "shippedByOrderDay"
+                    ]
+                  }
+                }
+              },
+              {
+                "user": "sora",
+                "topic": "순결제액",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "equivalent",
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost_witness": null,
+                  "gained_witness": null
+                }
+              },
+              {
+                "user": "sora",
+                "topic": "재고",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "weakened",
+                  "old_implies_new": true,
+                  "new_implies_old": false,
+                  "lost_witness": null,
+                  "gained_witness": {
+                    "input": [
+                      "stockOnHand",
+                      "freeStock"
+                    ],
+                    "before": [
+                      "freeStock"
+                    ],
+                    "after": [
+                      "freeStock",
+                      "stockOnHand"
+                    ]
+                  }
+                }
+              },
+              {
+                "user": "sora",
+                "topic": "주문 건수",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "weakened",
+                  "old_implies_new": true,
+                  "new_implies_old": false,
+                  "lost_witness": null,
+                  "gained_witness": {
+                    "input": [
+                      "ordersPlaced",
+                      "paidOrders"
+                    ],
+                    "before": [
+                      "ordersPlaced"
+                    ],
+                    "after": [
+                      "ordersPlaced",
+                      "paidOrders"
+                    ]
+                  }
+                }
+              },
+              {
+                "user": "sora",
+                "topic": "총결제액",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "equivalent",
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost_witness": null,
+                  "gained_witness": null
+                }
+              },
+              {
+                "user": "sora",
+                "topic": "판매 수량",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "equivalent",
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost_witness": null,
+                  "gained_witness": null
+                }
+              },
+              {
+                "user": "sora",
+                "topic": "환불액",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "weakened",
+                  "old_implies_new": true,
+                  "new_implies_old": false,
+                  "lost_witness": null,
+                  "gained_witness": {
+                    "input": [
+                      "refundAmount",
+                      "refundByPayment"
+                    ],
+                    "before": [
+                      "refundAmount"
+                    ],
+                    "after": [
+                      "refundAmount",
+                      "refundByPayment"
+                    ]
+                  }
+                }
+              }
+            ],
+            "answers": {},
+            "plans": {
+              "p15": {
+                "goal": "ordersPlaced",
+                "before": [
+                  "ordersPlaced"
+                ],
+                "derived": [],
+                "reused": [
+                  "ordersPlaced"
+                ],
+                "after": [
+                  "ordersPlaced",
+                  "paidOrders"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": false,
+                  "lost": [],
+                  "gained": [
+                    "paidOrders"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "ordersPlaced"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "paidOrders"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "paidOrders",
+                "error": "intent_mismatch",
+                "condition": "extra_rows"
+              },
+              "p4": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales"
+                ],
+                "derived": [],
+                "reused": [],
+                "after": [
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "shippedSales"
+                  ],
+                  "gained": [
+                    "shippedByOrderDay"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "shippedByOrderDay"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "shippedByOrderDay",
+                "error": "intent_mismatch",
+                "condition": "extra_rows"
+              },
+              "p40": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales"
+                ],
+                "derived": [],
+                "reused": [],
+                "after": [
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "shippedSales"
+                  ],
+                  "gained": [
+                    "shippedByOrderDay"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "shippedByOrderDay"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "shippedByOrderDay",
+                "error": "intent_mismatch",
+                "condition": "extra_rows"
+              },
+              "p56": {
+                "goal": "ordersPlaced",
+                "before": [
+                  "ordersPlaced"
+                ],
+                "derived": [],
+                "reused": [
+                  "ordersPlaced"
+                ],
+                "after": [
+                  "ordersPlaced",
+                  "paidOrders"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": false,
+                  "lost": [],
+                  "gained": [
+                    "paidOrders"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "ordersPlaced"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "paidOrders"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "paidOrders",
+                "error": "intent_mismatch",
+                "condition": "extra_rows"
+              },
+              "p70": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales"
+                ],
+                "derived": [
+                  "shippedByOrderDay"
+                ],
+                "reused": [],
+                "after": [
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "shippedSales"
+                  ],
+                  "gained": [
+                    "shippedByOrderDay"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "shippedByOrderDay"
+                  ]
+                },
+                "reason": "extended",
+                "selected": "shippedByOrderDay"
+              },
+              "p8": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedByOrderDay"
+                ],
+                "after": [
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "shippedSales"
+                  ],
+                  "gained": [
+                    "shippedByOrderDay"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "shippedByOrderDay"
+                  ]
+                },
+                "reason": "covered",
+                "selected": "shippedByOrderDay"
+              }
+            }
+          },
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          15,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          56,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [
+          15,
+          56
+        ],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedByOrderDay",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "freeStock",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 93,
+        "samples": [
+          {
+            "publish_ns": 65539429,
+            "total_ns": 426951600
+          },
+          {
+            "publish_ns": 60387871,
+            "total_ns": 339403405
+          },
+          {
+            "publish_ns": 53849030,
+            "total_ns": 300507590
+          }
+        ]
+      }
+    },
+    "role": {
+      "incremental": {
+        "update": {
+          "mode": "incremental",
+          "revision": 2,
+          "roots": [
+            "role:analysis:재고"
+          ],
+          "invalidated": [
+            "answer:reviewStock",
+            "decision:p14",
+            "decision:p52",
+            "decision:p54",
+            "decision:p55",
+            "plan:p14",
+            "plan:p52",
+            "plan:p54",
+            "plan:p55"
+          ],
+          "plans": [
+            "p14",
+            "p52",
+            "p54",
+            "p55"
+          ],
+          "answers": [
+            "reviewStock"
+          ],
+          "rechecked_reports": [],
+          "retained_plans": 55,
+          "retained_answers": 6,
+          "retained_reports": 6,
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 36,
+        "samples": [
+          {
+            "publish_ns": 3081641,
+            "total_ns": 183560187
+          },
+          {
+            "publish_ns": 3503589,
+            "total_ns": 129330830
+          },
+          {
+            "publish_ns": 4994974,
+            "total_ns": 147889232
+          }
+        ]
+      },
+      "repair": {
+        "update": {
+          "mode": "repair",
+          "revision": 2,
+          "roots": [
+            "role:analysis:재고"
+          ],
+          "invalidated": [
+            "answer:reviewStock",
+            "decision:p14",
+            "plan:p14"
+          ],
+          "plans": [
+            "p14"
+          ],
+          "answers": [
+            "reviewStock"
+          ],
+          "rechecked_reports": [],
+          "retained_plans": 58,
+          "retained_answers": 6,
+          "retained_reports": 6,
+          "repair": {
+            "scopes": [
+              {
+                "user": "kim",
+                "topic": "재고",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "strengthened",
+                  "old_implies_new": false,
+                  "new_implies_old": true,
+                  "lost_witness": {
+                    "input": [
+                      "stockOnHand",
+                      "freeStock"
+                    ],
+                    "before": [
+                      "freeStock",
+                      "stockOnHand"
+                    ],
+                    "after": [
+                      "stockOnHand"
+                    ]
+                  },
+                  "gained_witness": null
+                }
+              },
+              {
+                "user": "yeon",
+                "topic": "재고",
+                "window": [
+                  1,
+                  9223372036854775808
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "strengthened",
+                  "old_implies_new": false,
+                  "new_implies_old": true,
+                  "lost_witness": {
+                    "input": [
+                      "stockOnHand",
+                      "freeStock"
+                    ],
+                    "before": [
+                      "freeStock",
+                      "stockOnHand"
+                    ],
+                    "after": [
+                      "stockOnHand"
+                    ]
+                  },
+                  "gained_witness": null
+                }
+              }
+            ],
+            "answers": {
+              "reviewStock": {
+                "goal": "freeStock",
+                "windows": [],
+                "checks": [
+                  {
+                    "window": [
+                      32,
+                      50
+                    ],
+                    "before": [
+                      "stockOnHand",
+                      "freeStock"
+                    ],
+                    "after": [
+                      "stockOnHand"
+                    ],
+                    "implication": {
+                      "old_implies_new": false,
+                      "new_implies_old": true,
+                      "lost": [
+                        "freeStock"
+                      ],
+                      "gained": []
+                    },
+                    "reason": "excluded",
+                    "accepted": false
+                  }
+                ],
+                "reason": "revoked"
+              }
+            },
+            "plans": {
+              "p14": {
+                "goal": "freeStock",
+                "before": [
+                  "freeStock"
+                ],
+                "derived": [],
+                "reused": [],
+                "after": [
+                  "stockOnHand"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "freeStock"
+                  ],
+                  "gained": [
+                    "stockOnHand"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "freeStock"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "stockOnHand"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "stockOnHand",
+                "error": "intent_mismatch",
+                "condition": "contribution"
+              },
+              "p52": {
+                "goal": "stockOnHand",
+                "before": [
+                  "stockOnHand"
+                ],
+                "derived": [],
+                "reused": [
+                  "stockOnHand"
+                ],
+                "after": [
+                  "stockOnHand"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "stockOnHand"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "stockOnHand"
+              },
+              "p54": {
+                "goal": "freeStock",
+                "before": [
+                  "freeStock"
+                ],
+                "derived": [],
+                "reused": [
+                  "freeStock"
+                ],
+                "after": [
+                  "freeStock"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "freeStock"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "freeStock"
+              },
+              "p55": {
+                "goal": "stockOnHand",
+                "before": [
+                  "stockOnHand"
+                ],
+                "derived": [],
+                "reused": [
+                  "stockOnHand"
+                ],
+                "after": [
+                  "stockOnHand"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "stockOnHand"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "stockOnHand"
+              }
+            }
+          },
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 16,
+        "samples": [
+          {
+            "publish_ns": 20439590,
+            "total_ns": 61261463
+          },
+          {
+            "publish_ns": 19363103,
+            "total_ns": 53878785
+          },
+          {
+            "publish_ns": 19113143,
+            "total_ns": 53226358
+          }
+        ]
+      }
+    },
+    "policy": {
+      "incremental": {
+        "update": {
+          "mode": "incremental",
+          "revision": 2,
+          "roots": [
+            "lookup:market:finance:매출",
+            "policy:netRevenue"
+          ],
+          "invalidated": [
+            "decision:p18",
+            "decision:p22",
+            "decision:p7",
+            "decision:p72",
+            "plan:p18",
+            "plan:p22",
+            "plan:p7",
+            "plan:p72"
+          ],
+          "plans": [
+            "p18",
+            "p22",
+            "p7",
+            "p72"
+          ],
+          "answers": [],
+          "rechecked_reports": [],
+          "retained_plans": 55,
+          "retained_answers": 7,
+          "retained_reports": 6,
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentGross",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "freeStock",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentGross",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 41,
+        "samples": [
+          {
+            "publish_ns": 6329343,
+            "total_ns": 238123170
+          },
+          {
+            "publish_ns": 3729122,
+            "total_ns": 163962789
+          },
+          {
+            "publish_ns": 5887626,
+            "total_ns": 205571060
+          }
+        ]
+      },
+      "repair": {
+        "update": {
+          "mode": "repair",
+          "revision": 2,
+          "roots": [
+            "lookup:market:finance:매출",
+            "policy:netRevenue"
+          ],
+          "invalidated": [
+            "decision:p22",
+            "decision:p7",
+            "decision:p72",
+            "plan:p22",
+            "plan:p7",
+            "plan:p72"
+          ],
+          "plans": [
+            "p22",
+            "p7",
+            "p72"
+          ],
+          "answers": [],
+          "rechecked_reports": [],
+          "retained_plans": 56,
+          "retained_answers": 7,
+          "retained_reports": 6,
+          "repair": {
+            "scopes": [
+              {
+                "user": "min",
+                "topic": "매출",
+                "window": [
+                  1,
+                  90
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "incomparable",
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost_witness": {
+                    "input": [
+                      "shippedSales",
+                      "paymentGross"
+                    ],
+                    "before": [
+                      "paymentGross",
+                      "shippedSales"
+                    ],
+                    "after": [
+                      "paymentGross"
+                    ]
+                  },
+                  "gained_witness": {
+                    "input": [
+                      "shippedSales",
+                      "paymentNet"
+                    ],
+                    "before": [
+                      "paymentNet"
+                    ],
+                    "after": [
+                      "paymentNet",
+                      "shippedSales"
+                    ]
+                  }
+                }
+              }
+            ],
+            "answers": {},
+            "plans": {
+              "p18": {
+                "goal": "shippedByOrderDay",
+                "before": [
+                  "shippedByOrderDay"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedByOrderDay"
+                ],
+                "after": [
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedByOrderDay"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedByOrderDay"
+              },
+              "p22": {
+                "goal": "paymentNet",
+                "before": [
+                  "paymentNet"
+                ],
+                "derived": [],
+                "reused": [],
+                "after": [
+                  "paymentGross"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "paymentNet"
+                  ],
+                  "gained": [
+                    "paymentGross"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "paymentNet"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "paymentGross"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "paymentGross",
+                "error": "intent_mismatch",
+                "condition": "contribution"
+              },
+              "p7": {
+                "goal": "paymentNet",
+                "before": [
+                  "paymentNet"
+                ],
+                "derived": [],
+                "reused": [],
+                "after": [
+                  "paymentGross"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "paymentNet"
+                  ],
+                  "gained": [
+                    "paymentGross"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "paymentNet"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "paymentGross"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "paymentGross",
+                "error": "intent_mismatch",
+                "condition": "contribution"
+              },
+              "p72": {
+                "goal": "paymentNet",
+                "before": [
+                  "paymentNet"
+                ],
+                "derived": [],
+                "reused": [],
+                "after": [
+                  "paymentGross"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "paymentNet"
+                  ],
+                  "gained": [
+                    "paymentGross"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "paymentNet"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "paymentGross"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "paymentGross",
+                "error": "intent_mismatch",
+                "condition": "contribution"
+              }
+            }
+          },
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentGross",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "freeStock",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentGross",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 51,
+        "samples": [
+          {
+            "publish_ns": 52601910,
+            "total_ns": 184804460
+          },
+          {
+            "publish_ns": 79646853,
+            "total_ns": 270406050
+          },
+          {
+            "publish_ns": 52406356,
+            "total_ns": 225362655
+          }
+        ]
+      }
+    },
+    "newPolicy": {
+      "incremental": {
+        "update": {
+          "mode": "incremental",
+          "revision": 2,
+          "roots": [
+            "lookup:market:analysis:매출",
+            "policy:dispatchBasis"
+          ],
+          "invalidated": [
+            "answer:cohortRevenue",
+            "decision:p17",
+            "decision:p24",
+            "decision:p36",
+            "decision:p37",
+            "decision:p38",
+            "decision:p39",
+            "decision:p41",
+            "decision:p42",
+            "decision:p5",
+            "plan:p17",
+            "plan:p24",
+            "plan:p36",
+            "plan:p37",
+            "plan:p38",
+            "plan:p39",
+            "plan:p41",
+            "plan:p42",
+            "plan:p5"
+          ],
+          "plans": [
+            "p17",
+            "p24",
+            "p36",
+            "p37",
+            "p38",
+            "p39",
+            "p41",
+            "p42",
+            "p5"
+          ],
+          "answers": [
+            "cohortRevenue"
+          ],
+          "rechecked_reports": [],
+          "retained_plans": 50,
+          "retained_answers": 6,
+          "retained_reports": 6,
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          41,
+          44,
+          45,
+          53,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [
+          41
+        ],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "freeStock",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 103,
+        "samples": [
+          {
+            "publish_ns": 3633486,
+            "total_ns": 465666242
+          },
+          {
+            "publish_ns": 3638995,
+            "total_ns": 349722634
+          },
+          {
+            "publish_ns": 4376347,
+            "total_ns": 388771255
+          }
+        ]
+      },
+      "repair": {
+        "update": {
+          "mode": "repair",
+          "revision": 2,
+          "roots": [
+            "lookup:market:analysis:매출",
+            "policy:dispatchBasis"
+          ],
+          "invalidated": [],
+          "plans": [],
+          "answers": [],
+          "rechecked_reports": [],
+          "retained_plans": 59,
+          "retained_answers": 7,
+          "retained_reports": 6,
+          "repair": {
+            "scopes": [
+              {
+                "user": "kim",
+                "topic": "매출",
+                "window": [
+                  40,
+                  90
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "strengthened",
+                  "old_implies_new": false,
+                  "new_implies_old": true,
+                  "lost_witness": {
+                    "input": [
+                      "shippedSales",
+                      "paymentGross"
+                    ],
+                    "before": [
+                      "paymentGross",
+                      "shippedSales"
+                    ],
+                    "after": [
+                      "shippedSales"
+                    ]
+                  },
+                  "gained_witness": null
+                }
+              },
+              {
+                "user": "yeon",
+                "topic": "매출",
+                "window": [
+                  40,
+                  90
+                ],
+                "required": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "choices": {
+                  "relation": "strengthened",
+                  "old_implies_new": false,
+                  "new_implies_old": true,
+                  "lost_witness": {
+                    "input": [
+                      "shippedSales",
+                      "paymentGross"
+                    ],
+                    "before": [
+                      "paymentGross",
+                      "shippedSales"
+                    ],
+                    "after": [
+                      "shippedSales"
+                    ]
+                  },
+                  "gained_witness": null
+                }
+              }
+            ],
+            "answers": {
+              "cohortRevenue": {
+                "goal": "shippedByOrderDay",
+                "windows": [
+                  [
+                    32,
+                    50
+                  ]
+                ],
+                "checks": [
+                  {
+                    "window": [
+                      32,
+                      40
+                    ],
+                    "before": [
+                      "shippedSales",
+                      "shippedByOrderDay"
+                    ],
+                    "after": [
+                      "shippedSales",
+                      "shippedByOrderDay"
+                    ],
+                    "implication": {
+                      "old_implies_new": true,
+                      "new_implies_old": true,
+                      "lost": [],
+                      "gained": []
+                    },
+                    "reason": "implication",
+                    "accepted": true
+                  },
+                  {
+                    "window": [
+                      40,
+                      50
+                    ],
+                    "before": [
+                      "shippedSales",
+                      "shippedByOrderDay"
+                    ],
+                    "after": [
+                      "shippedSales",
+                      "shippedByOrderDay"
+                    ],
+                    "implication": {
+                      "old_implies_new": true,
+                      "new_implies_old": true,
+                      "lost": [],
+                      "gained": []
+                    },
+                    "reason": "implication",
+                    "accepted": true
+                  }
+                ],
+                "reason": "transported"
+              }
+            },
+            "plans": {
+              "p17": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedSales"
+                ],
+                "after": [
+                  "shippedSales"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedSales"
+              },
+              "p24": {
+                "goal": "paymentGross",
+                "before": [
+                  "paymentGross"
+                ],
+                "derived": [],
+                "reused": [
+                  "paymentGross"
+                ],
+                "after": [
+                  "paymentGross"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "paymentGross"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "paymentGross"
+              },
+              "p36": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "after": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales",
+                    "shippedByOrderDay"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedSales"
+              },
+              "p37": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "after": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales",
+                    "shippedByOrderDay"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedSales"
+              },
+              "p38": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "after": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales",
+                    "shippedByOrderDay"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedSales"
+              },
+              "p39": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "after": [
+                  "shippedSales",
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales",
+                    "shippedByOrderDay"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedSales"
+              },
+              "p41": {
+                "goal": "shippedByOrderDay",
+                "before": [
+                  "shippedByOrderDay"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedByOrderDay"
+                ],
+                "after": [
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedByOrderDay"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedByOrderDay"
+              },
+              "p42": {
+                "goal": "shippedSales",
+                "before": [
+                  "shippedSales"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedSales"
+                ],
+                "after": [
+                  "shippedSales"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedSales"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedSales"
+              },
+              "p5": {
+                "goal": "shippedByOrderDay",
+                "before": [
+                  "shippedByOrderDay"
+                ],
+                "derived": [],
+                "reused": [
+                  "shippedByOrderDay"
+                ],
+                "after": [
+                  "shippedByOrderDay"
+                ],
+                "implication": {
+                  "old_implies_new": true,
+                  "new_implies_old": true,
+                  "lost": [],
+                  "gained": []
+                },
+                "coverage": {
+                  "known": [
+                    "shippedByOrderDay"
+                  ],
+                  "new_implies_known": true,
+                  "missing": []
+                },
+                "reason": "covered",
+                "selected": "shippedByOrderDay"
+              }
+            }
+          },
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "freeStock",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 0,
+        "samples": [
+          {
+            "publish_ns": 5619894,
+            "total_ns": 8375594
+          },
+          {
+            "publish_ns": 8944611,
+            "total_ns": 12134587
+          },
+          {
+            "publish_ns": 6863752,
+            "total_ns": 10779064
+          }
+        ]
+      }
+    },
+    "report": {
+      "incremental": {
+        "update": {
+          "mode": "incremental",
+          "revision": 2,
+          "roots": [
+            "definition:orderCohort",
+            "report:orderCohort"
+          ],
+          "invalidated": [
+            "certificate:orderCohort",
+            "decision:p5",
+            "plan:p5"
+          ],
+          "plans": [
+            "p5"
+          ],
+          "answers": [],
+          "rechecked_reports": [
+            "orderCohort"
+          ],
+          "retained_plans": 58,
+          "retained_answers": 7,
+          "retained_reports": 5,
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedSales",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "freeStock",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 20,
+        "samples": [
+          {
+            "publish_ns": 56530980,
+            "total_ns": 107004749
+          },
+          {
+            "publish_ns": 36164277,
+            "total_ns": 68425630
+          },
+          {
+            "publish_ns": 51190434,
+            "total_ns": 136251822
+          }
+        ]
+      },
+      "repair": {
+        "update": {
+          "mode": "repair",
+          "revision": 2,
+          "roots": [
+            "definition:orderCohort",
+            "report:orderCohort"
+          ],
+          "invalidated": [
+            "certificate:orderCohort",
+            "decision:p5",
+            "plan:p5"
+          ],
+          "plans": [
+            "p5"
+          ],
+          "answers": [],
+          "rechecked_reports": [
+            "orderCohort"
+          ],
+          "retained_plans": 58,
+          "retained_answers": 7,
+          "retained_reports": 5,
+          "repair": {
+            "scopes": [],
+            "answers": {},
+            "plans": {
+              "p5": {
+                "goal": "shippedByOrderDay",
+                "before": [
+                  "shippedByOrderDay"
+                ],
+                "derived": [],
+                "reused": [],
+                "after": [
+                  "shippedSales"
+                ],
+                "implication": {
+                  "old_implies_new": false,
+                  "new_implies_old": false,
+                  "lost": [
+                    "shippedByOrderDay"
+                  ],
+                  "gained": [
+                    "shippedSales"
+                  ]
+                },
+                "coverage": {
+                  "known": [
+                    "shippedByOrderDay"
+                  ],
+                  "new_implies_known": false,
+                  "missing": [
+                    "shippedSales"
+                  ]
+                },
+                "reason": "unproved",
+                "missing": "shippedSales",
+                "error": "intent_mismatch",
+                "condition": "extra_rows"
+              }
+            }
+          },
+          "status": "published"
+        },
+        "questions": [
+          9,
+          10,
+          19,
+          20,
+          28,
+          29,
+          32,
+          33,
+          44,
+          45,
+          53,
+          66,
+          67,
+          68,
+          69,
+          74
+        ],
+        "extra": [],
+        "intents": [
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "unitSales",
+          "shippedSales",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "stockOnHand",
+          "freeStock",
+          "ordersPlaced",
+          "paidOrders",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundAmount",
+          "refundByPayment",
+          "refundByPayment",
+          "refundAmount",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "shippedSales",
+          "shippedByOrderDay",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "unitSales",
+          "orderUnits",
+          "stockOnHand",
+          "freeStock",
+          "freeStock",
+          "stockOnHand",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "ordersPlaced",
+          "paidOrders",
+          "paymentGross",
+          "paymentNet",
+          "paymentNet",
+          "paymentGross",
+          "shippedSales",
+          "shippedByOrderDay",
+          "paymentGross",
+          "paymentNet",
+          "shippedSales",
+          "paymentGross",
+          "paymentNet",
+          "paymentGross",
+          "paymentNet"
+        ],
+        "wrong": 0,
+        "checks": 23,
+        "samples": [
+          {
+            "publish_ns": 45998365,
+            "total_ns": 83935767
+          },
+          {
+            "publish_ns": 41262178,
+            "total_ns": 73688031
+          },
+          {
+            "publish_ns": 60846811,
+            "total_ns": 106317002
+          }
+        ]
+      }
+    }
+  },
+  "totals": {
+    "incremental": {
+      "questions": 83,
+      "extra": 3,
+      "plans": 24,
+      "reports": 1,
+      "retained": 271,
+      "checks": 300,
+      "wrong": 0,
+      "median_ms": 1180.003,
+      "samples_ms": [
+        1352.303,
+        1111.385,
+        1180.003
+      ],
+      "publish_ms": 69.875,
+      "publish_samples_ms": [
+        100.497,
+        50.993,
+        69.875
+      ],
+      "revoked": 2
+    },
+    "repair": {
+      "questions": 82,
+      "extra": 2,
+      "plans": 9,
+      "reports": 1,
+      "retained": 286,
+      "checks": 183,
+      "wrong": 0,
+      "median_ms": 749.511,
+      "samples_ms": [
+        765.329,
+        749.511,
+        696.193
+      ],
+      "publish_ms": 193.079,
+      "publish_samples_ms": [
+        190.199,
+        209.605,
+        193.079
+      ],
+      "revoked": 1
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{"op":"prepare","plan":"allAccounts","query":{"from":"accounts","select":{"gross":"balance","locked":"held"}}}
+{"op":"prepare","plan":"strictQuote","strict":true,"query":{"from":"@allAccounts","params":{"fee":"Fee"},"requires":["gross - locked >= fee"],"select":{"net":"gross - locked - fee"},"returns":{"net":"Money"}}}
+{"op":"prepare","plan":"checkedQuote","query":{"from":"@allAccounts","params":{"fee":"Fee"},"requires":["gross - locked >= fee"],"select":{"net":"gross - locked - fee"},"returns":{"net":"Money"}}}
+{"op":"explain","plan":"checkedQuote"}
+{"op":"ingest","table":"accounts","rows":[{"id":1,"balance":10000,"held":1000},{"id":2,"balance":100,"held":100}]}
+{"op":"run","plan":"allAccounts"}
+{"op":"run","plan":"checkedQuote","args":{"fee":1}}

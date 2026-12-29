@@ -1,0 +1,9 @@
+{"op":"prepare","plan":"eligible","query":{"from":"accounts","where":["balance - held >= 10000"],"select":{"id":"id","gross":"balance","locked":"held"}}}
+{"op":"prepare","plan":"quote","strict":true,"query":{"from":"@eligible","params":{"fee":"Fee"},"requires":["gross - locked >= fee"],"select":{"id":"id","net":"gross - locked - fee","fee":"fee"},"returns":{"net":"Money"}}}
+{"op":"prepare","plan":"save","strict":true,"query":{"from":"@quote","select":{"id":"id","net":"net","fee":"fee"},"into":"payouts"}}
+{"op":"explain","plan":"quote"}
+{"op":"ingest","table":"accounts","rows":[{"id":1,"balance":15000,"held":2000},{"id":2,"balance":5000,"held":1000}]}
+{"op":"run","plan":"eligible","profile":true}
+{"op":"run","plan":"quote","args":{"fee":3000},"profile":true}
+{"op":"run","plan":"save","profile":true}
+{"op":"records","table":"payouts"}

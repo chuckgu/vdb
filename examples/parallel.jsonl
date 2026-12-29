@@ -1,0 +1,10 @@
+{"op":"prepare_transaction","plan":"pay","transaction":{"table":"accounts","amount_type":"Positive","requires":["src_balance - src_held >= amount","dst_balance + amount <= 9223372036854775807"],"set":{"src_balance":"src_balance - amount","dst_balance":"dst_balance + amount"}}}
+{"op":"ingest","table":"accounts","rows":[{"id":1,"balance":10500,"held":500},{"id":2,"balance":10500,"held":500},{"id":3,"balance":10500,"held":500},{"id":4,"balance":10500,"held":500}]}
+{"op":"explain_pair","plan":"pay","first":{"request_id":"A","source":1,"destination":2,"amount":4000},"second":{"request_id":"B","source":3,"destination":4,"amount":4000}}
+{"op":"explain_pair","plan":"pay","first":{"request_id":"A","source":1,"destination":2,"amount":4000},"second":{"request_id":"B","source":3,"destination":2,"amount":4000}}
+{"op":"explain_pair","plan":"pay","first":{"request_id":"A","source":1,"destination":2,"amount":4000},"second":{"request_id":"B","source":1,"destination":3,"amount":6000}}
+{"op":"explain_pair","plan":"pay","first":{"request_id":"A","source":1,"destination":2,"amount":4000},"second":{"request_id":"B","source":1,"destination":3,"amount":6001}}
+{"op":"explain_pair","plan":"pay","first":{"request_id":"A","source":1,"destination":2,"amount":4000},"second":{"request_id":"B","source":2,"destination":1,"amount":4000}}
+{"op":"transact","plan":"pay","request_id":"A","source":1,"destination":2,"amount":4000}
+{"op":"transact","plan":"pay","request_id":"B","source":3,"destination":2,"amount":4000}
+{"op":"audit","table":"accounts"}

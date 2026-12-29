@@ -1,0 +1,1726 @@
+{
+  "config": {
+    "accounts": 1000000,
+    "agents": 8,
+    "batch": 1024,
+    "seed": 94171,
+    "partitions": 64,
+    "python": "3.12.14",
+    "z3": "4.16.0"
+  },
+  "rounds": [
+    {
+      "step": 1,
+      "margin": 250,
+      "serial": {
+        "elapsed_ns": 7688942306,
+        "sync_ns": 203775772,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.23796304763524553,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 4,
+        "work": {
+          "validated_rows": 3000000,
+          "reused_rows": 1044004,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 0,
+          "reused_sums": 12,
+          "retained": 26,
+          "scalar": 0
+        },
+        "validation_ns": 6918997490,
+        "version": 5,
+        "revision": 8126,
+        "values": {
+          "books": true,
+          "cushion": true,
+          "backing": true,
+          "covered": true,
+          "buffer": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000250
+        }
+      },
+      "merge": {
+        "elapsed_ns": 3038474583,
+        "sync_ns": 61568434,
+        "active": 8,
+        "peak": 4,
+        "overlap": 0.20464496617268776,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 1,
+        "selected": [
+          "bound99",
+          "cash200",
+          "echo20",
+          "held20",
+          "held60"
+        ],
+        "withheld": [],
+        "conflicts": [],
+        "coalesced": [
+          {
+            "agents": [
+              "echo20",
+              "held20"
+            ],
+            "path": "invariants.held20",
+            "method": "identical"
+          }
+        ],
+        "attempts": [
+          {
+            "agents": [
+              "bound99",
+              "cash200",
+              "echo20",
+              "held20",
+              "held60"
+            ],
+            "work": {
+              "validated_rows": 1000000,
+              "reused_rows": 11001,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 3,
+              "retained": 5,
+              "scalar": 0
+            },
+            "validation_ns": 2680786443,
+            "error": null
+          }
+        ],
+        "changes": {
+          "bound99": [
+            "concepts.Account.held.max"
+          ],
+          "cash200": [
+            "invariants.cushion"
+          ],
+          "echo20": [
+            "invariants.held20"
+          ],
+          "held20": [
+            "invariants.held20"
+          ],
+          "held60": [
+            "invariants.held60"
+          ]
+        },
+        "work": {
+          "validated_rows": 1000000,
+          "reused_rows": 11001,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 0,
+          "reused_sums": 3,
+          "retained": 5,
+          "scalar": 0
+        },
+        "validation_ns": 2680786443,
+        "version": 2,
+        "revision": 8123,
+        "values": {
+          "books": true,
+          "cushion": true,
+          "backing": true,
+          "covered": true,
+          "buffer": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000250
+        }
+      },
+      "same_image": true
+    },
+    {
+      "step": 2,
+      "margin": 300,
+      "merge": {
+        "elapsed_ns": 381553640,
+        "sync_ns": 26179085,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.29718423517804254,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 1,
+        "selected": [
+          "reserve700",
+          "reserve800",
+          "reserve900",
+          "twinA",
+          "twinB"
+        ],
+        "withheld": [
+          "cash240",
+          "cash280"
+        ],
+        "conflicts": [
+          {
+            "phase": "compile",
+            "agents": [
+              "cash240",
+              "cash280"
+            ],
+            "detail": {
+              "code": "write_conflict",
+              "path": "invariants.cushion"
+            }
+          }
+        ],
+        "coalesced": [
+          {
+            "agents": [
+              "twinA",
+              "twinB"
+            ],
+            "path": "invariants.twin",
+            "method": "equivalent"
+          }
+        ],
+        "attempts": [
+          {
+            "agents": [
+              "reserve700",
+              "reserve800",
+              "reserve900",
+              "twinA",
+              "twinB"
+            ],
+            "work": {
+              "validated_rows": 1000,
+              "reused_rows": 1010001,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 3,
+              "retained": 7,
+              "scalar": 0
+            },
+            "validation_ns": 2428433,
+            "error": null
+          }
+        ],
+        "changes": {
+          "cash240": [
+            "invariants.cushion"
+          ],
+          "cash280": [
+            "invariants.cushion"
+          ],
+          "reserve700": [
+            "invariants.reserve700"
+          ],
+          "reserve800": [
+            "invariants.reserve800"
+          ],
+          "reserve900": [
+            "concepts.Reserve.amount.max"
+          ],
+          "twinA": [
+            "invariants.twin"
+          ],
+          "twinB": [
+            "invariants.twin"
+          ]
+        },
+        "work": {
+          "validated_rows": 1000,
+          "reused_rows": 1010001,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 0,
+          "reused_sums": 3,
+          "retained": 7,
+          "scalar": 0
+        },
+        "validation_ns": 2428433,
+        "version": 3,
+        "revision": 16245,
+        "values": {
+          "books": true,
+          "cushion": true,
+          "backing": true,
+          "covered": true,
+          "buffer": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000300
+        }
+      },
+      "serial": {
+        "elapsed_ns": 849212571,
+        "sync_ns": 25225572,
+        "active": 8,
+        "peak": 4,
+        "overlap": 0.22122349360733656,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 4,
+        "work": {
+          "validated_rows": 3000,
+          "reused_rows": 4041004,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 0,
+          "reused_sums": 12,
+          "retained": 28,
+          "scalar": 0
+        },
+        "validation_ns": 6048369,
+        "version": 9,
+        "revision": 16251,
+        "values": {
+          "books": true,
+          "cushion": true,
+          "backing": true,
+          "covered": true,
+          "buffer": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000300
+        }
+      },
+      "same_image": true
+    },
+    {
+      "step": 3,
+      "margin": 230,
+      "serial": {
+        "elapsed_ns": 665095584,
+        "sync_ns": 62632460,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.3501867498870878,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 3,
+        "work": {
+          "validated_rows": 0,
+          "reused_rows": 3033003,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 1000000,
+          "reused_sums": 11,
+          "retained": 20,
+          "scalar": 1
+        },
+        "validation_ns": 34182673,
+        "version": 12,
+        "revision": 24375,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "cushion": true,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000230,
+          "Account_held": 9500000
+        }
+      },
+      "merge": {
+        "elapsed_ns": 648672141,
+        "sync_ns": 62051592,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.3493573536115734,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 1,
+        "selected": [
+          "cash100",
+          "holds",
+          "release200"
+        ],
+        "withheld": [
+          "high",
+          "low",
+          "ratio"
+        ],
+        "conflicts": [
+          {
+            "phase": "compile",
+            "agents": [
+              "high",
+              "low",
+              "ratio"
+            ],
+            "detail": {
+              "code": "empty_domain",
+              "message": "Inconsistent or inconclusive aggregate invariants",
+              "solver_status": "unsat"
+            }
+          }
+        ],
+        "coalesced": [],
+        "attempts": [
+          {
+            "agents": [
+              "cash100",
+              "holds",
+              "release200"
+            ],
+            "work": {
+              "validated_rows": 0,
+              "reused_rows": 1011001,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 1000000,
+              "reused_sums": 3,
+              "retained": 5,
+              "scalar": 1
+            },
+            "validation_ns": 34251226,
+            "error": null
+          }
+        ],
+        "changes": {
+          "cash100": [
+            "invariants.buffer"
+          ],
+          "high": [
+            "invariants.high"
+          ],
+          "holds": [
+            "invariants.holds"
+          ],
+          "low": [
+            "invariants.low"
+          ],
+          "ratio": [
+            "invariants.ratio"
+          ],
+          "release200": [
+            "invariants.cushion"
+          ]
+        },
+        "work": {
+          "validated_rows": 0,
+          "reused_rows": 1011001,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 1000000,
+          "reused_sums": 3,
+          "retained": 5,
+          "scalar": 1
+        },
+        "validation_ns": 34251226,
+        "version": 4,
+        "revision": 24367,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "cushion": true,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "via_books_buffer": true,
+          "via_books_cushion": true
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000230,
+          "Account_held": 9500000
+        }
+      },
+      "same_image": true
+    },
+    {
+      "step": 4,
+      "margin": 150,
+      "merge": {
+        "elapsed_ns": 799311989,
+        "sync_ns": 38445397,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.45269397281950413,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 1,
+        "selected": [
+          "guarantee",
+          "positive"
+        ],
+        "withheld": [
+          "cash400"
+        ],
+        "conflicts": [
+          {
+            "phase": "data",
+            "agents": [
+              "cash400"
+            ],
+            "detail": {
+              "code": "invariant",
+              "message": "Ontology assertion failed before publication",
+              "violations": [
+                "cushion"
+              ]
+            }
+          }
+        ],
+        "coalesced": [],
+        "attempts": [
+          {
+            "agents": [
+              "cash400",
+              "guarantee",
+              "positive"
+            ],
+            "work": {
+              "validated_rows": 1000,
+              "reused_rows": 1010001,
+              "new_rows": 64,
+              "references": 64,
+              "sum_rows": 64,
+              "reused_sums": 4,
+              "retained": 5,
+              "scalar": 3
+            },
+            "validation_ns": 2577608,
+            "error": {
+              "code": "invariant",
+              "message": "Ontology assertion failed before publication",
+              "violations": [
+                "cushion"
+              ]
+            }
+          },
+          {
+            "agents": [
+              "guarantee",
+              "positive"
+            ],
+            "work": {
+              "validated_rows": 1000,
+              "reused_rows": 1010001,
+              "new_rows": 64,
+              "references": 64,
+              "sum_rows": 64,
+              "reused_sums": 4,
+              "retained": 8,
+              "scalar": 2
+            },
+            "validation_ns": 2876730,
+            "error": null
+          }
+        ],
+        "changes": {
+          "cash400": [
+            "invariants.cushion"
+          ],
+          "guarantee": [
+            "concepts.Guarantee",
+            "invariants.combined",
+            "invariants.guaranteed",
+            "relations.backer"
+          ],
+          "positive": [
+            "concepts.Reserve.amount.min"
+          ]
+        },
+        "work": {
+          "validated_rows": 2000,
+          "reused_rows": 2020002,
+          "new_rows": 128,
+          "references": 128,
+          "sum_rows": 128,
+          "reused_sums": 8,
+          "retained": 13,
+          "scalar": 5
+        },
+        "validation_ns": 5454338,
+        "version": 5,
+        "revision": 32489,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000150,
+          "Guarantee_amount": 64,
+          "Account_held": 9500000
+        }
+      },
+      "serial": {
+        "elapsed_ns": 687779804,
+        "sync_ns": 38211423,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.450279278043742,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 2,
+        "work": {
+          "validated_rows": 1000,
+          "reused_rows": 2021066,
+          "new_rows": 64,
+          "references": 64,
+          "sum_rows": 64,
+          "reused_sums": 9,
+          "retained": 19,
+          "scalar": 2
+        },
+        "validation_ns": 3077703,
+        "version": 14,
+        "revision": 32498,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000150,
+          "Guarantee_amount": 64,
+          "Account_held": 9500000
+        }
+      },
+      "same_image": true
+    },
+    {
+      "step": 5,
+      "margin": 180,
+      "serial": {
+        "elapsed_ns": 1140411476,
+        "sync_ns": 101107143,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.3641091851549963,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 3,
+        "work": {
+          "validated_rows": 1064,
+          "reused_rows": 3032131,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 0,
+          "reused_sums": 15,
+          "retained": 33,
+          "scalar": 1
+        },
+        "validation_ns": 3989764,
+        "version": 17,
+        "revision": 40622,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "watch": true,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false,
+          "via_books_watch": true
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000180,
+          "Guarantee_amount": 64,
+          "Account_held": 9500000
+        }
+      },
+      "merge": {
+        "elapsed_ns": 629511807,
+        "sync_ns": 65751291,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.3920315443251288,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 1,
+        "selected": [
+          "guaranteeCap",
+          "reserve600",
+          "watch"
+        ],
+        "withheld": [
+          "max8",
+          "min12"
+        ],
+        "conflicts": [
+          {
+            "phase": "compile",
+            "agents": [
+              "max8",
+              "min12"
+            ],
+            "detail": {
+              "code": "schema",
+              "message": "Table schema unsatisfiable or inconclusive",
+              "solver_status": "unsat"
+            }
+          }
+        ],
+        "coalesced": [],
+        "attempts": [
+          {
+            "agents": [
+              "guaranteeCap",
+              "reserve600",
+              "watch"
+            ],
+            "work": {
+              "validated_rows": 1064,
+              "reused_rows": 1010001,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 5,
+              "retained": 11,
+              "scalar": 1
+            },
+            "validation_ns": 2753970,
+            "error": null
+          }
+        ],
+        "changes": {
+          "guaranteeCap": [
+            "invariants.guaranteeCap"
+          ],
+          "max8": [
+            "invariants.max8"
+          ],
+          "min12": [
+            "invariants.min12"
+          ],
+          "reserve600": [
+            "invariants.reserve600"
+          ],
+          "watch": [
+            "invariants.watch"
+          ]
+        },
+        "work": {
+          "validated_rows": 1064,
+          "reused_rows": 1010001,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 0,
+          "reused_sums": 5,
+          "retained": 11,
+          "scalar": 1
+        },
+        "validation_ns": 2753970,
+        "version": 6,
+        "revision": 40611,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "watch": true,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false,
+          "via_books_watch": true
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000180,
+          "Guarantee_amount": 64,
+          "Account_held": 9500000
+        }
+      },
+      "same_image": true
+    },
+    {
+      "step": 6,
+      "margin": 130,
+      "merge": {
+        "elapsed_ns": 728350150,
+        "sync_ns": 40308040,
+        "active": 8,
+        "peak": 5,
+        "overlap": 0.40600867394826373,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 1,
+        "selected": [
+          "reserve400",
+          "reserve450",
+          "reserve500"
+        ],
+        "withheld": [
+          "delete20",
+          "deleteTwin"
+        ],
+        "conflicts": [
+          {
+            "phase": "compile",
+            "agents": [
+              "delete20",
+              "deleteTwin"
+            ],
+            "detail": {
+              "code": "lost_guarantee",
+              "message": "Only the combined edit drops an existing guarantee",
+              "path": "invariants.held20",
+              "witness": {
+                "row.id": 1,
+                "row.balance": 21,
+                "row.owner": 1,
+                "row.held": 21
+              }
+            }
+          }
+        ],
+        "coalesced": [],
+        "attempts": [
+          {
+            "agents": [
+              "reserve400",
+              "reserve450",
+              "reserve500"
+            ],
+            "work": {
+              "validated_rows": 1000,
+              "reused_rows": 1010065,
+              "new_rows": 0,
+              "references": 0,
+              "sum_rows": 0,
+              "reused_sums": 5,
+              "retained": 13,
+              "scalar": 0
+            },
+            "validation_ns": 2724820,
+            "error": null
+          }
+        ],
+        "changes": {
+          "delete20": [
+            "invariants.held20"
+          ],
+          "deleteTwin": [
+            "invariants.twin"
+          ],
+          "reserve400": [
+            "invariants.reserve400"
+          ],
+          "reserve450": [
+            "concepts.Reserve.amount.max"
+          ],
+          "reserve500": [
+            "invariants.reserve500"
+          ]
+        },
+        "work": {
+          "validated_rows": 1000,
+          "reused_rows": 1010065,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 0,
+          "reused_sums": 5,
+          "retained": 13,
+          "scalar": 0
+        },
+        "validation_ns": 2724820,
+        "version": 7,
+        "revision": 48733,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "watch": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false,
+          "via_books_watch": false
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000130,
+          "Guarantee_amount": 64,
+          "Account_held": 9500000
+        }
+      },
+      "serial": {
+        "elapsed_ns": 969592243,
+        "sync_ns": 31916002,
+        "active": 8,
+        "peak": 6,
+        "overlap": 0.4549068200034307,
+        "commits": 8120,
+        "rejected": 72,
+        "publications": 3,
+        "work": {
+          "validated_rows": 3000,
+          "reused_rows": 3030195,
+          "new_rows": 0,
+          "references": 0,
+          "sum_rows": 0,
+          "reused_sums": 15,
+          "retained": 39,
+          "scalar": 0
+        },
+        "validation_ns": 10254226,
+        "version": 20,
+        "revision": 48746,
+        "values": {
+          "books": true,
+          "buffer": true,
+          "guaranteed": true,
+          "cushion": false,
+          "holds": true,
+          "backing": true,
+          "covered": true,
+          "combined": false,
+          "watch": false,
+          "via_books_buffer": true,
+          "via_books_combined": false,
+          "via_books_cushion": false,
+          "via_books_watch": false
+        },
+        "totals": {
+          "Account_balance": 1000000000,
+          "Claim_amount": 1000000000,
+          "Reserve_amount": 1000000130,
+          "Guarantee_amount": 64,
+          "Account_held": 9500000
+        }
+      },
+      "same_image": true
+    }
+  ],
+  "summary": {
+    "serial": {
+      "commits": 48720,
+      "rejected": 432,
+      "publications": 19,
+      "elapsed_ns": 12001033984,
+      "validation_ns": 6976550225,
+      "sync_ns": 462868372,
+      "peak": 6,
+      "overlapped": 6,
+      "work": {
+        "validated_rows": 3008064,
+        "reused_rows": 16201403,
+        "new_rows": 64,
+        "references": 64,
+        "sum_rows": 1000064,
+        "reused_sums": 74,
+        "retained": 165,
+        "scalar": 4
+      }
+    },
+    "merge": {
+      "commits": 48720,
+      "rejected": 432,
+      "publications": 6,
+      "elapsed_ns": 6225874310,
+      "validation_ns": 2728399230,
+      "sync_ns": 294303839,
+      "peak": 5,
+      "overlapped": 6,
+      "work": {
+        "validated_rows": 1005064,
+        "reused_rows": 6072071,
+        "new_rows": 128,
+        "references": 128,
+        "sum_rows": 1000128,
+        "reused_sums": 27,
+        "retained": 54,
+        "scalar": 7
+      }
+    },
+    "selected": 21,
+    "withheld": 10,
+    "coalesced": 2
+  },
+  "audits": {
+    "merge": {
+      "replay": {
+        "table": "Account",
+        "revision": 48733,
+        "commits": 48720,
+        "accounts": 1000000,
+        "opening_total": 1000000000,
+        "current_total": 1000000000,
+        "minimum_balance_ever": 973,
+        "replay_ok": true
+      },
+      "native": {
+        "revision": 48733,
+        "rows": 1000000,
+        "total": 1000000000,
+        "minimum": 973,
+        "match": true
+      }
+    },
+    "serial": {
+      "replay": {
+        "table": "Account",
+        "revision": 48746,
+        "commits": 48720,
+        "accounts": 1000000,
+        "opening_total": 1000000000,
+        "current_total": 1000000000,
+        "minimum_balance_ever": 973,
+        "replay_ok": true
+      },
+      "native": {
+        "revision": 48746,
+        "rows": 1000000,
+        "total": 1000000000,
+        "minimum": 973,
+        "match": true
+      }
+    }
+  },
+  "history": [
+    {
+      "version": 1,
+      "through": 8122,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          }
+        }
+      }
+    },
+    {
+      "version": 2,
+      "through": 16244,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 99
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "held20": {
+            "each": "Account",
+            "assert": "held <= 20"
+          },
+          "held60": {
+            "each": "Account",
+            "assert": "held < 60"
+          }
+        }
+      },
+      "merged_by": [
+        "bound99",
+        "cash200",
+        "echo20",
+        "held20",
+        "held60"
+      ]
+    },
+    {
+      "version": 3,
+      "through": 24366,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 99
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 1000900
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "held20": {
+            "each": "Account",
+            "assert": "held <= 20"
+          },
+          "held60": {
+            "each": "Account",
+            "assert": "held < 60"
+          },
+          "reserve700": {
+            "each": "Reserve",
+            "assert": "amount <= 1000700"
+          },
+          "reserve800": {
+            "each": "Reserve",
+            "assert": "amount <= 1000800"
+          },
+          "twin": {
+            "each": "Account",
+            "assert": "held < 21"
+          }
+        }
+      },
+      "merged_by": [
+        "reserve700",
+        "reserve800",
+        "reserve900",
+        "twinA",
+        "twinB"
+      ]
+    },
+    {
+      "version": 4,
+      "through": 32488,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 99
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 1000900
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "held20": {
+            "each": "Account",
+            "assert": "held <= 20"
+          },
+          "held60": {
+            "each": "Account",
+            "assert": "held < 60"
+          },
+          "reserve700": {
+            "each": "Reserve",
+            "assert": "amount <= 1000700"
+          },
+          "reserve800": {
+            "each": "Reserve",
+            "assert": "amount <= 1000800"
+          },
+          "twin": {
+            "each": "Account",
+            "assert": "held < 21"
+          },
+          "holds": {
+            "observe": "sum(Account.held) >= 1"
+          }
+        }
+      },
+      "merged_by": [
+        "cash100",
+        "holds",
+        "release200"
+      ]
+    },
+    {
+      "version": 5,
+      "through": 40610,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 99
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 1,
+              "max": 1000900
+            }
+          },
+          "Guarantee": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          },
+          "backer": {
+            "kind": "many_to_one",
+            "from": "Guarantee",
+            "to": "Reserve"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "held20": {
+            "each": "Account",
+            "assert": "held <= 20"
+          },
+          "held60": {
+            "each": "Account",
+            "assert": "held < 60"
+          },
+          "reserve700": {
+            "each": "Reserve",
+            "assert": "amount <= 1000700"
+          },
+          "reserve800": {
+            "each": "Reserve",
+            "assert": "amount <= 1000800"
+          },
+          "twin": {
+            "each": "Account",
+            "assert": "held < 21"
+          },
+          "holds": {
+            "observe": "sum(Account.held) >= 1"
+          },
+          "combined": {
+            "observe": "sum(Reserve.amount) + sum(Guarantee.amount) >= sum(Account.balance) + 250"
+          },
+          "guaranteed": {
+            "assert": "sum(Guarantee.amount) >= 64"
+          }
+        }
+      },
+      "merged_by": [
+        "guarantee",
+        "positive"
+      ]
+    },
+    {
+      "version": 6,
+      "through": 48732,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 99
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 1,
+              "max": 1000900
+            }
+          },
+          "Guarantee": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          },
+          "backer": {
+            "kind": "many_to_one",
+            "from": "Guarantee",
+            "to": "Reserve"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "held20": {
+            "each": "Account",
+            "assert": "held <= 20"
+          },
+          "held60": {
+            "each": "Account",
+            "assert": "held < 60"
+          },
+          "reserve700": {
+            "each": "Reserve",
+            "assert": "amount <= 1000700"
+          },
+          "reserve800": {
+            "each": "Reserve",
+            "assert": "amount <= 1000800"
+          },
+          "twin": {
+            "each": "Account",
+            "assert": "held < 21"
+          },
+          "holds": {
+            "observe": "sum(Account.held) >= 1"
+          },
+          "combined": {
+            "observe": "sum(Reserve.amount) + sum(Guarantee.amount) >= sum(Account.balance) + 250"
+          },
+          "guaranteed": {
+            "assert": "sum(Guarantee.amount) >= 64"
+          },
+          "guaranteeCap": {
+            "each": "Guarantee",
+            "assert": "amount <= 10"
+          },
+          "reserve600": {
+            "each": "Reserve",
+            "assert": "amount <= 1000600"
+          },
+          "watch": {
+            "observe": "sum(Reserve.amount) >= sum(Account.balance) + 150"
+          }
+        }
+      },
+      "merged_by": [
+        "guaranteeCap",
+        "reserve600",
+        "watch"
+      ]
+    },
+    {
+      "version": 7,
+      "through": 48733,
+      "ontology": {
+        "concepts": {
+          "Customer": {},
+          "Account": {
+            "balance": {
+              "unit": "KRW",
+              "min": 0
+            },
+            "held": {
+              "unit": "KRW",
+              "min": 0,
+              "max": 99
+            }
+          },
+          "Claim": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          },
+          "Reserve": {
+            "amount": {
+              "unit": "KRW",
+              "min": 1,
+              "max": 1000450
+            }
+          },
+          "Guarantee": {
+            "amount": {
+              "unit": "KRW",
+              "min": 0
+            }
+          }
+        },
+        "relations": {
+          "owner": {
+            "kind": "many_to_one",
+            "from": "Account",
+            "to": "Customer"
+          },
+          "pay": {
+            "kind": "transfer",
+            "of": "Account.balance"
+          },
+          "backer": {
+            "kind": "many_to_one",
+            "from": "Guarantee",
+            "to": "Reserve"
+          }
+        },
+        "invariants": {
+          "available": {
+            "each": "Account",
+            "assert": "held <= balance"
+          },
+          "books": {
+            "assert": "sum(Account.balance) == sum(Claim.amount)"
+          },
+          "backing": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+          },
+          "covered": {
+            "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+          },
+          "buffer": {
+            "assert": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+          },
+          "cushion": {
+            "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+          },
+          "held20": {
+            "each": "Account",
+            "assert": "held <= 20"
+          },
+          "held60": {
+            "each": "Account",
+            "assert": "held < 60"
+          },
+          "reserve700": {
+            "each": "Reserve",
+            "assert": "amount <= 1000700"
+          },
+          "reserve800": {
+            "each": "Reserve",
+            "assert": "amount <= 1000800"
+          },
+          "twin": {
+            "each": "Account",
+            "assert": "held < 21"
+          },
+          "holds": {
+            "observe": "sum(Account.held) >= 1"
+          },
+          "combined": {
+            "observe": "sum(Reserve.amount) + sum(Guarantee.amount) >= sum(Account.balance) + 250"
+          },
+          "guaranteed": {
+            "assert": "sum(Guarantee.amount) >= 64"
+          },
+          "guaranteeCap": {
+            "each": "Guarantee",
+            "assert": "amount <= 10"
+          },
+          "reserve600": {
+            "each": "Reserve",
+            "assert": "amount <= 1000600"
+          },
+          "watch": {
+            "observe": "sum(Reserve.amount) >= sum(Account.balance) + 150"
+          },
+          "reserve400": {
+            "each": "Reserve",
+            "assert": "amount <= 1000400"
+          },
+          "reserve500": {
+            "each": "Reserve",
+            "assert": "amount <= 1000500"
+          }
+        }
+      },
+      "merged_by": [
+        "reserve400",
+        "reserve450",
+        "reserve500"
+      ]
+    }
+  ]
+}

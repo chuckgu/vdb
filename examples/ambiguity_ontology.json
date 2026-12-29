@@ -1,0 +1,567 @@
+{
+  "concepts": {
+    "Customer": {},
+    "Stock": {
+      "initial": {"unit": "Items", "min": 0},
+      "onHand": {"unit": "Items", "min": 0},
+      "reserved": {"unit": "Items", "min": 0},
+      "sold": {"unit": "Items", "min": 0}
+    },
+    "Order": {
+      "qty": {"unit": "Items", "min": 1},
+      "total": {"unit": "KRW", "min": 1},
+      "status": {"unit": "OrderState", "min": 0, "max": 6},
+      "orderedDay": {"unit": "Day", "min": 1},
+      "shippedDay": {"unit": "Day", "min": 0}
+    },
+    "Payment": {
+      "amount": {"unit": "KRW", "min": 1},
+      "refunded": {"unit": "KRW", "min": 0},
+      "paidDay": {"unit": "Day", "min": 1}
+    },
+    "Shipment": {"qty": {"unit": "Items", "min": 1}},
+    "Refund": {"amount": {"unit": "KRW", "min": 1}, "postedDay": {"unit": "Day", "min": 1}}
+  },
+  "relations": {
+    "customer": {"kind": "many_to_one", "from": "Order", "to": "Customer"},
+    "item": {"kind": "many_to_one", "from": "Order", "to": "Stock"},
+    "bill": {"kind": "many_to_one", "from": "Payment", "to": "Order"},
+    "delivery": {"kind": "many_to_one", "from": "Shipment", "to": "Order"},
+    "charge": {"kind": "many_to_one", "from": "Refund", "to": "Payment"}
+  },
+  "invariants": {
+    "available": {"each": "Stock", "assert": "onHand >= reserved"},
+    "physical": {"each": "Stock", "assert": "initial == onHand + sold"},
+    "refundLimit": {"each": "Payment", "assert": "refunded <= amount"}
+  },
+  "workflow": {
+    "bootstrap": {"Customer": [], "Stock": ["sold == 0", "reserved == 0"]},
+    "unique": {"Payment": ["bill"], "Shipment": ["delivery"]},
+    "groups": {
+      "reservationsByItem": [{"table": "Stock", "by": "id", "sum": "reserved"}, {"table": "Order", "by": "item", "sum": "qty", "when": {"status": [1, 2]}}],
+      "salesByItem": [{"table": "Stock", "by": "id", "sum": "sold"}, {"table": "Order", "by": "item", "sum": "qty", "when": {"status": [3]}}],
+      "paymentsByOrder": [{"table": "Order", "by": "id", "sum": "total", "when": {"status": [2, 3, 5, 6]}}, {"table": "Payment", "by": "bill", "sum": "amount"}],
+      "shipmentsByOrder": [{"table": "Order", "by": "id", "sum": "qty", "when": {"status": [3]}}, {"table": "Shipment", "by": "delivery", "sum": "qty"}],
+      "refundsByPayment": [{"table": "Payment", "by": "id", "sum": "refunded"}, {"table": "Refund", "by": "charge", "sum": "amount"}]
+    },
+    "metrics": {
+      "shippedRevenue": {"from": "Order", "field": "total", "where": ["status == 3"]},
+      "refundVolume": {"from": "Refund", "field": "amount", "where": []}
+    },
+    "actions": {
+      "addCustomer": {
+        "params": {"cid": "CustomerId"},
+        "rows": {"Customer": "cid"},
+        "requires": [],
+        "effects": {"Customer": {"op": "create", "set": {}}}
+      },
+      "deleteCustomer": {
+        "params": {"cid": "CustomerId"},
+        "rows": {"Customer": "cid"},
+        "requires": [],
+        "effects": {"Customer": {"op": "delete"}}
+      },
+      "place": {
+        "params": {
+          "oid": "OrderId",
+          "sku": "StockId",
+          "cid": "CustomerId",
+          "units": "Property_Order_qty",
+          "quote": "Property_Order_total",
+          "day": "Property_Order_orderedDay"
+        },
+        "rows": {"Order": "oid", "Stock": "sku", "Customer": "cid"},
+        "requires": [],
+        "effects": {
+          "Order": {
+            "op": "create",
+            "set": {
+              "status": "0",
+              "item": "sku",
+              "customer": "cid",
+              "total": "quote",
+              "qty": "units",
+              "orderedDay": "day",
+              "shippedDay": "0"
+            }
+          }
+        }
+      },
+      "discard": {
+        "params": {"oid": "OrderId"},
+        "rows": {"Order": "oid"},
+        "requires": ["Order_status == 0"],
+        "effects": {"Order": {"op": "delete"}}
+      },
+      "reserve": {
+        "params": {"oid": "OrderId", "sku": "StockId"},
+        "rows": {"Order": "oid", "Stock": "sku"},
+        "requires": ["Order_status == 0", "Order_item == sku", "Stock_onHand - Stock_reserved >= Order_qty"],
+        "effects": {
+          "Order": {"op": "update", "set": {"status": "1"}},
+          "Stock": {"op": "update", "set": {"reserved": "Stock_reserved + Order_qty"}}
+        }
+      },
+      "pay": {
+        "params": {
+          "oid": "OrderId",
+          "pid": "PaymentId",
+          "cash": "Property_Payment_amount",
+          "day": "Property_Payment_paidDay"
+        },
+        "rows": {"Order": "oid", "Payment": "pid"},
+        "requires": ["Order_status == 1", "cash == Order_total", "day >= Order_orderedDay"],
+        "effects": {
+          "Order": {"op": "update", "set": {"status": "2"}},
+          "Payment": {"op": "create", "set": {"bill": "oid", "amount": "cash", "refunded": "0", "paidDay": "day"}}
+        }
+      },
+      "ship": {
+        "params": {"oid": "OrderId", "sku": "StockId", "sid": "ShipmentId", "day": "Property_Order_shippedDay"},
+        "rows": {"Order": "oid", "Stock": "sku", "Shipment": "sid"},
+        "requires": ["Order_status == 2", "Order_item == sku", "Stock_reserved >= Order_qty", "day >= Order_orderedDay"],
+        "effects": {
+          "Order": {"op": "update", "set": {"status": "3", "shippedDay": "day"}},
+          "Stock": {
+            "op": "update",
+            "set": {
+              "onHand": "Stock_onHand - Order_qty",
+              "reserved": "Stock_reserved - Order_qty",
+              "sold": "Stock_sold + Order_qty"
+            }
+          },
+          "Shipment": {"op": "create", "set": {"delivery": "oid", "qty": "Order_qty"}}
+        }
+      },
+      "cancelDraft": {
+        "params": {"oid": "OrderId"},
+        "rows": {"Order": "oid"},
+        "requires": ["Order_status == 0"],
+        "effects": {"Order": {"op": "update", "set": {"status": "4"}}}
+      },
+      "cancelReserved": {
+        "params": {"oid": "OrderId", "sku": "StockId"},
+        "rows": {"Order": "oid", "Stock": "sku"},
+        "requires": ["Order_status == 1", "Order_item == sku", "Stock_reserved >= Order_qty"],
+        "effects": {
+          "Order": {"op": "update", "set": {"status": "4"}},
+          "Stock": {"op": "update", "set": {"reserved": "Stock_reserved - Order_qty"}}
+        }
+      },
+      "cancelPaid": {
+        "params": {"oid": "OrderId", "sku": "StockId"},
+        "rows": {"Order": "oid", "Stock": "sku"},
+        "requires": ["Order_status == 2", "Order_item == sku", "Stock_reserved >= Order_qty"],
+        "effects": {
+          "Order": {"op": "update", "set": {"status": "5"}},
+          "Stock": {"op": "update", "set": {"reserved": "Stock_reserved - Order_qty"}}
+        }
+      },
+      "refundPart": {
+        "params": {
+          "oid": "OrderId",
+          "pid": "PaymentId",
+          "rid": "RefundId",
+          "cash": "Property_Refund_amount",
+          "day": "Property_Refund_postedDay"
+        },
+        "rows": {"Order": "oid", "Payment": "pid", "Refund": "rid"},
+        "requires": ["Order_status == 5", "Payment_bill == oid", "Payment_refunded + cash < Payment_amount", "day >= Payment_paidDay"],
+        "effects": {
+          "Payment": {"op": "update", "set": {"refunded": "Payment_refunded + cash"}},
+          "Refund": {"op": "create", "set": {"charge": "pid", "amount": "cash", "postedDay": "day"}}
+        }
+      },
+      "refundFinal": {
+        "params": {
+          "oid": "OrderId",
+          "pid": "PaymentId",
+          "rid": "RefundId",
+          "cash": "Property_Refund_amount",
+          "day": "Property_Refund_postedDay"
+        },
+        "rows": {"Order": "oid", "Payment": "pid", "Refund": "rid"},
+        "requires": ["Order_status == 5", "Payment_bill == oid", "Payment_refunded + cash == Payment_amount", "day >= Payment_paidDay"],
+        "effects": {
+          "Payment": {"op": "update", "set": {"refunded": "Payment_refunded + cash"}},
+          "Refund": {"op": "create", "set": {"charge": "pid", "amount": "cash", "postedDay": "day"}},
+          "Order": {"op": "update", "set": {"status": "6"}}
+        }
+      }
+    },
+    "goals": {
+      "shippedSales": {
+        "from": "Order",
+        "terms": {"stage": "status", "price": "total", "product": "item", "buyer": "customer", "day": "shippedDay"},
+        "where": ["stage == 3"],
+        "sum": "price",
+        "dimensions": ["buyer", "product", "day"],
+        "time": "day"
+      },
+      "ordersPlaced": {
+        "from": "Order",
+        "terms": {"product": "item", "buyer": "customer", "day": "orderedDay", "state": "status"},
+        "where": [],
+        "count": true,
+        "dimensions": ["buyer", "product", "day", "state"],
+        "time": "day"
+      },
+      "paymentNet": {
+        "from": "Payment",
+        "terms": {
+          "gross": "amount",
+          "returned": "refunded",
+          "buyer": "bill.customer",
+          "product": "bill.item",
+          "day": "paidDay"
+        },
+        "where": [],
+        "sum": "gross - returned",
+        "dimensions": ["buyer", "product", "day"],
+        "time": "day"
+      },
+      "refundAmount": {
+        "from": "Refund",
+        "terms": {
+          "returned": "amount",
+          "buyer": "charge.bill.customer",
+          "product": "charge.bill.item",
+          "day": "postedDay"
+        },
+        "where": [],
+        "sum": "returned",
+        "dimensions": ["buyer", "product", "day"],
+        "time": "day"
+      },
+      "unitSales": {
+        "from": "Shipment",
+        "terms": {
+          "units": "qty",
+          "product": "delivery.item",
+          "buyer": "delivery.customer",
+          "day": "delivery.shippedDay"
+        },
+        "where": [],
+        "sum": "units",
+        "dimensions": ["product", "buyer", "day"],
+        "time": "day"
+      },
+      "freeStock": {
+        "from": "Stock",
+        "terms": {"physical": "onHand", "held": "reserved", "product": "id"},
+        "where": [],
+        "sum": "physical - held",
+        "dimensions": ["product"]
+      },
+      "shippedByOrderDay": {
+        "from": "Order",
+        "terms": {
+          "stage": "status",
+          "price": "total",
+          "product": "item",
+          "buyer": "customer",
+          "day": "orderedDay"
+        },
+        "where": [
+          "stage == 3"
+        ],
+        "sum": "price",
+        "dimensions": [
+          "buyer",
+          "product",
+          "day"
+        ],
+        "time": "day"
+      },
+      "paymentGross": {
+        "from": "Payment",
+        "terms": {
+          "gross": "amount",
+          "returned": "refunded",
+          "buyer": "bill.customer",
+          "product": "bill.item",
+          "day": "paidDay"
+        },
+        "where": [],
+        "sum": "gross",
+        "dimensions": [
+          "buyer",
+          "product",
+          "day"
+        ],
+        "time": "day"
+      },
+      "refundByPayment": {
+        "from": "Refund",
+        "terms": {
+          "returned": "amount",
+          "buyer": "charge.bill.customer",
+          "product": "charge.bill.item",
+          "day": "charge.paidDay"
+        },
+        "where": [],
+        "sum": "returned",
+        "dimensions": [
+          "buyer",
+          "product",
+          "day"
+        ],
+        "time": "day"
+      },
+      "stockOnHand": {
+        "from": "Stock",
+        "terms": {
+          "physical": "onHand",
+          "held": "reserved",
+          "product": "id"
+        },
+        "where": [],
+        "sum": "physical",
+        "dimensions": [
+          "product"
+        ]
+      },
+      "paidOrders": {
+        "from": "Order",
+        "terms": {
+          "product": "item",
+          "buyer": "customer",
+          "day": "orderedDay",
+          "state": "status"
+        },
+        "where": [
+          "state >= 2",
+          "state != 4"
+        ],
+        "count": true,
+        "dimensions": [
+          "buyer",
+          "product",
+          "day",
+          "state"
+        ],
+        "time": "day"
+      },
+      "orderUnits": {
+        "from": "Order",
+        "terms": {
+          "stage": "status",
+          "price": "total",
+          "product": "item",
+          "buyer": "customer",
+          "day": "shippedDay",
+          "units": "qty"
+        },
+        "where": [
+          "stage > 2",
+          "stage < 4"
+        ],
+        "sum": "units",
+        "dimensions": [
+          "buyer",
+          "product",
+          "day"
+        ],
+        "time": "day"
+      }
+    },
+    "language": {
+      "labels": {
+        "shippedSales": "배송 완료액 · 배송일 기준",
+        "shippedByOrderDay": "배송 완료액 · 주문일 기준",
+        "paymentGross": "총결제액 · 결제일 기준",
+        "paymentNet": "환불 차감 후 순결제액 · 결제일 기준",
+        "freeStock": "예약을 뺀 가용 재고",
+        "stockOnHand": "예약을 포함한 실물 재고",
+        "refundAmount": "환불 처리일 기준",
+        "refundByPayment": "원결제일 기준",
+        "ordersPlaced": "접수한 모든 주문",
+        "paidOrders": "결제 이력이 있는 주문",
+        "orderUnits": "배송 완료 주문의 수량",
+        "unitSales": "배송 기록의 수량"
+      },
+      "topics": [
+        {
+          "terms": [
+            "매출",
+            "매출액"
+          ],
+          "goals": [
+            "shippedSales",
+            "shippedByOrderDay",
+            "paymentGross",
+            "paymentNet"
+          ],
+          "question": "매출을 어떤 기준으로 집계할까요?"
+        },
+        {
+          "terms": [
+            "결제액",
+            "결제 금액"
+          ],
+          "goals": [
+            "paymentGross",
+            "paymentNet"
+          ],
+          "question": "결제액에서 환불액을 뺄까요?"
+        },
+        {
+          "terms": [
+            "순결제액"
+          ],
+          "goals": [
+            "paymentNet"
+          ],
+          "question": "순결제액을 확인할까요?"
+        },
+        {
+          "terms": [
+            "총결제액"
+          ],
+          "goals": [
+            "paymentGross"
+          ],
+          "question": "총결제액을 확인할까요?"
+        },
+        {
+          "terms": [
+            "환불액",
+            "환불 금액"
+          ],
+          "goals": [
+            "refundAmount",
+            "refundByPayment"
+          ],
+          "question": "환불액을 어느 날짜에 반영할까요?"
+        },
+        {
+          "terms": [
+            "판매 수량",
+            "출고 수량"
+          ],
+          "goals": [
+            "unitSales",
+            "orderUnits"
+          ],
+          "question": "어떤 기록에서 수량을 집계할까요?"
+        },
+        {
+          "terms": [
+            "재고",
+            "재고량"
+          ],
+          "goals": [
+            "stockOnHand",
+            "freeStock"
+          ],
+          "question": "예약된 물량도 재고에 포함할까요?"
+        },
+        {
+          "terms": [
+            "주문 건수",
+            "주문 수"
+          ],
+          "goals": [
+            "ordersPlaced",
+            "paidOrders"
+          ],
+          "question": "결제 전 주문도 포함할까요?"
+        }
+      ],
+      "qualifiers": {
+        "배송 완료": [
+          "shippedSales",
+          "shippedByOrderDay"
+        ],
+        "배송": [
+          "shippedSales",
+          "shippedByOrderDay"
+        ],
+        "배송일 기준": [
+          "shippedSales",
+          "unitSales",
+          "orderUnits"
+        ],
+        "주문일 기준": [
+          "shippedByOrderDay",
+          "ordersPlaced",
+          "paidOrders"
+        ],
+        "결제일 기준": [
+          "paymentGross",
+          "paymentNet",
+          "refundByPayment"
+        ],
+        "결제 기준": [
+          "paymentGross",
+          "paymentNet"
+        ],
+        "환불 차감 후": [
+          "paymentNet"
+        ],
+        "환불 차감 전": [
+          "paymentGross"
+        ],
+        "환불일 기준": [
+          "refundAmount"
+        ],
+        "처리일 기준": [
+          "refundAmount"
+        ],
+        "원결제일 기준": [
+          "refundByPayment"
+        ],
+        "가용": [
+          "freeStock"
+        ],
+        "실물": [
+          "stockOnHand"
+        ],
+        "예약 제외": [
+          "freeStock"
+        ],
+        "예약 포함": [
+          "stockOnHand"
+        ],
+        "접수": [
+          "ordersPlaced"
+        ],
+        "결제 이력이 있는": [
+          "paidOrders"
+        ],
+        "주문 기록 기준": [
+          "orderUnits"
+        ],
+        "배송 기록 기준": [
+          "unitSales"
+        ]
+      },
+      "groups": {
+        "고객별": "buyer",
+        "구매자별": "buyer",
+        "상품별": "product",
+        "일별": "day",
+        "상태별": "state"
+      },
+      "scopes": {
+        "고객": "buyer",
+        "상품": "product"
+      },
+      "paths": [
+        [
+          "place",
+          "reserve",
+          "pay",
+          "ship"
+        ],
+        [
+          "place",
+          "reserve",
+          "pay",
+          "cancelPaid",
+          "refundPart"
+        ]
+      ]
+    }
+  }
+}

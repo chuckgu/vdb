@@ -1,0 +1,255 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>VDB · 조인과 집계의 증명</title>
+<style>
+:root{--ink:#172f38;--green:#007863;--rule:#dae2df;--muted:#4d636a}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:var(--ink);font:15px/1.65 system-ui,'Noto Sans CJK KR',sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:0 auto;padding:36px 24px 70px}
+header,.selector,.lead,.legend,.ob,h3{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid #a2b4af;padding:0 0 12px;letter-spacing:.06em;font-size:13px}strong{font:800 23px monospace}header span{font-size:12px}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.35;margin:29px 0 4px;letter-spacing:-.045em}
+p{margin:6px 0;color:var(--muted)}.selector{margin:22px 0 14px}label{font-weight:700}select{font:inherit;padding:9px 28px 9px 11px;color:var(--ink);border:1px solid #a4b7b2;border-radius:6px;background:white;max-width:100%}
+section{border-radius:12px;border:1px solid var(--rule);background:white;overflow:hidden;margin-bottom:22px}
+.lead{background:var(--ink);color:#fff;padding:28px 30px 18px;gap:40px}h2{margin:0;font-size:22px;letter-spacing:-.03em}.lead p{color:#dbe7e9;max-width:565px;font-size:14px}
+.ratio{color:#85f0c7;font-size:43px;line-height:1.25;font-weight:700;letter-spacing:-.04em;text-align:right}
+.ratio span{display:block;font-size:13px;letter-spacing:0;color:#dbe7e9;font-weight:400}
+.bar{background:#85f0c7;height:12px;border-left:30px solid var(--ink);border-right:30px solid var(--ink)}
+.bar div{height:100%;background:#94aab1}.legend{padding:10px 30px 21px;background:var(--ink);color:white;font-size:14px}
+.legend span:last-child{color:#85f0c7}.pad{padding:24px 30px}h3{font-size:18px;margin:0 0 12px;letter-spacing:-.025em}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}td,th{padding:9px 12px;border-bottom:1px solid var(--rule)}
+th{text-align:left;font-weight:500}td:last-child{color:var(--green);font-weight:650}
+thead{font-size:13px;background:#f0f5f3}tfoot{font-weight:700}tfoot th{font-weight:700}
+.note,small{font-size:13px;color:var(--muted)}.note{margin:10px 0 28px}.ob{border-top:1px solid var(--rule);padding:12px 4px}
+em,.ob b{font-size:13px;font-style:normal;white-space:nowrap}.good,em{color:var(--green)}.keep{color:#9b5005}
+small{display:block;overflow-wrap:anywhere}code,pre{font:14px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+details{background:#f2f6f4;border-radius:6px;padding:10px 14px;font-size:14px;margin-bottom:12px}summary{cursor:pointer;color:var(--green);font-weight:600}
+pre{overflow:auto;background:#17313b;color:#e4fff5;padding:14px;border-radius:6px;font-size:13px}
+.scroll{overflow-x:auto}.foot{font-size:14px}.foot b{color:var(--ink)}
+@media(max-width:620px){main{padding:20px 12px}.lead,.pad{padding:20px 15px}.lead,.selector{align-items:stretch;flex-direction:column;gap:8px}.ratio{text-align:left;font-size:36px}.ratio span{display:inline;margin-left:12px}.bar{border-width:15px}.legend{padding:10px 15px 16px;font-size:12px;gap:4px}
+td,th{padding:8px 6px;font-size:12px}.ob{align-items:flex-start}h3{font-size:16px}code{font-size:12px}}
+
+section.case{overflow:hidden}
+.selector select{width:350px}
+.trace{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border-bottom:1px solid var(--rule)}
+.trace div{background:#f9fbfa;padding:18px 10px;text-align:center}
+.trace strong{display:block;font:700 23px/1.4 system-ui;color:var(--ink)}
+.ratio{white-space:nowrap}.ratio span{letter-spacing:-.02em}
+span.proved,span.runtime{font-weight:700;white-space:nowrap}
+.proved{color:#007863}.runtime{color:#a24608}
+.wrap{overflow-wrap:anywhere}.sub{border-bottom:1px solid #e1e7e4;margin:14px 0 18px;padding-bottom:18px}
+.facts{padding:10px 14px;background:#f2f6f4;color:var(--ink);margin-bottom:20px}
+.facts small{font-size:13px;margin:5px 0}
+table td:last-child{color:inherit}tr td.positive{color:#007863}
+@media(max-width:650px){.trace{grid-template-columns:repeat(2,1fr)}.trace div{padding:8px}.trace strong{font-size:19px}
+.selector{align-items:stretch;flex-direction:column;gap:8px}.selector select{width:100%;font-size:13px}.ratio{font-size:27px}.ratio span{font-size:12px}
+table{font-size:12px}th,td{padding:8px 4px}.ob{overflow-wrap:anywhere}details{padding:8px}header span{font-size:11px}}
+</style>
+<main><header><strong>VDB</strong><span>조인과 집계　/　합성 주문 40,000건</span></header>
+<h1>합계를 다음 계산에 써도 안전할까?</h1>
+<p>주문과 상점, 요율을 조인한 뒤 상점별 매출과 수수료를 합산했다. 유보액을 한 번 차감하는 다음 계산에 어떤 검사가 남는지 비교한다.</p>
+<div class="selector"><label for="case">실험 선택</label><select id="case"><option value="direct">01　기본키로 세 테이블 연결</option><option value="copy">02　같은 집계를 JSON으로 재입력</option><option value="no_filter">03　주문별 최소 금액 조건 제거</option><option value="wide">04　주문 ID의 범위 확대</option><option value="many">05　상점별 태그를 그대로 조인</option><option value="many_raw">06　태그 조인과 최소 금액 조건 제거</option><option value="having">07　태그 조인 후 HAVING 적용</option><option value="dedup">08　태그를 상점별로 먼저 집계</option></select></div>
+<div aria-live="polite">
+    <section class="case" id="direct" >
+      <div class="lead"><div><h2>기본키로 세 테이블 연결</h2><p>주문 한 건은 상점과 요율에 각각 최대 한 건씩 연결된다. 필터를 통과한 주문마다 최소 5,000원이 남고, 상점당 한 번 차감할 유보액은 최대 5,000원이다.</p></div>
+      <div class="ratio">2 / 2<span>정산 조건 사전 증명</span></div></div>
+      <div class="trace"><div><small>입력 주문</small><strong>40,000</strong></div><div><small>조인 결과</small><strong>40,000</strong></div><div><small>합산한 행</small><strong>36,000</strong></div><div><small>정산 그룹</small><strong>4,000</strong></div></div>
+      <div class="pad">
+      <h3>집계 결과를 받은 다음 연산 <em>검사 8,000 → 0회</em></h3>
+      <div class="ob"><div><small>유보액 차감 가능</small><code>revenue &gt;= fees + s_reserve</code></div><b><span class="proved">증명</span> · 0회</b></div><div class="ob"><div><small>정산액 범위</small><code>net : Money</code></div><b><span class="proved">증명</span> · 0회</b></div>
+      <details><summary>생성한 정산 코드 비교</summary><p>모두 검사</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre><p>증명 적용</p><pre>def run(r, p, hit, fail):
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    return o</pre></details>
+      <h3>검사 횟수 <em>각 행은 누적 범위</em></h3>
+      <div class="scroll"><table><thead><tr><th>범위</th><td>모두 검사</td><td>증명 적용</td><td>감소율</td></tr></thead>
+      <tbody><tr><th>정산 계산만</th><td>8,000</td><td>0</td><td class="positive">100%</td></tr><tr><th>정산과 저장</th><td>20,000</td><td>4,000</td><td class="positive">80%</td></tr><tr><th>입력부터 전체</th><td>196,024</td><td>180,024</td><td class="positive">8.16%</td></tr></tbody></table></div>
+      <p class="note">저장 시 열 타입 2개는 증명했고, 기본키 중복은 그룹마다 검사했다. 조인 조회, 필터, 합산 연산은 이 횟수에서 제외했다.</p>
+      <h3>그룹당 상한과 실제 데이터</h3>
+      <div class="facts"><small>컴파일러가 추론한 최대 행 수　1,000,000</small><small>추론한 매출 상한　1,000,000,000,000,000원</small>
+      <small>관측한 최대 행 수　9</small></div>
+      <p class="wrap">상점 1의 합산 행은 9개다. 매출 227,700원에서 수수료 2,700원과 유보액 174원을 빼면 <b>224,826원</b>이다.</p>
+      </div></section>
+    <section class="case" id="copy" hidden>
+      <div class="lead"><div><h2>같은 집계를 JSON으로 재입력</h2><p>결과 행은 동일하다. 재입력 시 금액 타입은 확인하지만 기존 조회에서 증명한 매출과 수수료의 관계는 사라진다. 재입력 검사도 전체 횟수에 포함했다.</p></div>
+      <div class="ratio">1 / 2<span>정산 조건 사전 증명</span></div></div>
+      <div class="trace"><div><small>입력 주문</small><strong>40,000</strong></div><div><small>조인 결과</small><strong>40,000</strong></div><div><small>합산한 행</small><strong>36,000</strong></div><div><small>정산 그룹</small><strong>4,000</strong></div></div>
+      <div class="pad">
+      <h3>집계 결과를 받은 다음 연산 <em>검사 8,000 → 4,000회</em></h3>
+      <div class="ob"><div><small>유보액 차감 가능</small><code>revenue &gt;= fees + s_reserve</code></div><b><span class="runtime">실행</span> · 4,000회</b></div><div class="ob"><div><small>정산액 범위</small><code>net : Money</code></div><b><span class="proved">증명</span> · 0회</b></div>
+      <details><summary>생성한 정산 코드 비교</summary><p>모두 검사</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre><p>증명 적용</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    return o</pre></details>
+      <h3>검사 횟수 <em>각 행은 누적 범위</em></h3>
+      <div class="scroll"><table><thead><tr><th>범위</th><td>모두 검사</td><td>증명 적용</td><td>감소율</td></tr></thead>
+      <tbody><tr><th>정산 계산만</th><td>8,000</td><td>4,000</td><td class="positive">50%</td></tr><tr><th>정산과 저장</th><td>20,000</td><td>8,000</td><td class="positive">60%</td></tr><tr><th>입력부터 전체</th><td>220,024</td><td>208,024</td><td class="positive">5.45%</td></tr></tbody></table></div>
+      <p class="note">저장 시 열 타입 2개는 증명했고, 기본키 중복은 그룹마다 검사했다. 조인 조회, 필터, 합산 연산은 이 횟수에서 제외했다.</p>
+      <h3>그룹당 상한과 실제 데이터</h3>
+      <div class="facts"><small>컴파일러가 추론한 최대 행 수　1,000,000</small><small>추론한 매출 상한　1,000,000,000,000,000원</small>
+      <small>관측한 최대 행 수　9</small></div>
+      <p class="wrap">상점 1의 합산 행은 9개다. 매출 227,700원에서 수수료 2,700원과 유보액 174원을 빼면 <b>224,826원</b>이다.</p>
+      </div></section>
+    <section class="case" id="no_filter" hidden>
+      <div class="lead"><div><h2>주문별 최소 금액 조건 제거</h2><p>기본키 덕분에 합계의 상한은 유지된다. 수수료와 유보액을 감당할 수 있는지는 각 그룹에서 확인해야 한다.</p></div>
+      <div class="ratio">1 / 2<span>정산 조건 사전 증명</span></div></div>
+      <div class="trace"><div><small>입력 주문</small><strong>40,000</strong></div><div><small>조인 결과</small><strong>40,000</strong></div><div><small>합산한 행</small><strong>40,000</strong></div><div><small>정산 그룹</small><strong>4,000</strong></div></div>
+      <div class="pad">
+      <h3>집계 결과를 받은 다음 연산 <em>검사 8,000 → 4,000회</em></h3>
+      <div class="ob"><div><small>유보액 차감 가능</small><code>revenue &gt;= fees + s_reserve</code></div><b><span class="runtime">실행</span> · 4,000회</b></div><div class="ob"><div><small>정산액 범위</small><code>net : Money</code></div><b><span class="proved">증명</span> · 0회</b></div>
+      <details><summary>생성한 정산 코드 비교</summary><p>모두 검사</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre><p>증명 적용</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    return o</pre></details>
+      <h3>검사 횟수 <em>각 행은 누적 범위</em></h3>
+      <div class="scroll"><table><thead><tr><th>범위</th><td>모두 검사</td><td>증명 적용</td><td>감소율</td></tr></thead>
+      <tbody><tr><th>정산 계산만</th><td>8,000</td><td>4,000</td><td class="positive">50%</td></tr><tr><th>정산과 저장</th><td>20,000</td><td>8,000</td><td class="positive">60%</td></tr><tr><th>입력부터 전체</th><td>196,024</td><td>184,024</td><td class="positive">6.12%</td></tr></tbody></table></div>
+      <p class="note">저장 시 열 타입 2개는 증명했고, 기본키 중복은 그룹마다 검사했다. 조인 조회, 필터, 합산 연산은 이 횟수에서 제외했다.</p>
+      <h3>그룹당 상한과 실제 데이터</h3>
+      <div class="facts"><small>컴파일러가 추론한 최대 행 수　1,000,000</small><small>추론한 매출 상한　1,000,000,000,000,000원</small>
+      <small>관측한 최대 행 수　10</small></div>
+      <p class="wrap">상점 1의 합산 행은 10개다. 매출 229,000원에서 수수료 3,000원과 유보액 174원을 빼면 <b>225,826원</b>이다.</p>
+      </div></section>
+    <section class="case" id="wide" hidden>
+      <div class="lead"><div><h2>주문 ID의 범위 확대</h2><p>입력값과 쿼리는 기본 실험과 같다. 주문 ID 상한만 100만에서 64비트 양의 정수 최댓값으로 늘렸다. 정산액의 64비트 범위를 보장할 수 없게 된다.</p></div>
+      <div class="ratio">1 / 2<span>정산 조건 사전 증명</span></div></div>
+      <div class="trace"><div><small>입력 주문</small><strong>40,000</strong></div><div><small>조인 결과</small><strong>40,000</strong></div><div><small>합산한 행</small><strong>36,000</strong></div><div><small>정산 그룹</small><strong>4,000</strong></div></div>
+      <div class="pad">
+      <h3>집계 결과를 받은 다음 연산 <em>검사 8,000 → 4,000회</em></h3>
+      <div class="ob"><div><small>유보액 차감 가능</small><code>revenue &gt;= fees + s_reserve</code></div><b><span class="proved">증명</span> · 0회</b></div><div class="ob"><div><small>정산액 범위</small><code>net : Money</code></div><b><span class="runtime">실행</span> · 4,000회</b></div>
+      <details><summary>생성한 정산 코드 비교</summary><p>모두 검사</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre><p>증명 적용</p><pre>def run(r, p, hit, fail):
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre></details>
+      <h3>검사 횟수 <em>각 행은 누적 범위</em></h3>
+      <div class="scroll"><table><thead><tr><th>범위</th><td>모두 검사</td><td>증명 적용</td><td>감소율</td></tr></thead>
+      <tbody><tr><th>정산 계산만</th><td>8,000</td><td>4,000</td><td class="positive">50%</td></tr><tr><th>정산과 저장</th><td>20,000</td><td>8,000</td><td class="positive">60%</td></tr><tr><th>입력부터 전체</th><td>196,024</td><td>184,024</td><td class="positive">6.12%</td></tr></tbody></table></div>
+      <p class="note">저장 시 열 타입 2개는 증명했고, 기본키 중복은 그룹마다 검사했다. 조인 조회, 필터, 합산 연산은 이 횟수에서 제외했다.</p>
+      <h3>그룹당 상한과 실제 데이터</h3>
+      <div class="facts"><small>컴파일러가 추론한 최대 행 수　9,223,372,036,854,775,807</small><small>추론한 매출 상한　9,223,372,036,854,775,807,000,000,000원</small>
+      <small>관측한 최대 행 수　9</small></div>
+      <p class="wrap">상점 1의 합산 행은 9개다. 매출 227,700원에서 수수료 2,700원과 유보액 174원을 빼면 <b>224,826원</b>이다.</p>
+      </div></section>
+    <section class="case" id="many" hidden>
+      <div class="lead"><div><h2>상점별 태그를 그대로 조인</h2><p>상점마다 태그가 두 개여서 주문 한 건이 두 행이 된다. 매출과 수수료가 모두 두 배로 집계된다. 주문과 태그의 가능한 조합까지 고려하면 합계 상한이 커진다.</p></div>
+      <div class="ratio">1 / 2<span>정산 조건 사전 증명</span></div></div>
+      <div class="trace"><div><small>입력 주문</small><strong>40,000</strong></div><div><small>조인 결과</small><strong>80,000</strong></div><div><small>합산한 행</small><strong>72,000</strong></div><div><small>정산 그룹</small><strong>4,000</strong></div></div>
+      <div class="pad">
+      <h3>집계 결과를 받은 다음 연산 <em>검사 8,000 → 4,000회</em></h3>
+      <div class="ob"><div><small>유보액 차감 가능</small><code>revenue &gt;= fees + s_reserve</code></div><b><span class="proved">증명</span> · 0회</b></div><div class="ob"><div><small>정산액 범위</small><code>net : Money</code></div><b><span class="runtime">실행</span> · 4,000회</b></div>
+      <details><summary>생성한 정산 코드 비교</summary><p>모두 검사</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre><p>증명 적용</p><pre>def run(r, p, hit, fail):
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre></details>
+      <h3>검사 횟수 <em>각 행은 누적 범위</em></h3>
+      <div class="scroll"><table><thead><tr><th>범위</th><td>모두 검사</td><td>증명 적용</td><td>감소율</td></tr></thead>
+      <tbody><tr><th>정산 계산만</th><td>8,000</td><td>4,000</td><td class="positive">50%</td></tr><tr><th>정산과 저장</th><td>20,000</td><td>8,000</td><td class="positive">60%</td></tr><tr><th>입력부터 전체</th><td>220,024</td><td>208,024</td><td class="positive">5.45%</td></tr></tbody></table></div>
+      <p class="note">저장 시 열 타입 2개는 증명했고, 기본키 중복은 그룹마다 검사했다. 조인 조회, 필터, 합산 연산은 이 횟수에서 제외했다.</p>
+      <h3>그룹당 상한과 실제 데이터</h3>
+      <div class="facts"><small>컴파일러가 추론한 최대 행 수　1,000,000,000,000</small><small>추론한 매출 상한　1,000,000,000,000,000,000,000원</small>
+      <small>관측한 최대 행 수　18</small></div>
+      <p class="wrap">상점 1의 합산 행은 18개다. 매출 455,400원에서 수수료 5,400원과 유보액 174원을 빼면 <b>449,826원</b>이다.</p>
+      </div></section>
+    <section class="case" id="many_raw" hidden>
+      <div class="lead"><div><h2>태그 조인과 최소 금액 조건 제거</h2><p>그룹당 가능한 행 수가 많고 각 행에 얼마가 남을지 알 수 없다. 정산 가능 여부와 64비트 범위를 모두 실행할 때 검사한다.</p></div>
+      <div class="ratio">0 / 2<span>정산 조건 사전 증명</span></div></div>
+      <div class="trace"><div><small>입력 주문</small><strong>40,000</strong></div><div><small>조인 결과</small><strong>80,000</strong></div><div><small>합산한 행</small><strong>80,000</strong></div><div><small>정산 그룹</small><strong>4,000</strong></div></div>
+      <div class="pad">
+      <h3>집계 결과를 받은 다음 연산 <em>검사 8,000 → 8,000회</em></h3>
+      <div class="ob"><div><small>유보액 차감 가능</small><code>revenue &gt;= fees + s_reserve</code></div><b><span class="runtime">실행</span> · 4,000회</b></div><div class="ob"><div><small>정산액 범위</small><code>net : Money</code></div><b><span class="runtime">실행</span> · 4,000회</b></div>
+      <details><summary>생성한 정산 코드 비교</summary><p>모두 검사</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre><p>증명 적용</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre></details>
+      <h3>검사 횟수 <em>각 행은 누적 범위</em></h3>
+      <div class="scroll"><table><thead><tr><th>범위</th><td>모두 검사</td><td>증명 적용</td><td>감소율</td></tr></thead>
+      <tbody><tr><th>정산 계산만</th><td>8,000</td><td>8,000</td><td class="positive">0%</td></tr><tr><th>정산과 저장</th><td>20,000</td><td>12,000</td><td class="positive">40%</td></tr><tr><th>입력부터 전체</th><td>220,024</td><td>212,024</td><td class="positive">3.64%</td></tr></tbody></table></div>
+      <p class="note">저장 시 열 타입 2개는 증명했고, 기본키 중복은 그룹마다 검사했다. 조인 조회, 필터, 합산 연산은 이 횟수에서 제외했다.</p>
+      <h3>그룹당 상한과 실제 데이터</h3>
+      <div class="facts"><small>컴파일러가 추론한 최대 행 수　1,000,000,000,000</small><small>추론한 매출 상한　1,000,000,000,000,000,000,000원</small>
+      <small>관측한 최대 행 수　20</small></div>
+      <p class="wrap">상점 1의 합산 행은 20개다. 매출 458,000원에서 수수료 6,000원과 유보액 174원을 빼면 <b>451,826원</b>이다.</p>
+      </div></section>
+    <section class="case" id="having" hidden>
+      <div class="lead"><div><h2>태그 조인 후 HAVING 적용</h2><p>집계 후 행 수가 100만 이하인 그룹만 사용한다. 두 검사 모두 증명되지만 HAVING을 평가하는 비용은 남는다. 중복된 매출도 그대로 남는다.</p></div>
+      <div class="ratio">2 / 2<span>정산 조건 사전 증명</span></div></div>
+      <div class="trace"><div><small>입력 주문</small><strong>40,000</strong></div><div><small>조인 결과</small><strong>80,000</strong></div><div><small>합산한 행</small><strong>72,000</strong></div><div><small>정산 그룹</small><strong>4,000</strong></div></div>
+      <div class="pad">
+      <h3>집계 결과를 받은 다음 연산 <em>검사 8,000 → 0회</em></h3>
+      <div class="ob"><div><small>유보액 차감 가능</small><code>revenue &gt;= fees + s_reserve</code></div><b><span class="proved">증명</span> · 0회</b></div><div class="ob"><div><small>정산액 범위</small><code>net : Money</code></div><b><span class="proved">증명</span> · 0회</b></div>
+      <details><summary>생성한 정산 코드 비교</summary><p>모두 검사</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre><p>증명 적용</p><pre>def run(r, p, hit, fail):
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    return o</pre></details>
+      <h3>검사 횟수 <em>각 행은 누적 범위</em></h3>
+      <div class="scroll"><table><thead><tr><th>범위</th><td>모두 검사</td><td>증명 적용</td><td>감소율</td></tr></thead>
+      <tbody><tr><th>정산 계산만</th><td>8,000</td><td>0</td><td class="positive">100%</td></tr><tr><th>정산과 저장</th><td>20,000</td><td>4,000</td><td class="positive">80%</td></tr><tr><th>입력부터 전체</th><td>220,024</td><td>204,024</td><td class="positive">7.27%</td></tr></tbody></table></div>
+      <p class="note">저장 시 열 타입 2개는 증명했고, 기본키 중복은 그룹마다 검사했다. 조인 조회, 필터, 합산 연산은 이 횟수에서 제외했다.</p>
+      <h3>그룹당 상한과 실제 데이터</h3>
+      <div class="facts"><small>컴파일러가 추론한 최대 행 수　1,000,000</small><small>추론한 매출 상한　1,000,000,000,000,000원</small>
+      <small>관측한 최대 행 수　18</small></div>
+      <p class="wrap">상점 1의 합산 행은 18개다. 매출 455,400원에서 수수료 5,400원과 유보액 174원을 빼면 <b>449,826원</b>이다.</p>
+      </div></section>
+    <section class="case" id="dedup" hidden>
+      <div class="lead"><div><h2>태그를 상점별로 먼저 집계</h2><p>태그를 먼저 상점당 한 행으로 줄이고 at_most_one 조건을 걸어 조인했다. 모든 상점에 태그가 있는 이 데이터에서는 기본 실험과 결과가 같다.</p></div>
+      <div class="ratio">2 / 2<span>정산 조건 사전 증명</span></div></div>
+      <div class="trace"><div><small>입력 주문</small><strong>40,000</strong></div><div><small>조인 결과</small><strong>40,000</strong></div><div><small>합산한 행</small><strong>36,000</strong></div><div><small>정산 그룹</small><strong>4,000</strong></div></div>
+      <div class="pad">
+      <h3>집계 결과를 받은 다음 연산 <em>검사 8,000 → 0회</em></h3>
+      <div class="ob"><div><small>유보액 차감 가능</small><code>revenue &gt;= fees + s_reserve</code></div><b><span class="proved">증명</span> · 0회</b></div><div class="ob"><div><small>정산액 범위</small><code>net : Money</code></div><b><span class="proved">증명</span> · 0회</b></div>
+      <details><summary>생성한 정산 코드 비교</summary><p>모두 검사</p><pre>def run(r, p, hit, fail):
+    if not (r[2] &gt;= (r[3] + r[1])): fail(0)
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    if not (0 &lt;= o[1] &lt;= 9223372036854775807): fail(1)
+    return o</pre><p>증명 적용</p><pre>def run(r, p, hit, fail):
+    o = (r[0], ((r[2] - r[3]) - r[1]),)
+    return o</pre></details>
+      <h3>검사 횟수 <em>각 행은 누적 범위</em></h3>
+      <div class="scroll"><table><thead><tr><th>범위</th><td>모두 검사</td><td>증명 적용</td><td>감소율</td></tr></thead>
+      <tbody><tr><th>정산 계산만</th><td>8,000</td><td>0</td><td class="positive">100%</td></tr><tr><th>정산과 저장</th><td>20,000</td><td>4,000</td><td class="positive">80%</td></tr><tr><th>입력부터 전체</th><td>220,024</td><td>204,024</td><td class="positive">7.27%</td></tr></tbody></table></div>
+      <p class="note">저장 시 열 타입 2개는 증명했고, 기본키 중복은 그룹마다 검사했다. 조인 조회, 필터, 합산 연산은 이 횟수에서 제외했다.</p>
+      <h3>그룹당 상한과 실제 데이터</h3>
+      <div class="facts"><small>컴파일러가 추론한 최대 행 수　1,000,000</small><small>추론한 매출 상한　1,000,000,000,000,000원</small>
+      <small>관측한 최대 행 수　9</small></div>
+      <p class="wrap">상점 1의 합산 행은 9개다. 매출 227,700원에서 수수료 2,700원과 유보액 174원을 빼면 <b>224,826원</b>이다.</p>
+      </div></section></div>
+<section class="pad"><h3>여덟 가지 실험의 정산 검사</h3>
+<div class="scroll"><table><thead><tr><th>실험</th><td>차감 가능</td><td>금액 범위</td><td>실행 횟수</td></tr></thead><tbody><tr><th>01 기본키로 세 테이블 연결</th><td><span class="proved">증명</span></td><td><span class="proved">증명</span></td><td>0</td></tr><tr><th>02 같은 집계를 JSON으로 재입력</th><td><span class="runtime">실행</span></td><td><span class="proved">증명</span></td><td>4,000</td></tr><tr><th>03 주문별 최소 금액 조건 제거</th><td><span class="runtime">실행</span></td><td><span class="proved">증명</span></td><td>4,000</td></tr><tr><th>04 주문 ID의 범위 확대</th><td><span class="proved">증명</span></td><td><span class="runtime">실행</span></td><td>4,000</td></tr><tr><th>05 상점별 태그를 그대로 조인</th><td><span class="proved">증명</span></td><td><span class="runtime">실행</span></td><td>4,000</td></tr><tr><th>06 태그 조인과 최소 금액 조건 제거</th><td><span class="runtime">실행</span></td><td><span class="runtime">실행</span></td><td>8,000</td></tr><tr><th>07 태그 조인 후 HAVING 적용</th><td><span class="proved">증명</span></td><td><span class="proved">증명</span></td><td>0</td></tr><tr><th>08 태그를 상점별로 먼저 집계</th><td><span class="proved">증명</span></td><td><span class="proved">증명</span></td><td>0</td></tr></tbody></table></div>
+<p class="foot">모든 실험에서 두 실행 모드의 집계와 정산 결과를 비교하고 SQLite로 계산한 값과 대조했다. 조인에서 매칭되지 않은 주문은 제외했다.</p></section>
+<section class="pad"><h3>실험 01의 시간 <em>11회씩 중앙값</em></h3>
+<table><thead><tr><th>단계</th><td>모두 검사</td><td>증명 적용</td></tr></thead><tbody><tr><th>준비 · 별도 측정</th><td>38.515 ms</td><td>38.102 ms</td></tr><tr><th>외부 입력</th><td>81.495 ms</td><td>81.638 ms</td></tr><tr><th>조인과 집계</th><td>25.473 ms</td><td>25.932 ms</td></tr><tr><th>정산 계산</th><td>0.601 ms</td><td>0.420 ms</td></tr><tr><th>저장</th><td>0.931 ms</td><td>0.791 ms</td></tr><tr><th>정산과 저장</th><td>1.542 ms</td><td>1.245 ms</td></tr><tr><th>전체 실행</th><td>108.276 ms</td><td>109.862 ms</td></tr></tbody></table>
+<p class="foot">메모리 실행 시간에서 준비·컴파일과 계측은 제외했다. 두 모드가 같은 컴파일러를 사용한다. 단계별 중앙값의 합은 전체 중앙값과 다를 수 있다. 전체 시간은 입력과 조인 비용 및 실행 환경의 영향을 받는다.</p></section>
+<section class="pad foot"><h3>측정 기준</h3>
+<p>정산 검사마다 실행한 분기를 직접 세었다. 외부 입력 타입, 키 검사는 성공한 행 수와 규칙 수를 곱했다. 검사 하나는 CPU 명령 하나와 다르다. 합계는 임의 정밀도로 계산하며 64비트 정수 범위는 정산 결과의 계약이다.</p>
+<p>각 실험의 집계에는 서로 다른 행이 포함될 수 있다. 특히 태그를 직접 조인하면 매출이 중복된다. 숫자 범위를 증명해도 중복 정산이 방지되지는 않는다.</p>
+<p>Python 3.12.14 · Z3 4.16.0 · SQLite 3.53.1 · 단일 프로세스</p></section></main>
+<script>
+const select=document.querySelector('select');
+function choose(){for(const p of document.querySelectorAll('.case'))p.hidden=p.id!==select.value}
+select.addEventListener('change',choose);choose()
+</script></html>

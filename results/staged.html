@@ -1,0 +1,153 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>VDB · 파티션별 재배치와 커밋 대기</title><style>
+:root{--ink:#172f38;--green:#007863;--rule:#dae2df;--muted:#4d636a}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f2;color:var(--ink);font:15px/1.65 system-ui,'Noto Sans CJK KR',sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:0 auto;padding:36px 24px 70px}
+header,.selector,.lead,.legend,.ob,h3{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid #a2b4af;padding:0 0 12px;letter-spacing:.06em;font-size:13px}strong{font:800 23px monospace}header span{font-size:12px}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.35;margin:29px 0 4px;letter-spacing:-.045em}
+p{margin:6px 0;color:var(--muted)}.selector{margin:22px 0 14px}label{font-weight:700}select{font:inherit;padding:9px 28px 9px 11px;color:var(--ink);border:1px solid #a4b7b2;border-radius:6px;background:white;max-width:100%}
+section{border-radius:12px;border:1px solid var(--rule);background:white;overflow:hidden;margin-bottom:22px}
+.lead{background:var(--ink);color:#fff;padding:28px 30px 18px;gap:40px}h2{margin:0;font-size:22px;letter-spacing:-.03em}.lead p{color:#dbe7e9;max-width:565px;font-size:14px}
+.ratio{color:#85f0c7;font-size:43px;line-height:1.25;font-weight:700;letter-spacing:-.04em;text-align:right}
+.ratio span{display:block;font-size:13px;letter-spacing:0;color:#dbe7e9;font-weight:400}
+.bar{background:#85f0c7;height:12px;border-left:30px solid var(--ink);border-right:30px solid var(--ink)}
+.bar div{height:100%;background:#94aab1}.legend{padding:10px 30px 21px;background:var(--ink);color:white;font-size:14px}
+.legend span:last-child{color:#85f0c7}.pad{padding:24px 30px}h3{font-size:18px;margin:0 0 12px;letter-spacing:-.025em}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}td,th{padding:9px 12px;border-bottom:1px solid var(--rule)}
+th{text-align:left;font-weight:500}td:last-child{color:var(--green);font-weight:650}
+thead{font-size:13px;background:#f0f5f3}tfoot{font-weight:700}tfoot th{font-weight:700}
+.note,small{font-size:13px;color:var(--muted)}.note{margin:10px 0 28px}.ob{border-top:1px solid var(--rule);padding:12px 4px}
+em,.ob b{font-size:13px;font-style:normal;white-space:nowrap}.good,em{color:var(--green)}.keep{color:#9b5005}
+small{display:block;overflow-wrap:anywhere}code,pre{font:14px/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+details{background:#f2f6f4;border-radius:6px;padding:10px 14px;font-size:14px;margin-bottom:12px}summary{cursor:pointer;color:var(--green);font-weight:600}
+pre{overflow:auto;background:#17313b;color:#e4fff5;padding:14px;border-radius:6px;font-size:13px}
+.scroll{overflow-x:auto}.foot{font-size:14px}.foot b{color:var(--ink)}
+@media(max-width:620px){main{padding:20px 12px}.lead,.pad{padding:20px 15px}.lead,.selector{align-items:stretch;flex-direction:column;gap:8px}.ratio{text-align:left;font-size:36px}.ratio span{display:inline;margin-left:12px}.bar{border-width:15px}.legend{padding:10px 15px 16px;font-size:12px;gap:4px}
+td,th{padding:8px 6px;font-size:12px}.ob{align-items:flex-start}h3{font-size:16px}code{font-size:12px}}
+
+main{max-width:1000px}header{color:var(--green)}.selector{justify-content:start;gap:20px}
+.lead{padding-bottom:26px}.lead small{color:#a4edcf}.lead h2{margin:6px 0}
+.ratio{white-space:nowrap}.down{color:#ffba85}h3{margin:0 0 8px}.pad{padding:22px 26px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;padding:22px 26px;border-bottom:1px solid var(--rule)}
+.grid b{font-size:21px;letter-spacing:-.04em}.layout{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:15px 0}
+.layout span{background:#e3f3ed;color:#115546;padding:10px 0;border-radius:5px;text-align:center;font-weight:650}
+.layout .pin{background:#ffe6c7;color:#7e4614}.layout .other{background:#eaf0f5;color:#436170}
+.scroll{margin:10px auto}.scroll table{font-size:14px}.scroll td{padding:8px 10px}
+.details{padding-top:0}details{margin-top:16px;margin-bottom:0}.small{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.small h3{margin:0}select{margin-left:10px;padding:7px 12px}.caption{color:var(--muted);margin:10px 0}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:15px 0}
+.barline{display:grid;grid-template-columns:49px 1fr 79px;gap:6px;margin-top:8px;align-items:center;font-size:14px}.barline b{text-align:right}
+.rail{height:15px;background:#eff3f4}.rail div{height:100%;background:#8699a6}.rail .local{background:#007963}
+.audit{background:#e3f2ec;border-color:#bcdcca}footer{border-top:1px solid #a2b4af;padding-top:10px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:750px){.lead,.pad{padding:18px 14px}.grid,.twin{grid-template-columns:1fr;gap:12px}
+.grid{padding:14px}.grid>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}.grid b{font-size:16px}
+.scroll td,.scroll th{font-size:12px;padding:7px 6px}.selector{align-items:start;gap:10px}.ratio{font-size:33px}.layout{gap:2px;font-size:12px}
+header{letter-spacing:0}header span{text-align:right}select{font-size:14px}h3{font-size:16px}.small{gap:5px}}
+</style>
+    <main><header><strong>VDB</strong><span>파티션별 재배치 · 동시 송금 실험</span></header>
+    <h1>계좌를 옮기는 동안 송금은 얼마나 기다렸나</h1>
+    <p>8개 에이전트가 동시에 송금합니다. 기존 방식은 전체 커밋 진입을 잠시 막고, 새 방식은 한 번에 출발·도착 파티션 두 개만 잠급니다.</p>
+    <div class="selector"><label>전체 계좌 수<select id="size"><option value="32768" >32,768개</option><option value="65536" >65,536개</option><option value="262144" selected>262,144개</option></select></label>
+    <small>회당 8,192개 이동 · 실행당 4회 전환 · 조건별 7회 중앙값</small></div>
+    <section data-size="32768" hidden>
+    <div class="lead"><div><small>미리 계산한 동일 배치 · 계좌 32,768개</small>
+    <h2>초당 3,551,608 → 3,332,279건</h2>
+    <p>전환과 대기를 포함한 커밋 처리량입니다. 단계별 전환이 7회 중 2회 더 빨랐습니다.</p></div>
+    <div class="ratio down">-6.2%<span>전역 중지 대비 처리량</span></div></div>
+    <div class="grid"><div><small>전체 건당 대기</small><b>806 → 654 ns</b><small>-18.8%</small></div><div><small>이동과 무관한 4개 에이전트</small><b>731 → 419 ns</b><small>-42.7%</small></div><div><small>기존 방식의 전역 중지 중앙값</small><b>1.23 ms</b><small>단계별 전환 시 전역 중지 없음</small></div></div><div class="pad">
+    <h3>이동 중에도 다른 파티션은 커밋을 진행했습니다</h3>
+    <div class="layout"><span class="pin">P0</span><span class="pin">P1</span><span class="other">P2</span><span class="other">P3</span><span class="">P4</span><span class="">P5</span><span class="">P6</span><span class="">P7</span></div>
+    <small>P0과 P1을 잠근 단계의 예시입니다. P2와 P3은 다른 단계에서 이동하고, P4~P7은 모든 이동에서 제외됩니다.</small>
+    <p class="caption">단계별 전환 28번 중 28번에서 이동 파티션 쌍을 잠근 동안 다른 파티션이 총 <b>19,460건</b>의 커밋 번호를 할당했습니다. 한 전환은 32단계입니다.</p>
+    <div class="twin"><div><b>건당 커밋 대기 · ns</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:100.00%"></div></div><b>806</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:81.22%"></div></div><b>654</b></div></div>
+    <div><b>전환 작업 시간 중앙값 · μs</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:91.35%"></div></div><b>2,302</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:100.00%"></div></div><b>2,520</b></div></div></div>
+    <small>전환 작업 시간에는 이동 작업자가 잠금을 기다린 시간도 들어갑니다. 이 시간 동안 다른 파티션의 송금은 계속될 수 있습니다.</small>
+    <details><summary>회차별 대기와 커밋 처리량</summary>
+    <div class="scroll"><table><thead><tr><th>회차</th><td>전역 ns</td><td>단계별 ns</td><td>전역 건/초</td><td>단계별 건/초</td><td>변화</td><td>경로 재확인</td><td>동시 승인</td></tr></thead><tbody><tr><th>1</th><td>789</td><td>636</td><td>3,005,674</td><td>3,332,279</td><td>+10.9%</td><td>21</td><td>1,496</td></tr><tr><th>2</th><td>964</td><td>603</td><td>3,289,498</td><td>3,743,178</td><td>+13.8%</td><td>17</td><td>2,486</td></tr><tr><th>3</th><td>886</td><td>1,034</td><td>3,251,247</td><td>2,919,408</td><td>-10.2%</td><td>15</td><td>1,914</td></tr><tr><th>4</th><td>786</td><td>688</td><td>3,677,558</td><td>3,264,749</td><td>-11.2%</td><td>18</td><td>1,820</td></tr><tr><th>5</th><td>806</td><td>639</td><td>3,658,563</td><td>3,393,436</td><td>-7.2%</td><td>16</td><td>8,292</td></tr><tr><th>6</th><td>795</td><td>654</td><td>3,648,099</td><td>3,520,008</td><td>-3.5%</td><td>15</td><td>2,206</td></tr><tr><th>7</th><td>892</td><td>725</td><td>3,551,608</td><td>2,998,109</td><td>-15.6%</td><td>14</td><td>1,246</td></tr></tbody></table></div>
+    <small>경로 재확인은 잠금 획득 후 계좌 소유자가 달라져 잠금을 다시 잡은 횟수입니다. 동시 승인은 단계별 전환의 두 잠금을 모두 보유한 동안 부여된 커밋 번호로 셉니다.</small></details></div></section><section data-size="65536" hidden>
+    <div class="lead"><div><small>미리 계산한 동일 배치 · 계좌 65,536개</small>
+    <h2>초당 2,899,661 → 2,916,278건</h2>
+    <p>전환과 대기를 포함한 커밋 처리량입니다. 단계별 전환이 7회 중 3회 더 빨랐습니다.</p></div>
+    <div class="ratio ">+0.6%<span>전역 중지 대비 처리량</span></div></div>
+    <div class="grid"><div><small>전체 건당 대기</small><b>958 → 779 ns</b><small>-18.6%</small></div><div><small>이동과 무관한 4개 에이전트</small><b>894 → 484 ns</b><small>-45.8%</small></div><div><small>기존 방식의 전역 중지 중앙값</small><b>1.77 ms</b><small>단계별 전환 시 전역 중지 없음</small></div></div><div class="pad">
+    <h3>이동 중에도 다른 파티션은 커밋을 진행했습니다</h3>
+    <div class="layout"><span class="pin">P0</span><span class="pin">P1</span><span class="other">P2</span><span class="other">P3</span><span class="">P4</span><span class="">P5</span><span class="">P6</span><span class="">P7</span></div>
+    <small>P0과 P1을 잠근 단계의 예시입니다. P2와 P3은 다른 단계에서 이동하고, P4~P7은 모든 이동에서 제외됩니다.</small>
+    <p class="caption">단계별 전환 28번 중 28번에서 이동 파티션 쌍을 잠근 동안 다른 파티션이 총 <b>14,630건</b>의 커밋 번호를 할당했습니다. 한 전환은 32단계입니다.</p>
+    <div class="twin"><div><b>건당 커밋 대기 · ns</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:100.00%"></div></div><b>958</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:81.36%"></div></div><b>779</b></div></div>
+    <div><b>전환 작업 시간 중앙값 · μs</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:55.81%"></div></div><b>2,924</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:100.00%"></div></div><b>5,239</b></div></div></div>
+    <small>전환 작업 시간에는 이동 작업자가 잠금을 기다린 시간도 들어갑니다. 이 시간 동안 다른 파티션의 송금은 계속될 수 있습니다.</small>
+    <details><summary>회차별 대기와 커밋 처리량</summary>
+    <div class="scroll"><table><thead><tr><th>회차</th><td>전역 ns</td><td>단계별 ns</td><td>전역 건/초</td><td>단계별 건/초</td><td>변화</td><td>경로 재확인</td><td>동시 승인</td></tr></thead><tbody><tr><th>1</th><td>784</td><td>692</td><td>3,201,979</td><td>2,723,754</td><td>-14.9%</td><td>13</td><td>2,227</td></tr><tr><th>2</th><td>1,204</td><td>779</td><td>2,483,813</td><td>2,850,553</td><td>+14.8%</td><td>11</td><td>1,225</td></tr><tr><th>3</th><td>958</td><td>663</td><td>2,658,772</td><td>3,393,845</td><td>+27.6%</td><td>10</td><td>3,199</td></tr><tr><th>4</th><td>1,119</td><td>669</td><td>2,899,661</td><td>3,452,118</td><td>+19.1%</td><td>17</td><td>1,927</td></tr><tr><th>5</th><td>985</td><td>831</td><td>2,878,643</td><td>2,871,160</td><td>-0.3%</td><td>16</td><td>1,675</td></tr><tr><th>6</th><td>771</td><td>795</td><td>3,024,024</td><td>2,982,905</td><td>-1.4%</td><td>9</td><td>2,362</td></tr><tr><th>7</th><td>707</td><td>905</td><td>3,853,049</td><td>2,916,278</td><td>-24.3%</td><td>14</td><td>2,015</td></tr></tbody></table></div>
+    <small>경로 재확인은 잠금 획득 후 계좌 소유자가 달라져 잠금을 다시 잡은 횟수입니다. 동시 승인은 단계별 전환의 두 잠금을 모두 보유한 동안 부여된 커밋 번호로 셉니다.</small></details></div></section><section data-size="262144" >
+    <div class="lead"><div><small>미리 계산한 동일 배치 · 계좌 262,144개</small>
+    <h2>초당 1,872,500 → 2,755,322건</h2>
+    <p>전환과 대기를 포함한 커밋 처리량입니다. 단계별 전환이 7회 중 7회 더 빨랐습니다.</p></div>
+    <div class="ratio ">+47.1%<span>전역 중지 대비 처리량</span></div></div>
+    <div class="grid"><div><small>전체 건당 대기</small><b>1,668 → 843 ns</b><small>-49.4%</small></div><div><small>이동과 무관한 4개 에이전트</small><b>1,397 → 535 ns</b><small>-61.7%</small></div><div><small>기존 방식의 전역 중지 중앙값</small><b>4.23 ms</b><small>단계별 전환 시 전역 중지 없음</small></div></div><div class="pad">
+    <h3>이동 중에도 다른 파티션은 커밋을 진행했습니다</h3>
+    <div class="layout"><span class="pin">P0</span><span class="pin">P1</span><span class="other">P2</span><span class="other">P3</span><span class="">P4</span><span class="">P5</span><span class="">P6</span><span class="">P7</span></div>
+    <small>P0과 P1을 잠근 단계의 예시입니다. P2와 P3은 다른 단계에서 이동하고, P4~P7은 모든 이동에서 제외됩니다.</small>
+    <p class="caption">단계별 전환 28번 중 28번에서 이동 파티션 쌍을 잠근 동안 다른 파티션이 총 <b>14,577건</b>의 커밋 번호를 할당했습니다. 한 전환은 32단계입니다.</p>
+    <div class="twin"><div><b>건당 커밋 대기 · ns</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:100.00%"></div></div><b>1,668</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:50.56%"></div></div><b>843</b></div></div>
+    <div><b>전환 작업 시간 중앙값 · μs</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:100.00%"></div></div><b>7,331</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:89.51%"></div></div><b>6,563</b></div></div></div>
+    <small>전환 작업 시간에는 이동 작업자가 잠금을 기다린 시간도 들어갑니다. 이 시간 동안 다른 파티션의 송금은 계속될 수 있습니다.</small>
+    <details><summary>회차별 대기와 커밋 처리량</summary>
+    <div class="scroll"><table><thead><tr><th>회차</th><td>전역 ns</td><td>단계별 ns</td><td>전역 건/초</td><td>단계별 건/초</td><td>변화</td><td>경로 재확인</td><td>동시 승인</td></tr></thead><tbody><tr><th>1</th><td>1,701</td><td>977</td><td>1,327,941</td><td>2,510,227</td><td>+89.0%</td><td>7</td><td>1,347</td></tr><tr><th>2</th><td>1,151</td><td>763</td><td>1,322,589</td><td>2,826,452</td><td>+113.7%</td><td>7</td><td>1,276</td></tr><tr><th>3</th><td>1,398</td><td>794</td><td>1,288,874</td><td>2,773,552</td><td>+115.2%</td><td>9</td><td>1,240</td></tr><tr><th>4</th><td>1,668</td><td>1,007</td><td>2,263,641</td><td>2,645,805</td><td>+16.9%</td><td>9</td><td>1,286</td></tr><tr><th>5</th><td>1,681</td><td>843</td><td>2,095,005</td><td>2,783,052</td><td>+32.8%</td><td>9</td><td>1,984</td></tr><tr><th>6</th><td>1,689</td><td>783</td><td>2,078,223</td><td>2,755,322</td><td>+32.6%</td><td>6</td><td>1,579</td></tr><tr><th>7</th><td>1,561</td><td>1,317</td><td>1,872,500</td><td>2,069,547</td><td>+10.5%</td><td>11</td><td>5,865</td></tr></tbody></table></div>
+    <small>경로 재확인은 잠금 획득 후 계좌 소유자가 달라져 잠금을 다시 잡은 횟수입니다. 동시 승인은 단계별 전환의 두 잠금을 모두 보유한 동안 부여된 커밋 번호로 셉니다.</small></details></div></section>
+    <section class="pad"><h3>이동량이 같아도 원장 크기에 따라 효과가 달랐습니다</h3>
+    <div class="scroll"><table><thead><tr><th>전체 계좌</th><td>전체 대기</td><td>무관한 송금 대기</td><td>커밋 처리량</td></tr></thead><tbody><tr><th>32,768</th><td>-18.8%</td><td>-42.7%</td><td>-6.2%</td></tr><tr><th>65,536</th><td>-18.6%</td><td>-45.8%</td><td>+0.6%</td></tr><tr><th>262,144</th><td>-49.4%</td><td>-61.7%</td><td>+47.1%</td></tr></tbody></table></div>
+    <p>가장 작은 원장에서는 대기가 줄었지만 처리량은 감소했습니다. 위 비교에서는 동일한 배치 계획을 미리 준비해 네이티브 엔진에서 실제 송금과 전환에 걸린 시간을 쟀습니다. 패턴 감지와 Python 입력·응답 처리는 아래 실험에 포함합니다.</p></section>
+    <section class="pad"><div class="small"><h3>자동 감지부터 응답까지</h3>
+    <label>접근 패턴<select id="traffic"><option value="drift">계좌 번호별로 재편</option><option value="reshuffle">무작위 재편</option><option value="stable">그룹 유지</option></select></label></div>
+    <p>이전 실험과 같은 계좌 128개로, 첫 32,768건을 기준점으로 잡았습니다. 이후 98,304건에 대한 두 방식의 중앙값입니다. 그룹 유지 실험은 같은 기준점에서 측정합니다.</p>
+    <div data-traffic="drift" >
+    <div class="twin"><div><b>입력부터 응답까지 · 건/초</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:100.00%"></div></div><b>289,130</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:98.89%"></div></div><b>285,906</b></div></div>
+    <div><b>건당 커밋 대기 · ns</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:100.00%"></div></div><b>2,135</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:88.74%"></div></div><b>1,894</b></div></div></div>
+    <p>기준점 이후 처리량은 -1.1%, 건당 대기는 -11.3% 변했습니다. 단계별 방식에서 자동 재배치는 총 7번 발생했습니다.</p>
+    <details><summary>측정 구간별 결과</summary><div class="scroll"><table><thead><tr><th>구간</th><td>전역 ns</td><td>단계별 ns</td><td>전역 건/초</td><td>단계별 건/초</td><td>처리량 변화</td></tr></thead><tbody><tr><th>변경 전</th><td>668</td><td>843</td><td>400,723</td><td>406,102</td><td>+1.3%</td></tr><tr><th>변경 직후</th><td>2,977</td><td>2,899</td><td>285,542</td><td>295,631</td><td>+3.5%</td></tr><tr><th>후반</th><td>1,625</td><td>1,489</td><td>293,758</td><td>273,591</td><td>-6.9%</td></tr><tr><th>변경 후 전체</th><td>2,135</td><td>1,894</td><td>289,130</td><td>285,906</td><td>-1.1%</td></tr><tr><th>전 구간</th><td>1,816</td><td>1,645</td><td>310,765</td><td>314,196</td><td>+1.1%</td></tr></tbody></table></div></details></div><div data-traffic="reshuffle" hidden>
+    <div class="twin"><div><b>입력부터 응답까지 · 건/초</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:100.00%"></div></div><b>290,725</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:99.31%"></div></div><b>288,727</b></div></div>
+    <div><b>건당 커밋 대기 · ns</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:92.96%"></div></div><b>1,947</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:100.00%"></div></div><b>2,095</b></div></div></div>
+    <p>기준점 이후 처리량은 -0.7%, 건당 대기는 +7.6% 변했습니다. 단계별 방식에서 자동 재배치는 총 7번 발생했습니다.</p>
+    <details><summary>측정 구간별 결과</summary><div class="scroll"><table><thead><tr><th>구간</th><td>전역 ns</td><td>단계별 ns</td><td>전역 건/초</td><td>단계별 건/초</td><td>처리량 변화</td></tr></thead><tbody><tr><th>변경 전</th><td>805</td><td>834</td><td>383,723</td><td>389,388</td><td>+1.5%</td></tr><tr><th>변경 직후</th><td>2,805</td><td>3,117</td><td>299,667</td><td>260,566</td><td>-13.0%</td></tr><tr><th>후반</th><td>1,534</td><td>1,338</td><td>292,345</td><td>305,222</td><td>+4.4%</td></tr><tr><th>변경 후 전체</th><td>1,947</td><td>2,095</td><td>290,725</td><td>288,727</td><td>-0.7%</td></tr><tr><th>전 구간</th><td>1,631</td><td>1,780</td><td>316,205</td><td>296,000</td><td>-6.4%</td></tr></tbody></table></div></details></div><div data-traffic="stable" hidden>
+    <div class="twin"><div><b>입력부터 응답까지 · 건/초</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:96.57%"></div></div><b>299,720</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:100.00%"></div></div><b>310,378</b></div></div>
+    <div><b>건당 커밋 대기 · ns</b><div class="barline">전역<div class="rail"><div class=""
+        style="width:98.95%"></div></div><b>1,368</b></div><div class="barline">단계별<div class="rail"><div class="local"
+        style="width:100.00%"></div></div><b>1,383</b></div></div></div>
+    <p>기준점 이후 처리량은 +3.6%, 건당 대기는 +1.1% 변했습니다. 단계별 방식에서 자동 재배치는 총 0번 발생했습니다.</p>
+    <details><summary>측정 구간별 결과</summary><div class="scroll"><table><thead><tr><th>구간</th><td>전역 ns</td><td>단계별 ns</td><td>전역 건/초</td><td>단계별 건/초</td><td>처리량 변화</td></tr></thead><tbody><tr><th>변경 전</th><td>925</td><td>904</td><td>341,438</td><td>384,034</td><td>+12.5%</td></tr><tr><th>변경 직후</th><td>1,397</td><td>1,263</td><td>287,127</td><td>319,326</td><td>+11.2%</td></tr><tr><th>후반</th><td>1,507</td><td>1,468</td><td>303,679</td><td>300,587</td><td>-1.0%</td></tr><tr><th>변경 후 전체</th><td>1,368</td><td>1,383</td><td>299,720</td><td>310,378</td><td>+3.6%</td></tr><tr><th>전 구간</th><td>1,264</td><td>1,264</td><td>305,551</td><td>325,194</td><td>+6.4%</td></tr></tbody></table></div></details></div></section>
+    <section class="pad audit"><h3>두 실험 합계 11,010,048건 · 총액 보존 확인</h3>
+    <p>커밋 순서대로 송금 결과를 재생해 보류액과 잔액, 최종 원장을 대조했습니다. 단계별 전환에서는 옮기는 각 계좌의 잔액과 보류액을 복사 전후로 확인합니다.</p></section>
+    <footer><b>해석 기준</b><p>건당 대기는 작업자별 파티션 잠금, 요청 ID 잠금, 전역 진입 대기를 합산해 송금 건수로 나눴습니다. 각 지표는 7회 중앙값이며 변화율은 두 중앙값의 비율입니다. 마이너스는 대기 시간에서는 개선, 처리량에서는 감소를 뜻합니다.</p>
+    <p>단일 프로세스의 인메모리 원장입니다. 측정값은 동시 실행 순서와 CPU 부하에 따라 달라집니다. 전환 중에도 이동 대상에 접근하는 송금은 해당 잠금을 기다릴 수 있습니다.</p></footer></main>
+    <script>
+    for (const name of ["size","traffic"]) {
+      const select = document.getElementById(name);
+      const update = () => document.querySelectorAll("[data-"+name+"]").forEach(p => p.hidden=p.dataset[name]!==select.value);
+      select.addEventListener("change",update); update();
+    }
+    </script></html>

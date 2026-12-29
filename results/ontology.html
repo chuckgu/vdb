@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VDB · 온톨로지와 증명</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e35;--dim:#52676a;--line:#d4dfdc;--accent:#006958;--green:#dbefe4;--red:#9b3d26;--orange:#fce8dc;--blue:#2550a3}
+body{margin:0;background:#f5f7f3;color:var(--ink);font:15px/1.65 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:auto;padding:0 32px 64px}header,.bar,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0 16px;border-bottom:1px solid #b7cbc4}
+header b{font:bold 17px monospace;letter-spacing:2px}header small{font:12px monospace;letter-spacing:1.4px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,46px);letter-spacing:-.057em;line-height:1.22;margin:28px 0 10px}
+h2{font-size:23px;letter-spacing:-.035em}h3{font-size:17px}p,small{color:var(--dim)}small,.note{font-size:13px}
+.totals{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;background:#113a3d;border-radius:14px;color:#fff;margin:22px 0 34px;padding:22px 0}
+.totals div{padding:0 24px;border-right:1px solid #376062}.totals div:last-child{border:0}.totals small{color:#bcd9d5;display:block}.totals strong{font-size:clamp(21px,2.5vw,30px);letter-spacing:-.035em}.totals div:first-child strong{color:#aef1cc}
+section{margin:28px 0}.num{font:700 14px monospace;color:var(--accent);margin-right:12px}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;margin:12px 0}
+button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#steps{display:grid;grid-template-columns:repeat(24,1fr);gap:5px;margin:14px 0 20px}
+#steps button{background:var(--green);border:0;color:var(--accent);font:bold 14px monospace;min-height:36px;padding:4px 0;border-radius:6px}
+#steps .bad,.bad{color:var(--red);background:var(--orange)}
+#steps [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.good{color:var(--accent);background:var(--green)}.tag{display:inline-block;font-size:13px;padding:3px 9px;border-radius:6px;font-weight:650}
+.status{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.big{font-size:21px;font-weight:720;margin:4px 0;letter-spacing:-.02em}
+#explain{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;padding-top:20px}
+#nodes{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#nodes button{display:flex;justify-content:space-between;align-items:center;gap:5px;text-align:left;padding:8px 10px;font:14px monospace}
+#nodes button[aria-pressed=true]{box-shadow:0 0 0 1px var(--accent) inset;border-color:var(--accent);background:#f2faf5}
+#nodes .tag{font:600 12px system-ui;padding:3px 7px}
+#trace{background:#f2f6f3;border-radius:10px;padding:16px;min-width:0}
+#trace p{margin:6px 0}code,.mono{font-family:ui-monospace,monospace;overflow-wrap:anywhere;word-break:break-word}
+#formula{display:block;margin:10px 0;color:var(--accent);font-size:14px}
+#why{color:var(--ink)}#trace small{display:block}
+table{border-collapse:collapse;width:100%;text-align:left}th,td{border-bottom:1px solid var(--line);padding:12px 8px;vertical-align:top}
+th{font-weight:600;color:var(--dim);font-size:13px}tr:last-child td{border-bottom:0}td:first-child{font-weight:650}
+.ledger{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+nav{justify-content:flex-start;gap:6px;margin-bottom:12px}nav [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+pre{margin:0;border-radius:10px;max-height:380px;padding:18px;color:#ddf5eb;background:#143136;overflow:auto;font:14px/1.6 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all}
+details{margin:12px 0}summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid strong{font-size:24px}.grid .meter{height:9px;border-radius:4px;background:#d6e6e1;margin:8px 0}.meter i{display:block;background:var(--accent);border-radius:4px;height:100%;min-width:1px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+@media(max-width:920px){#steps{grid-template-columns:repeat(12,1fr)}#explain{grid-template-columns:1fr}.totals div{padding:0 12px}.totals strong{font-size:20px}}
+@media(max-width:720px){main{padding:0 14px 32px}.totals{grid-template-columns:1.4fr 1fr;row-gap:14px;padding:15px 0}.totals div:nth-child(2n){border:0}
+.status,.grid{grid-template-columns:1fr}.sheet{padding:14px}h2{font-size:20px}.big{font-size:18px}#steps{grid-template-columns:repeat(6,1fr);gap:8px}#nodes button{font-size:12px;padding:7px}#nodes{grid-template-columns:1fr}
+td,th{padding:8px 5px;font-size:13px}header small{font-size:10px}.totals strong{font-size:clamp(15px,4.4vw,20px)}.totals small{font-size:12px}.totals div{padding:0 9px}.sheet table{table-layout:fixed}.sheet td:first-child,.sheet th:first-child{width:22%}.num{margin-right:8px}}
+</style>
+<main>
+<header><b>VDB <span style="color:#00755c">/</span> ONTOLOGY</b><small>실측 기록 &nbsp; · &nbsp; 01 — 24</small></header>
+<h1>업무 규칙에서 실행 가능한 증명까지</h1>
+<p>100만 계좌에서 에이전트 8개가 송금하고 준비금을 조정했다. 컴파일러에 제공한 입력은 개념 4개, 관계 2개, 업무 조건 6개다.</p>
+<div class="totals">
+<div><small>시작과 종료 시점의 계좌 총액</small><strong id="amount"></strong> 원</div>
+<div><small>송금 커밋</small><strong id="commits"></strong> 건</div>
+<div><small>준비금 부족 차단</small><strong id="blocked"></strong> 건</div>
+<div><small>전체 재계산과 일치</small><strong>24 / 24</strong> 회</div>
+</div>
+<section>
+<div class="bar"><h2><span class="num">01</span>준비금 변경과 증명 전파</h2><small>회차를 선택하세요　<span class="tag good">반영</span> <span class="tag bad">거절</span></small></div>
+<div class="sheet">
+<div class="row"><h3 id="wave"></h3><span id="revision" class="mono note"></span></div>
+<div id="steps" aria-label="회차 선택"></div>
+<div class="status" aria-live="polite">
+<div><div class="row"><b>준비금 여유액</b><span id="state" class="tag"></span></div><div class="big" id="change"></div><p id="reason"></p></div>
+<div><b>이번 회차의 검증</b><div class="big" id="work"></div><p id="cost"></p></div>
+</div>
+<div id="explain">
+<div><div class="row" style="margin-bottom:10px"><h3>공개된 증명 7개</h3><small>조건을 선택해 근거 확인</small></div><div id="nodes"></div></div>
+<div id="trace" aria-live="polite"><div class="row"><b class="mono" id="name"></b><span class="tag" id="truth"></span></div><code id="formula"></code><p id="why"></p><small id="method"></small><small id="age"></small></div>
+</div>
+<div class="ledger note" id="ledger"></div>
+</div>
+<p class="note">여유액은 준비금 합계에서 계좌 총액을 뺀 값이다. 거절한 회차의 검증 건수에는 폐기한 후보에 대한 검사도 포함한다. 증명 값은 커밋된 상태만 표시한다.</p>
+</section>
+<section>
+<h2><span class="num">02</span>컴파일러가 생성한 구조</h2>
+<div class="sheet">
+<table><thead><tr><th>입력</th><th>컴파일 결과</th><th>실행 시 확인</th></tr></thead>
+<tbody>
+<tr><td>개념 4개</td><td>테이블 4개, 고유한 ID 타입, KRW 정수 범위</td><td>기본 키 중복, 자료형과 범위</td></tr>
+<tr><td>소유 관계</td><td><code>Account.owner → Customer.id</code></td><td>초기 소유자 100만 건의 존재 여부</td></tr>
+<tr><td>송금 관계</td><td>검증 조건 11개 중 10개 증명. 두 계좌 합계의 변화량 0</td><td>입력·계좌·동시성 검사와 출금 가능액 확인</td></tr>
+<tr><td>합계 조건 5개</td><td>기본 조건 3개와 파생 조건 4개. 그중 2개는 등식으로 새로 도출</td><td>준비금 변경분과 영향을 받는 조건만 갱신</td></tr>
+</tbody></table>
+<div style="margin:16px 0 12px"><b>원본과 생성 결과</b></div>
+<nav id="tabs"><button aria-pressed="true">업무 정의</button><button aria-pressed="false">물리 스키마</button><button aria-pressed="false">검증 조건</button><button aria-pressed="false">증명 그래프</button><button aria-pressed="false">변경 전파</button></nav><div id="examples"><pre >{
+  &quot;concepts&quot;: {
+    &quot;Customer&quot;: {},
+    &quot;Account&quot;: {
+      &quot;balance&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 0
+      },
+      &quot;held&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 0
+      }
+    },
+    &quot;Claim&quot;: {
+      &quot;amount&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 0
+      }
+    },
+    &quot;Reserve&quot;: {
+      &quot;amount&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 0
+      }
+    }
+  },
+  &quot;relations&quot;: {
+    &quot;owner&quot;: {
+      &quot;kind&quot;: &quot;many_to_one&quot;,
+      &quot;from&quot;: &quot;Account&quot;,
+      &quot;to&quot;: &quot;Customer&quot;
+    },
+    &quot;pay&quot;: {
+      &quot;kind&quot;: &quot;transfer&quot;,
+      &quot;of&quot;: &quot;Account.balance&quot;
+    }
+  },
+  &quot;invariants&quot;: {
+    &quot;available&quot;: {
+      &quot;each&quot;: &quot;Account&quot;,
+      &quot;assert&quot;: &quot;held &lt;= balance&quot;
+    },
+    &quot;books&quot;: {
+      &quot;assert&quot;: &quot;sum(Account.balance) == sum(Claim.amount)&quot;
+    },
+    &quot;backing&quot;: {
+      &quot;assert&quot;: &quot;sum(Reserve.amount) &gt;= sum(Claim.amount)&quot;
+    },
+    &quot;covered&quot;: {
+      &quot;assert&quot;: &quot;sum(Reserve.amount) &gt;= sum(Account.balance)&quot;
+    },
+    &quot;buffer&quot;: {
+      &quot;observe&quot;: &quot;sum(Reserve.amount) &gt;= sum(Claim.amount) + 100&quot;
+    },
+    &quot;cushion&quot;: {
+      &quot;observe&quot;: &quot;sum(Reserve.amount) &gt;= sum(Claim.amount) + 200&quot;
+    }
+  }
+}</pre><pre hidden>{
+  &quot;schema&quot;: {
+    &quot;types&quot;: {
+      &quot;AccountId&quot;: {
+        &quot;unit&quot;: &quot;AccountId&quot;,
+        &quot;min&quot;: 1
+      },
+      &quot;Property_Account_balance&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 0
+      },
+      &quot;Property_Account_held&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 0
+      },
+      &quot;ClaimId&quot;: {
+        &quot;unit&quot;: &quot;ClaimId&quot;,
+        &quot;min&quot;: 1
+      },
+      &quot;Property_Claim_amount&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 0
+      },
+      &quot;CustomerId&quot;: {
+        &quot;unit&quot;: &quot;CustomerId&quot;,
+        &quot;min&quot;: 1
+      },
+      &quot;ReserveId&quot;: {
+        &quot;unit&quot;: &quot;ReserveId&quot;,
+        &quot;min&quot;: 1
+      },
+      &quot;Property_Reserve_amount&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 0
+      },
+      &quot;Amount_pay&quot;: {
+        &quot;unit&quot;: &quot;KRW&quot;,
+        &quot;min&quot;: 1
+      }
+    },
+    &quot;tables&quot;: {
+      &quot;Account&quot;: {
+        &quot;fields&quot;: {
+          &quot;id&quot;: &quot;AccountId&quot;,
+          &quot;balance&quot;: &quot;Property_Account_balance&quot;,
+          &quot;held&quot;: &quot;Property_Account_held&quot;,
+          &quot;owner&quot;: &quot;CustomerId&quot;
+        },
+        &quot;key&quot;: &quot;id&quot;,
+        &quot;checks&quot;: [
+          &quot;held &lt;= balance&quot;
+        ],
+        &quot;ledger&quot;: {
+          &quot;balance&quot;: &quot;balance&quot;,
+          &quot;total_limit&quot;: 9223372036854775807
+        }
+      },
+      &quot;Claim&quot;: {
+        &quot;fields&quot;: {
+          &quot;id&quot;: &quot;ClaimId&quot;,
+          &quot;amount&quot;: &quot;Property_Claim_amount&quot;
+        },
+        &quot;key&quot;: &quot;id&quot;,
+        &quot;checks&quot;: []
+      },
+      &quot;Customer&quot;: {
+        &quot;fields&quot;: {
+          &quot;id&quot;: &quot;CustomerId&quot;
+        },
+        &quot;key&quot;: &quot;id&quot;,
+        &quot;checks&quot;: []
+      },
+      &quot;Reserve&quot;: {
+        &quot;fields&quot;: {
+          &quot;id&quot;: &quot;ReserveId&quot;,
+          &quot;amount&quot;: &quot;Property_Reserve_amount&quot;
+        },
+        &quot;key&quot;: &quot;id&quot;,
+        &quot;checks&quot;: []
+      }
+    }
+  },
+  &quot;references&quot;: {
+    &quot;Account&quot;: {
+      &quot;owner&quot;: &quot;Customer&quot;
+    }
+  }
+}</pre><pre hidden>{
+  &quot;transfers&quot;: {
+    &quot;pay&quot;: {
+      &quot;transaction&quot;: {
+        &quot;table&quot;: &quot;Account&quot;,
+        &quot;amount_type&quot;: &quot;Amount_pay&quot;,
+        &quot;requires&quot;: [
+          &quot;src_held &lt;= src_balance - amount&quot;,
+          &quot;dst_held &lt;= dst_balance + amount&quot;,
+          &quot;src_balance - amount &gt;= 0&quot;,
+          &quot;dst_balance + amount &lt;= 9223372036854775807&quot;
+        ],
+        &quot;requires_totals&quot;: [
+          &quot;backing&quot;,
+          &quot;books&quot;,
+          &quot;covered&quot;
+        ],
+        &quot;set&quot;: {
+          &quot;src_balance&quot;: &quot;src_balance - amount&quot;,
+          &quot;dst_balance&quot;: &quot;dst_balance + amount&quot;
+        }
+      },
+      &quot;sites&quot;: [
+        {
+          &quot;phase&quot;: &quot;requires&quot;,
+          &quot;condition&quot;: &quot;src_held &lt;= src_balance - amount&quot;,
+          &quot;status&quot;: &quot;runtime&quot;,
+          &quot;counterexample&quot;: {
+            &quot;amount&quot;: 1,
+            &quot;src_id&quot;: 1,
+            &quot;src_balance&quot;: 0,
+            &quot;src_held&quot;: 0,
+            &quot;src_owner&quot;: 1,
+            &quot;dst_id&quot;: 2,
+            &quot;dst_balance&quot;: 0,
+            &quot;dst_held&quot;: 0,
+            &quot;dst_owner&quot;: 1
+          }
+        },
+        {
+          &quot;phase&quot;: &quot;requires&quot;,
+          &quot;condition&quot;: &quot;dst_held &lt;= dst_balance + amount&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;requires&quot;,
+          &quot;condition&quot;: &quot;src_balance - amount &gt;= 0&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;requires&quot;,
+          &quot;condition&quot;: &quot;dst_balance + amount &lt;= 9223372036854775807&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;ensures&quot;,
+          &quot;condition&quot;: &quot;source_range&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;ensures&quot;,
+          &quot;condition&quot;: &quot;destination_range&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;ensures&quot;,
+          &quot;condition&quot;: &quot;src: held &lt;= balance&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;ensures&quot;,
+          &quot;condition&quot;: &quot;dst: held &lt;= balance&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;ensures&quot;,
+          &quot;condition&quot;: &quot;total_conserved&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;ensures&quot;,
+          &quot;condition&quot;: &quot;new_src_balance == src_balance - amount&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        },
+        {
+          &quot;phase&quot;: &quot;ensures&quot;,
+          &quot;condition&quot;: &quot;new_dst_balance == dst_balance + amount&quot;,
+          &quot;status&quot;: &quot;proved&quot;
+        }
+      ],
+      &quot;native&quot;: &quot;proved&quot;,
+      &quot;permissions&quot;: {
+        &quot;independent&quot;: true,
+        &quot;credit&quot;: true,
+        &quot;budget&quot;: true,
+        &quot;same_pair&quot;: true
+      }
+    }
+  },
+  &quot;edits&quot;: {
+    &quot;edit_Claim_amount&quot;: {
+      &quot;from&quot;: &quot;Claim&quot;,
+      &quot;params&quot;: {
+        &quot;targetId&quot;: &quot;ClaimId&quot;,
+        &quot;newValue&quot;: &quot;Property_Claim_amount&quot;
+      },
+      &quot;where&quot;: [
+        &quot;id == targetId&quot;
+      ],
+      &quot;set&quot;: {
+        &quot;amount&quot;: &quot;newValue&quot;
+      }
+    },
+    &quot;edit_Reserve_amount&quot;: {
+      &quot;from&quot;: &quot;Reserve&quot;,
+      &quot;params&quot;: {
+        &quot;targetId&quot;: &quot;ReserveId&quot;,
+        &quot;newValue&quot;: &quot;Property_Reserve_amount&quot;
+      },
+      &quot;where&quot;: [
+        &quot;id == targetId&quot;
+      ],
+      &quot;set&quot;: {
+        &quot;amount&quot;: &quot;newValue&quot;
+      }
+    }
+  },
+  &quot;required&quot;: [
+    &quot;backing&quot;,
+    &quot;books&quot;,
+    &quot;covered&quot;
+  ]
+}</pre><pre hidden>{
+  &quot;roots&quot;: {
+    &quot;backing&quot;: {
+      &quot;sums&quot;: {
+        &quot;Reserve_amount&quot;: {
+          &quot;table&quot;: &quot;Reserve&quot;,
+          &quot;expr&quot;: &quot;amount&quot;
+        },
+        &quot;Claim_amount&quot;: {
+          &quot;table&quot;: &quot;Claim&quot;,
+          &quot;expr&quot;: &quot;amount&quot;
+        }
+      },
+      &quot;predicate&quot;: &quot;Reserve_amount &gt;= Claim_amount&quot;
+    },
+    &quot;books&quot;: {
+      &quot;sums&quot;: {
+        &quot;Account_balance&quot;: {
+          &quot;table&quot;: &quot;Account&quot;,
+          &quot;expr&quot;: &quot;balance&quot;
+        },
+        &quot;Claim_amount&quot;: {
+          &quot;table&quot;: &quot;Claim&quot;,
+          &quot;expr&quot;: &quot;amount&quot;
+        }
+      },
+      &quot;predicate&quot;: &quot;Account_balance == Claim_amount&quot;
+    },
+    &quot;cushion&quot;: {
+      &quot;sums&quot;: {
+        &quot;Reserve_amount&quot;: {
+          &quot;table&quot;: &quot;Reserve&quot;,
+          &quot;expr&quot;: &quot;amount&quot;
+        },
+        &quot;Claim_amount&quot;: {
+          &quot;table&quot;: &quot;Claim&quot;,
+          &quot;expr&quot;: &quot;amount&quot;
+        }
+      },
+      &quot;predicate&quot;: &quot;Reserve_amount &gt;= Claim_amount + 200&quot;
+    }
+  },
+  &quot;derived&quot;: {
+    &quot;covered&quot;: {
+      &quot;predicate&quot;: &quot;Reserve_amount &gt;= Account_balance&quot;,
+      &quot;premises&quot;: [
+        &quot;backing&quot;,
+        &quot;books&quot;
+      ],
+      &quot;alternatives&quot;: []
+    },
+    &quot;buffer&quot;: {
+      &quot;predicate&quot;: &quot;Reserve_amount &gt;= Claim_amount + 100&quot;,
+      &quot;premises&quot;: [
+        &quot;cushion&quot;
+      ],
+      &quot;alternatives&quot;: []
+    },
+    &quot;via_books_buffer&quot;: {
+      &quot;predicate&quot;: &quot;Reserve_amount &gt;= Account_balance + 100&quot;,
+      &quot;premises&quot;: [
+        &quot;books&quot;,
+        &quot;buffer&quot;
+      ],
+      &quot;alternatives&quot;: []
+    },
+    &quot;via_books_cushion&quot;: {
+      &quot;predicate&quot;: &quot;Reserve_amount &gt;= Account_balance + 200&quot;,
+      &quot;premises&quot;: [
+        &quot;books&quot;,
+        &quot;cushion&quot;
+      ],
+      &quot;alternatives&quot;: []
+    }
+  },
+  &quot;refutations&quot;: {
+    &quot;covered&quot;: [
+      [
+        &quot;!backing&quot;,
+        &quot;books&quot;
+      ]
+    ],
+    &quot;buffer&quot;: [],
+    &quot;via_books_buffer&quot;: [
+      [
+        &quot;books&quot;,
+        &quot;!buffer&quot;
+      ]
+    ],
+    &quot;via_books_cushion&quot;: [
+      [
+        &quot;books&quot;,
+        &quot;!cushion&quot;
+      ]
+    ]
+  }
+}</pre><pre hidden>{
+  &quot;propagation&quot;: {
+    &quot;Reserve.amount&quot;: {
+      &quot;method&quot;: &quot;changed_keys&quot;,
+      &quot;roots&quot;: [
+        &quot;backing&quot;,
+        &quot;cushion&quot;
+      ]
+    },
+    &quot;Claim.amount&quot;: {
+      &quot;method&quot;: &quot;changed_keys&quot;,
+      &quot;roots&quot;: [
+        &quot;backing&quot;,
+        &quot;books&quot;,
+        &quot;cushion&quot;
+      ]
+    },
+    &quot;Account.balance&quot;: {
+      &quot;method&quot;: &quot;proved_zero_delta&quot;,
+      &quot;roots&quot;: [
+        &quot;books&quot;
+      ]
+    }
+  },
+  &quot;children&quot;: {
+    &quot;backing&quot;: [
+      &quot;covered&quot;
+    ],
+    &quot;books&quot;: [
+      &quot;covered&quot;,
+      &quot;via_books_buffer&quot;,
+      &quot;via_books_cushion&quot;
+    ],
+    &quot;cushion&quot;: [
+      &quot;buffer&quot;,
+      &quot;via_books_cushion&quot;
+    ],
+    &quot;buffer&quot;: [
+      &quot;via_books_buffer&quot;
+    ]
+  }
+}</pre></div>
+</div>
+</section>
+<section>
+<h2><span class="num">03</span>같은 시점의 조건 7개를 확인하는 비용</h2>
+<div class="sheet">
+<div class="grid">
+<div><p>전체 합계 재계산</p><strong id="full"></strong><div class="meter"><i style="width:100%"></i></div><small>회당 1,001,001행에서 합계를 다시 계산</small></div>
+<div><p>저장한 증명 조회</p><strong id="fast"></strong><div class="meter"><i id="bar"></i></div><small>회당 원본 행 읽기 0건, 조건식 재평가 0건</small></div>
+</div>
+<p class="ledger note">각 회차의 동기화를 마친 뒤 두 방식의 순서를 교대로 바꿔 측정한 24회 중앙값이다. 송금, 변경 계좌 동기화, 준비금 쓰기와 증명 유지 비용은 제외했다. 조회 시간으로 전체 처리량을 추정할 수 없다.</p>
+</div>
+<details open><summary>실험 범위와 감사 기록</summary><p id="audit" style="margin-top:10px"></p><p>준비금 쓰기는 매회 송금 스트림 8개가 진입한 상태에서 요청했다. 엔진은 해당 송금 처리가 끝날 때까지 기다린 뒤 준비금 변경을 검사했다. 한 프로세스 안의 인메모리 실험이며, 분산 커밋과 장애 복구 성능은 측정하지 않았다.</p></details>
+</section>
+<footer class="note">VDB · 이 문서는 저장된 실측 자료를 탐색한다. 회차와 조건을 바꾸면 해당 시점에 기록한 결과가 표시된다.</footer>
+</main>
+<script>
+const D={"config":{"accounts":1000000,"customers":10000,"reserves":1000,"agents":8,"partitions":64,"cycles":2,"per_agent":1024,"seed":94171,"python":"3.12.14","z3":"4.16.0"},"compile_ns":151528699,"plan":{"source":{"concepts":{"Customer":{},"Account":{"balance":{"unit":"KRW","min":0},"held":{"unit":"KRW","min":0}},"Claim":{"amount":{"unit":"KRW","min":0}},"Reserve":{"amount":{"unit":"KRW","min":0}}},"relations":{"owner":{"kind":"many_to_one","from":"Account","to":"Customer"},"pay":{"kind":"transfer","of":"Account.balance"}},"invariants":{"available":{"each":"Account","assert":"held \u003c= balance"},"books":{"assert":"sum(Account.balance) == sum(Claim.amount)"},"backing":{"assert":"sum(Reserve.amount) >= sum(Claim.amount)"},"covered":{"assert":"sum(Reserve.amount) >= sum(Account.balance)"},"buffer":{"observe":"sum(Reserve.amount) >= sum(Claim.amount) + 100"},"cushion":{"observe":"sum(Reserve.amount) >= sum(Claim.amount) + 200"}}},"initialized":false,"schema":{"types":{"AccountId":{"unit":"AccountId","min":1},"Property_Account_balance":{"unit":"KRW","min":0},"Property_Account_held":{"unit":"KRW","min":0},"ClaimId":{"unit":"ClaimId","min":1},"Property_Claim_amount":{"unit":"KRW","min":0},"CustomerId":{"unit":"CustomerId","min":1},"ReserveId":{"unit":"ReserveId","min":1},"Property_Reserve_amount":{"unit":"KRW","min":0},"Amount_pay":{"unit":"KRW","min":1}},"tables":{"Account":{"fields":{"id":"AccountId","balance":"Property_Account_balance","held":"Property_Account_held","owner":"CustomerId"},"key":"id","checks":["held \u003c= balance"],"ledger":{"balance":"balance","total_limit":9223372036854775807}},"Claim":{"fields":{"id":"ClaimId","amount":"Property_Claim_amount"},"key":"id","checks":[]},"Customer":{"fields":{"id":"CustomerId"},"key":"id","checks":[]},"Reserve":{"fields":{"id":"ReserveId","amount":"Property_Reserve_amount"},"key":"id","checks":[]}}},"references":{"Account":{"owner":"Customer"}},"row_checks":{"available":{"each":"Account","assert":"held \u003c= balance"}},"required":["backing","books","covered"],"measures":{"Reserve_amount":{"table":"Reserve","expr":"amount"},"Claim_amount":{"table":"Claim","expr":"amount"},"Account_balance":{"table":"Account","expr":"balance"}},"roots":{"backing":{"sums":{"Reserve_amount":{"table":"Reserve","expr":"amount"},"Claim_amount":{"table":"Claim","expr":"amount"}},"predicate":"Reserve_amount >= Claim_amount"},"books":{"sums":{"Account_balance":{"table":"Account","expr":"balance"},"Claim_amount":{"table":"Claim","expr":"amount"}},"predicate":"Account_balance == Claim_amount"},"cushion":{"sums":{"Reserve_amount":{"table":"Reserve","expr":"amount"},"Claim_amount":{"table":"Claim","expr":"amount"}},"predicate":"Reserve_amount >= Claim_amount + 200"}},"derived":{"covered":{"predicate":"Reserve_amount >= Account_balance","premises":["backing","books"],"alternatives":[]},"buffer":{"predicate":"Reserve_amount >= Claim_amount + 100","premises":["cushion"],"alternatives":[]},"via_books_buffer":{"predicate":"Reserve_amount >= Account_balance + 100","premises":["books","buffer"],"alternatives":[]},"via_books_cushion":{"predicate":"Reserve_amount >= Account_balance + 200","premises":["books","cushion"],"alternatives":[]}},"propagation":{"Reserve.amount":{"method":"changed_keys","roots":["backing","cushion"]},"Claim.amount":{"method":"changed_keys","roots":["backing","books","cushion"]},"Account.balance":{"method":"proved_zero_delta","roots":["books"]}},"children":{"backing":["covered"],"books":["covered","via_books_buffer","via_books_cushion"],"cushion":["buffer","via_books_cushion"],"buffer":["via_books_buffer"]},"refutations":{"covered":[["!backing","books"]],"buffer":[],"via_books_buffer":[["books","!buffer"]],"via_books_cushion":[["books","!cushion"]]},"transfers":{"pay":{"transaction":{"table":"Account","amount_type":"Amount_pay","requires":["src_held \u003c= src_balance - amount","dst_held \u003c= dst_balance + amount","src_balance - amount >= 0","dst_balance + amount \u003c= 9223372036854775807"],"requires_totals":["backing","books","covered"],"set":{"src_balance":"src_balance - amount","dst_balance":"dst_balance + amount"}},"sites":[{"phase":"requires","condition":"src_held \u003c= src_balance - amount","status":"runtime","counterexample":{"amount":1,"src_id":1,"src_balance":0,"src_held":0,"src_owner":1,"dst_id":2,"dst_balance":0,"dst_held":0,"dst_owner":1}},{"phase":"requires","condition":"dst_held \u003c= dst_balance + amount","status":"proved"},{"phase":"requires","condition":"src_balance - amount >= 0","status":"proved"},{"phase":"requires","condition":"dst_balance + amount \u003c= 9223372036854775807","status":"proved"},{"phase":"ensures","condition":"source_range","status":"proved"},{"phase":"ensures","condition":"destination_range","status":"proved"},{"phase":"ensures","condition":"src: held \u003c= balance","status":"proved"},{"phase":"ensures","condition":"dst: held \u003c= balance","status":"proved"},{"phase":"ensures","condition":"total_conserved","status":"proved"},{"phase":"ensures","condition":"new_src_balance == src_balance - amount","status":"proved"},{"phase":"ensures","condition":"new_dst_balance == dst_balance + amount","status":"proved"}],"native":"proved","permissions":{"independent":true,"credit":true,"budget":true,"same_pair":true}}},"edits":{"edit_Claim_amount":{"from":"Claim","params":{"targetId":"ClaimId","newValue":"Property_Claim_amount"},"where":["id == targetId"],"set":{"amount":"newValue"}},"edit_Reserve_amount":{"from":"Reserve","params":{"targetId":"ReserveId","newValue":"Property_Reserve_amount"},"where":["id == targetId"],"set":{"amount":"newValue"}}},"compile_ns":37216250,"last_write":{}},"seed_ns":2721616773,"base":{"revision":1,"references":1000000,"required":3,"counts":{"Customer":{"type":10000,"row_rule":0,"unique":10000},"Account":{"type":4000000,"row_rule":1000000,"unique":1000000},"Claim":{"type":2,"row_rule":0,"unique":1},"Reserve":{"type":2000,"row_rule":0,"unique":1000}},"aggregate_reads":1001001},"engine":{"engine":"native","plan":"pay","partitions":64,"merge_limit":32,"adaptive":false,"migration":"global","calibrate":false,"timing":"eager","placement":"modulo","reason":"no_access"},"rounds":[{"step":1,"revision":8122,"old":300,"proposed":250,"applied":250,"violations":[],"active":8,"peak":5,"overlap":0.2852621084076002,"commits":8120,"rejected":72,"sync_keys":16100,"writer_ns":152767173,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4}},"amounts":{"Reserve_amount":1000000250,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":true,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":true},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"implication","support":["cushion"],"evidence_revision":1},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":1},"via_books_cushion":{"method":"implication","support":["books","cushion"],"evidence_revision":1}},"checked_ns":27414473,"checked_rows":1001001,"verified_ns":47251,"verified_rows":0},{"step":2,"revision":16243,"old":250,"proposed":210,"applied":210,"violations":[],"active":8,"peak":6,"overlap":0.4047187657502633,"commits":8120,"rejected":72,"sync_keys":4016,"writer_ns":21914999,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4}},"amounts":{"Reserve_amount":1000000210,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":true,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":true},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"implication","support":["cushion"],"evidence_revision":1},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":1},"via_books_cushion":{"method":"implication","support":["books","cushion"],"evidence_revision":1}},"verified_ns":14842,"verified_rows":0,"checked_ns":57674105,"checked_rows":1001001},{"step":3,"revision":24364,"old":210,"proposed":150,"applied":150,"violations":[],"active":8,"peak":6,"overlap":0.3470058726568242,"commits":8120,"rejected":72,"sync_keys":16119,"writer_ns":57861437,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":1,"switched":1,"lost":1,"restored":0,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000150,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":24364},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":1},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"checked_ns":33266436,"checked_rows":1001001,"verified_ns":54632,"verified_rows":0},{"step":4,"revision":32485,"old":150,"proposed":120,"applied":120,"violations":[],"active":8,"peak":5,"overlap":0.39656964262685573,"commits":8120,"rejected":72,"sync_keys":4024,"writer_ns":24812358,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":1,"scalar":1,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":3}},"amounts":{"Reserve_amount":1000000120,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":32485},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":1},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"verified_ns":65939,"verified_rows":0,"checked_ns":34224768,"checked_rows":1001001},{"step":5,"revision":40606,"old":120,"proposed":30,"applied":30,"violations":[],"active":8,"peak":5,"overlap":0.36809879351881913,"commits":8120,"rejected":72,"sync_keys":16112,"writer_ns":62357390,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":2,"switched":1,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000030,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":40606},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":40606},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"checked_ns":35138072,"checked_rows":1001001,"verified_ns":31588,"verified_rows":0},{"step":6,"revision":48727,"old":30,"proposed":0,"applied":0,"violations":[],"active":8,"peak":5,"overlap":0.3537534758834064,"commits":8120,"rejected":72,"sync_keys":4009,"writer_ns":21591822,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":1,"scalar":1,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":3}},"amounts":{"Reserve_amount":1000000000,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":48727},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":40606},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"verified_ns":16154,"verified_rows":0,"checked_ns":36190905,"checked_rows":1001001},{"step":7,"revision":56847,"old":0,"proposed":-1,"applied":0,"violations":["backing","covered"],"active":8,"peak":5,"overlap":0.33807765699119363,"commits":8120,"rejected":72,"sync_keys":16110,"writer_ns":54534943,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":1,"switched":1,"lost":0,"restored":0,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000000,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":48727},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":40606},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"checked_ns":42034237,"checked_rows":1001001,"verified_ns":48873,"verified_rows":0},{"step":8,"revision":64967,"old":0,"proposed":-80,"applied":0,"violations":["backing","covered"],"active":8,"peak":5,"overlap":0.5215831547644217,"commits":8120,"rejected":72,"sync_keys":4019,"writer_ns":27112468,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":1,"switched":1,"lost":0,"restored":0,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000000,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":48727},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":40606},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"verified_ns":16885,"verified_rows":0,"checked_ns":40465486,"checked_rows":1001001},{"step":9,"revision":73087,"old":0,"proposed":-10,"applied":0,"violations":["backing","covered"],"active":8,"peak":6,"overlap":0.4762514659064378,"commits":8120,"rejected":72,"sync_keys":16119,"writer_ns":53740727,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":1,"switched":1,"lost":0,"restored":0,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000000,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":48727},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":40606},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"checked_ns":46220364,"checked_rows":1001001,"verified_ns":36064,"verified_rows":0},{"step":10,"revision":81208,"old":0,"proposed":10,"applied":10,"violations":[],"active":8,"peak":6,"overlap":0.42988859139783114,"commits":8120,"rejected":72,"sync_keys":4016,"writer_ns":24428550,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":1,"scalar":1,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":3}},"amounts":{"Reserve_amount":1000000010,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":81208},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":40606},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"verified_ns":17776,"verified_rows":0,"checked_ns":47664527,"checked_rows":1001001},{"step":11,"revision":89329,"old":10,"proposed":180,"applied":180,"violations":[],"active":8,"peak":5,"overlap":0.39869554771462395,"commits":8120,"rejected":72,"sync_keys":16105,"writer_ns":57736409,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":1,"refuted":0,"carried":0,"flips":2,"switched":1,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000180,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":89329},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":89329},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":24364}},"checked_ns":50961757,"checked_rows":1001001,"verified_ns":38588,"verified_rows":0},{"step":12,"revision":97450,"old":180,"proposed":300,"applied":300,"violations":[],"active":8,"peak":5,"overlap":0.4239686153985573,"commits":8120,"rejected":72,"sync_keys":4016,"writer_ns":26152354,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":0,"inferred":2,"refuted":0,"carried":0,"flips":1,"switched":1,"lost":0,"restored":1,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000300,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":true,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":true},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"implication","support":["cushion"],"evidence_revision":97450},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":89329},"via_books_cushion":{"method":"implication","support":["books","cushion"],"evidence_revision":97450}},"verified_ns":17086,"verified_rows":0,"checked_ns":50502987,"checked_rows":1001001},{"step":13,"revision":105571,"old":300,"proposed":250,"applied":250,"violations":[],"active":8,"peak":5,"overlap":0.34481994972862673,"commits":8120,"rejected":72,"sync_keys":16118,"writer_ns":56240067,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4}},"amounts":{"Reserve_amount":1000000250,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":true,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":true},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"implication","support":["cushion"],"evidence_revision":97450},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":89329},"via_books_cushion":{"method":"implication","support":["books","cushion"],"evidence_revision":97450}},"checked_ns":53179323,"checked_rows":1001001,"verified_ns":90306,"verified_rows":0},{"step":14,"revision":113692,"old":250,"proposed":210,"applied":210,"violations":[],"active":8,"peak":5,"overlap":0.3235484733085672,"commits":8120,"rejected":72,"sync_keys":4020,"writer_ns":25464238,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4}},"amounts":{"Reserve_amount":1000000210,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":true,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":true},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"implication","support":["cushion"],"evidence_revision":97450},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":89329},"via_books_cushion":{"method":"implication","support":["books","cushion"],"evidence_revision":97450}},"verified_ns":15884,"verified_rows":0,"checked_ns":55795289,"checked_rows":1001001},{"step":15,"revision":121813,"old":210,"proposed":150,"applied":150,"violations":[],"active":8,"peak":5,"overlap":0.4185895006137873,"commits":8120,"rejected":72,"sync_keys":16132,"writer_ns":55947688,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":1,"switched":1,"lost":1,"restored":0,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000150,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":121813},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":89329},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"checked_ns":57912193,"checked_rows":1001001,"verified_ns":91408,"verified_rows":0},{"step":16,"revision":129934,"old":150,"proposed":120,"applied":120,"violations":[],"active":8,"peak":5,"overlap":0.3990484531496775,"commits":8120,"rejected":72,"sync_keys":4015,"writer_ns":28266849,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":1,"scalar":1,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":3}},"amounts":{"Reserve_amount":1000000120,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":129934},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":89329},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"verified_ns":15724,"verified_rows":0,"checked_ns":56135260,"checked_rows":1001001},{"step":17,"revision":138055,"old":120,"proposed":30,"applied":30,"violations":[],"active":8,"peak":5,"overlap":0.49987994058970125,"commits":8120,"rejected":72,"sync_keys":16114,"writer_ns":60015258,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":2,"switched":1,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000030,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":138055},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":138055},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"checked_ns":60228117,"checked_rows":1001001,"verified_ns":34212,"verified_rows":0},{"step":18,"revision":146174,"old":30,"proposed":0,"applied":0,"violations":[],"active":8,"peak":5,"overlap":0.44392540582522283,"commits":8118,"rejected":74,"sync_keys":4020,"writer_ns":30175306,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":1,"scalar":1,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":3}},"amounts":{"Reserve_amount":1000000000,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":146174},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":138055},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"verified_ns":17587,"verified_rows":0,"checked_ns":61763607,"checked_rows":1001001},{"step":19,"revision":154294,"old":0,"proposed":-1,"applied":0,"violations":["backing","covered"],"active":8,"peak":5,"overlap":0.1953188397032696,"commits":8120,"rejected":72,"sync_keys":16119,"writer_ns":58831577,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":1,"switched":1,"lost":0,"restored":0,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000000,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":146174},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":138055},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"checked_ns":60831575,"checked_rows":1001001,"verified_ns":34973,"verified_rows":0},{"step":20,"revision":162413,"old":0,"proposed":-80,"applied":0,"violations":["backing","covered"],"active":8,"peak":5,"overlap":0.41989445313142953,"commits":8119,"rejected":73,"sync_keys":4011,"writer_ns":24116050,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":1,"switched":1,"lost":0,"restored":0,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000000,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":146174},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":138055},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"verified_ns":16896,"verified_rows":0,"checked_ns":65195570,"checked_rows":1001001},{"step":21,"revision":170533,"old":0,"proposed":-10,"applied":0,"violations":["backing","covered"],"active":8,"peak":6,"overlap":0.3787465899597328,"commits":8120,"rejected":72,"sync_keys":16109,"writer_ns":58457803,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":0,"refuted":1,"carried":0,"flips":1,"switched":1,"lost":0,"restored":0,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000000,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":146174},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":138055},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"checked_ns":72489323,"checked_rows":1001001,"verified_ns":35503,"verified_rows":0},{"step":22,"revision":178652,"old":0,"proposed":10,"applied":10,"violations":[],"active":8,"peak":5,"overlap":0.3662075907802351,"commits":8118,"rejected":74,"sync_keys":4007,"writer_ns":28720657,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":1,"scalar":1,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":3}},"amounts":{"Reserve_amount":1000000010,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":false,"via_books_buffer":false,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":178652},"via_books_buffer":{"method":"refutation","support":["books","!buffer"],"evidence_revision":138055},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"verified_ns":18628,"verified_rows":0,"checked_ns":69262359,"checked_rows":1001001},{"step":23,"revision":186773,"old":10,"proposed":180,"applied":180,"violations":[],"active":8,"peak":5,"overlap":0.37021410687814926,"commits":8120,"rejected":72,"sync_keys":16112,"writer_ns":64161625,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":1,"inferred":1,"refuted":0,"carried":0,"flips":2,"switched":1,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000180,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":false,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":false},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"scalar","support":[],"evidence_revision":186773},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":186773},"via_books_cushion":{"method":"refutation","support":["books","!cushion"],"evidence_revision":121813}},"checked_ns":76353276,"checked_rows":1001001,"verified_ns":34322,"verified_rows":0},{"step":24,"revision":194889,"old":180,"proposed":300,"applied":300,"violations":[],"active":8,"peak":6,"overlap":0.3994487766696847,"commits":8115,"rejected":77,"sync_keys":4020,"writer_ns":29191045,"work":{"transfer":{"roots":["books"],"checks":0,"contributions":0,"visited":0,"scalar":0,"inferred":0,"refuted":0,"carried":0,"flips":0,"switched":0,"lost":0,"restored":0,"root_flips":0,"publications":1,"untouched":4},"reserve":{"roots":["backing","cushion"],"checks":2,"contributions":4,"visited":2,"scalar":0,"inferred":2,"refuted":0,"carried":0,"flips":1,"switched":1,"lost":0,"restored":1,"root_flips":1,"publications":1,"untouched":2}},"amounts":{"Reserve_amount":1000000300,"Claim_amount":1000000000,"Account_balance":1000000000},"values":{"backing":true,"books":true,"cushion":true,"covered":true,"buffer":true,"via_books_buffer":true,"via_books_cushion":true},"nodes":{"covered":{"method":"implication","support":["backing","books"],"evidence_revision":1},"buffer":{"method":"implication","support":["cushion"],"evidence_revision":194889},"via_books_buffer":{"method":"implication","support":["books","buffer"],"evidence_revision":186773},"via_books_cushion":{"method":"implication","support":["books","cushion"],"evidence_revision":194889}},"verified_ns":17066,"verified_rows":0,"checked_ns":83189090,"checked_rows":1001001}],"summary":{"commits":194870,"rejected":1738,"blocked":6,"peak":6,"concurrent_rounds":24,"reserve_checks":48,"reserve_contributions":96,"visited":34,"scalar":18,"untouched":62,"sync_keys":241562,"checked_rows":24024024,"checked_ns":54487306.0,"verified_ns":32900.0},"audit":{"table":"Account","revision":194889,"commits":194870,"accounts":1000000,"opening_total":1000000000,"current_total":1000000000,"minimum_balance_ever":14,"replay_ok":true},"native":{"revision":194889,"rows":1000000,"total":1000000000,"minimum":17,"match":true}}, S=D.summary, P=D.plan, el=id=>document.getElementById(id), put=(id,v)=>el(id).textContent=v, fmt=v=>v.toLocaleString('ko-KR'), sign=v=>(v>0?'+':'')+fmt(v)+'원'
+let index=2, focusKey='buffer'
+const labels=['books','backing','cushion','covered','buffer','via_books_buffer','via_books_cushion']
+const desc={books:'계좌 총액과 채무 총액이 같다.',backing:'준비금이 채무 총액 이상이다.',covered:'준비금이 계좌 총액 이상이다.',cushion:'채무보다 준비금이 200원 이상 많다.',buffer:'채무보다 준비금이 100원 이상 많다.',via_books_buffer:'계좌 총액보다 준비금이 100원 이상 많다.',via_books_cushion:'계좌 총액보다 준비금이 200원 이상 많다.'}
+put('amount',fmt(D.audit.current_total));put('commits',fmt(S.commits));put('blocked',S.blocked)
+put('full',(S.checked_ns/1e6).toFixed(2)+' ms');put('fast',(S.verified_ns/1e3).toFixed(2)+' µs')
+el('bar').style.width=100*S.verified_ns/S.checked_ns+'%'
+put('audit','전체 요청 '+fmt(S.commits+S.rejected)+'건 중 '+fmt(S.rejected)+'건은 출금 가능액 부족으로 거절했다. 커밋한 모든 영수증을 재생한 결과 최저 잔액은 '+D.audit.minimum_balance_ever+'원이었다. 마지막에 C++ 원장 100만 행과 조회용 사본을 비교했고 모든 잔액과 소유자 참조를 확인했다.')
+const tabs=Array.from(el('tabs').children)
+tabs.forEach((b,i)=>b.onclick=()=>tabs.forEach((t,j)=>{t.setAttribute('aria-pressed',i===j);el('examples').children[j].hidden=i!==j}))
+D.rounds.forEach((r,i)=>{
+ let b=document.createElement('button');b.textContent=r.step;b.title=r.step+'회 · 제안 '+sign(r.proposed)
+ if(r.violations.length)b.className='bad'
+ b.setAttribute('aria-label',b.title+(r.violations.length?' 거절':' 반영'))
+ b.onclick=()=>{index=i;draw()};el('steps').append(b)
+})
+labels.forEach((k,i)=>{
+ let b=document.createElement('button');b.append(document.createTextNode(k),document.createElement('span'))
+ b.onclick=()=>{focusKey=k;trace()};el('nodes').append(b)
+})
+function badge(b,v){b.textContent=v?'참':'거짓';b.className='tag '+(v?'good':'bad')}
+function trace(){
+ const r=D.rounds[index], k=focusKey, evidence=r.nodes[k]
+ labels.forEach((key,i)=>{const b=el('nodes').children[i];b.setAttribute('aria-pressed',key===k);badge(b.lastChild,r.values[key])})
+ put('name',k);badge(el('truth'),r.values[k]);put('formula',(P.derived[k]||P.roots[k]).predicate)
+ put('why',desc[k]);let msg
+ if(!evidence)msg='기본 조건 · '+(k==='books'?'송금으로 총액이 변하지 않아 초기 증명을 유지했다.':'준비금이 바뀌면 갱신된 합계로 평가한다.')
+ else if(evidence.method==='scalar')msg='직접 비교 · 200원 조건이 거짓이어도 100원 조건은 참일 수 있어 두 합계로 다시 판정했다.'
+ else msg=(evidence.method==='refutation'?'반증':'함의')+' · '+evidence.support.map(x=>x.startsWith('!')?x.slice(1)+' 거짓':x+' 참').join(' + ')+' → '+(r.values[k]?'참':'거짓')
+ put('method',msg);put('age',evidence?'현재 근거를 확정한 리비전 '+fmt(evidence.evidence_revision):'필수 여부 · '+(P.required.includes(k)?'위반 시 거절':'관찰 전용'))
+}
+function draw(){
+ const r=D.rounds[index], w=r.work.reserve, bad=r.violations.length>0
+ Array.from(el('steps').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ put('wave',r.step+'회차 · '+(index%2===0?'전체 계좌에 분산':'4,096개 계좌에 집중'));put('revision','REV '+fmt(r.revision))
+ put('state',bad?'변경 거절':'변경 반영');el('state').className='tag '+(bad?'bad':'good')
+ put('change',sign(r.old)+' → '+sign(r.proposed)+' 제안')
+ put('reason',bad?'backing과 covered 위반으로 '+sign(r.applied)+'을 유지했다.':'준비금 합계 '+fmt(r.amounts.Reserve_amount)+'원으로 확정했다.')
+ put('work','기본 검사 '+w.checks+'회 · 파생 방문 '+w.visited+'/4')
+ put('cost','파생 조건을 직접 계산한 횟수는 '+w.scalar+'회다. 송금에 따른 합계 재계산은 없었다.')
+ put('ledger','송금 '+fmt(r.commits)+'건 커밋　/　'+fmt(r.rejected)+'건 거절　/　변경 계좌 '+fmt(r.sync_keys)+'개 동기화　/　전체 재합산 결과 일치')
+ trace()
+}
+draw()
+</script></html>

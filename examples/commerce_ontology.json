@@ -1,0 +1,149 @@
+{
+  "concepts": {
+    "Customer": {},
+    "Stock": {
+      "initial": {"unit":"Items","min":0},
+      "onHand": {"unit":"Items","min":0},
+      "reserved": {"unit":"Items","min":0},
+      "sold": {"unit":"Items","min":0}
+    },
+    "Order": {
+      "qty": {"unit":"Items","min":1},
+      "total": {"unit":"KRW","min":1},
+      "status": {"unit":"OrderState","min":0,"max":6}
+    },
+    "Payment": {
+      "amount": {"unit":"KRW","min":1},
+      "refunded": {"unit":"KRW","min":0}
+    },
+    "Shipment": {"qty":{"unit":"Items","min":1}},
+    "Refund": {"amount":{"unit":"KRW","min":1}}
+  },
+  "relations": {
+    "customer": {"kind":"many_to_one","from":"Order","to":"Customer"},
+    "item": {"kind":"many_to_one","from":"Order","to":"Stock"},
+    "bill": {"kind":"many_to_one","from":"Payment","to":"Order"},
+    "delivery": {"kind":"many_to_one","from":"Shipment","to":"Order"},
+    "charge": {"kind":"many_to_one","from":"Refund","to":"Payment"}
+  },
+  "invariants": {
+    "available": {"each":"Stock","assert":"onHand >= reserved"},
+    "physical": {"each":"Stock","assert":"initial == onHand + sold"},
+    "refundLimit": {"each":"Payment","assert":"refunded <= amount"}
+  },
+  "workflow": {
+    "bootstrap": {"Customer":[], "Stock":["sold == 0","reserved == 0"]},
+    "unique": {"Payment":["bill"], "Shipment":["delivery"]},
+    "groups": {
+      "reservationsByItem": [
+        {"table":"Stock","by":"id","sum":"reserved"},
+        {"table":"Order","by":"item","sum":"qty","when":{"status":[1,2]}}
+      ],
+      "salesByItem": [
+        {"table":"Stock","by":"id","sum":"sold"},
+        {"table":"Order","by":"item","sum":"qty","when":{"status":[3]}}
+      ],
+      "paymentsByOrder": [
+        {"table":"Order","by":"id","sum":"total","when":{"status":[2,3,5,6]}},
+        {"table":"Payment","by":"bill","sum":"amount"}
+      ],
+      "shipmentsByOrder": [
+        {"table":"Order","by":"id","sum":"qty","when":{"status":[3]}},
+        {"table":"Shipment","by":"delivery","sum":"qty"}
+      ],
+      "refundsByPayment": [
+        {"table":"Payment","by":"id","sum":"refunded"},
+        {"table":"Refund","by":"charge","sum":"amount"}
+      ]
+    },
+    "metrics": {
+      "shippedRevenue": {"from":"Order","field":"total","where":["status == 3"]},
+      "refundVolume": {"from":"Refund","field":"amount","where":[]}
+    },
+    "actions": {
+      "addCustomer": {
+        "params":{"cid":"CustomerId"}, "rows":{"Customer":"cid"}, "requires":[],
+        "effects":{"Customer":{"op":"create","set":{}}}
+      },
+      "deleteCustomer": {
+        "params":{"cid":"CustomerId"}, "rows":{"Customer":"cid"}, "requires":[],
+        "effects":{"Customer":{"op":"delete"}}
+      },
+      "place": {
+        "params":{"oid":"OrderId","sku":"StockId","cid":"CustomerId","units":"Property_Order_qty","quote":"Property_Order_total"},
+        "rows":{"Order":"oid","Stock":"sku","Customer":"cid"}, "requires":[],
+        "effects":{"Order":{"op":"create","set":{"status":"0","item":"sku","customer":"cid","total":"quote","qty":"units"}}}
+      },
+      "discard": {
+        "params":{"oid":"OrderId"}, "rows":{"Order":"oid"}, "requires":["Order_status == 0"],
+        "effects":{"Order":{"op":"delete"}}
+      },
+      "reserve": {
+        "params":{"oid":"OrderId","sku":"StockId"}, "rows":{"Order":"oid","Stock":"sku"},
+        "requires":["Order_status == 0","Order_item == sku","Stock_onHand - Stock_reserved >= Order_qty"],
+        "effects":{
+          "Order":{"op":"update","set":{"status":"1"}},
+          "Stock":{"op":"update","set":{"reserved":"Stock_reserved + Order_qty"}}
+        }
+      },
+      "pay": {
+        "params":{"oid":"OrderId","pid":"PaymentId","cash":"Property_Payment_amount"},
+        "rows":{"Order":"oid","Payment":"pid"},
+        "requires":["Order_status == 1","cash == Order_total"],
+        "effects":{
+          "Order":{"op":"update","set":{"status":"2"}},
+          "Payment":{"op":"create","set":{"bill":"oid","amount":"cash","refunded":"0"}}
+        }
+      },
+      "ship": {
+        "params":{"oid":"OrderId","sku":"StockId","sid":"ShipmentId"},
+        "rows":{"Order":"oid","Stock":"sku","Shipment":"sid"},
+        "requires":["Order_status == 2","Order_item == sku","Stock_reserved >= Order_qty"],
+        "effects":{
+          "Order":{"op":"update","set":{"status":"3"}},
+          "Stock":{"op":"update","set":{"onHand":"Stock_onHand - Order_qty","reserved":"Stock_reserved - Order_qty","sold":"Stock_sold + Order_qty"}},
+          "Shipment":{"op":"create","set":{"delivery":"oid","qty":"Order_qty"}}
+        }
+      },
+      "cancelDraft": {
+        "params":{"oid":"OrderId"}, "rows":{"Order":"oid"}, "requires":["Order_status == 0"],
+        "effects":{"Order":{"op":"update","set":{"status":"4"}}}
+      },
+      "cancelReserved": {
+        "params":{"oid":"OrderId","sku":"StockId"}, "rows":{"Order":"oid","Stock":"sku"},
+        "requires":["Order_status == 1","Order_item == sku","Stock_reserved >= Order_qty"],
+        "effects":{
+          "Order":{"op":"update","set":{"status":"4"}},
+          "Stock":{"op":"update","set":{"reserved":"Stock_reserved - Order_qty"}}
+        }
+      },
+      "cancelPaid": {
+        "params":{"oid":"OrderId","sku":"StockId"}, "rows":{"Order":"oid","Stock":"sku"},
+        "requires":["Order_status == 2","Order_item == sku","Stock_reserved >= Order_qty"],
+        "effects":{
+          "Order":{"op":"update","set":{"status":"5"}},
+          "Stock":{"op":"update","set":{"reserved":"Stock_reserved - Order_qty"}}
+        }
+      },
+      "refundPart": {
+        "params":{"oid":"OrderId","pid":"PaymentId","rid":"RefundId","cash":"Property_Refund_amount"},
+        "rows":{"Order":"oid","Payment":"pid","Refund":"rid"},
+        "requires":["Order_status == 5","Payment_bill == oid","Payment_refunded + cash < Payment_amount"],
+        "effects":{
+          "Payment":{"op":"update","set":{"refunded":"Payment_refunded + cash"}},
+          "Refund":{"op":"create","set":{"charge":"pid","amount":"cash"}}
+        }
+      },
+      "refundFinal": {
+        "params":{"oid":"OrderId","pid":"PaymentId","rid":"RefundId","cash":"Property_Refund_amount"},
+        "rows":{"Order":"oid","Payment":"pid","Refund":"rid"},
+        "requires":["Order_status == 5","Payment_bill == oid","Payment_refunded + cash == Payment_amount"],
+        "effects":{
+          "Payment":{"op":"update","set":{"refunded":"Payment_refunded + cash"}},
+          "Refund":{"op":"create","set":{"charge":"pid","amount":"cash"}},
+          "Order":{"op":"update","set":{"status":"6"}}
+        }
+      }
+    }
+  }
+}

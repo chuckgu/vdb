@@ -1,0 +1,436 @@
+{
+  "source": {
+    "concepts": {
+      "Customer": {},
+      "Account": {
+        "balance": {
+          "unit": "KRW",
+          "min": 0
+        },
+        "held": {
+          "unit": "KRW",
+          "min": 0
+        }
+      },
+      "Claim": {
+        "amount": {
+          "unit": "KRW",
+          "min": 0
+        }
+      },
+      "Reserve": {
+        "amount": {
+          "unit": "KRW",
+          "min": 0
+        }
+      }
+    },
+    "relations": {
+      "owner": {
+        "kind": "many_to_one",
+        "from": "Account",
+        "to": "Customer"
+      },
+      "pay": {
+        "kind": "transfer",
+        "of": "Account.balance"
+      }
+    },
+    "invariants": {
+      "available": {
+        "each": "Account",
+        "assert": "held <= balance"
+      },
+      "books": {
+        "assert": "sum(Account.balance) == sum(Claim.amount)"
+      },
+      "backing": {
+        "assert": "sum(Reserve.amount) >= sum(Claim.amount)"
+      },
+      "covered": {
+        "assert": "sum(Reserve.amount) >= sum(Account.balance)"
+      },
+      "buffer": {
+        "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 100"
+      },
+      "cushion": {
+        "observe": "sum(Reserve.amount) >= sum(Claim.amount) + 200"
+      }
+    }
+  },
+  "initialized": false,
+  "schema": {
+    "types": {
+      "AccountId": {
+        "unit": "AccountId",
+        "min": 1
+      },
+      "Property_Account_balance": {
+        "unit": "KRW",
+        "min": 0
+      },
+      "Property_Account_held": {
+        "unit": "KRW",
+        "min": 0
+      },
+      "ClaimId": {
+        "unit": "ClaimId",
+        "min": 1
+      },
+      "Property_Claim_amount": {
+        "unit": "KRW",
+        "min": 0
+      },
+      "CustomerId": {
+        "unit": "CustomerId",
+        "min": 1
+      },
+      "ReserveId": {
+        "unit": "ReserveId",
+        "min": 1
+      },
+      "Property_Reserve_amount": {
+        "unit": "KRW",
+        "min": 0
+      },
+      "Amount_pay": {
+        "unit": "KRW",
+        "min": 1
+      }
+    },
+    "tables": {
+      "Account": {
+        "fields": {
+          "id": "AccountId",
+          "balance": "Property_Account_balance",
+          "held": "Property_Account_held",
+          "owner": "CustomerId"
+        },
+        "key": "id",
+        "checks": [
+          "held <= balance"
+        ],
+        "ledger": {
+          "balance": "balance",
+          "total_limit": 9223372036854775807
+        }
+      },
+      "Claim": {
+        "fields": {
+          "id": "ClaimId",
+          "amount": "Property_Claim_amount"
+        },
+        "key": "id",
+        "checks": []
+      },
+      "Customer": {
+        "fields": {
+          "id": "CustomerId"
+        },
+        "key": "id",
+        "checks": []
+      },
+      "Reserve": {
+        "fields": {
+          "id": "ReserveId",
+          "amount": "Property_Reserve_amount"
+        },
+        "key": "id",
+        "checks": []
+      }
+    }
+  },
+  "references": {
+    "Account": {
+      "owner": "Customer"
+    }
+  },
+  "row_checks": {
+    "available": {
+      "each": "Account",
+      "assert": "held <= balance"
+    }
+  },
+  "required": [
+    "backing",
+    "books",
+    "covered"
+  ],
+  "measures": {
+    "Reserve_amount": {
+      "table": "Reserve",
+      "expr": "amount"
+    },
+    "Claim_amount": {
+      "table": "Claim",
+      "expr": "amount"
+    },
+    "Account_balance": {
+      "table": "Account",
+      "expr": "balance"
+    }
+  },
+  "roots": {
+    "backing": {
+      "sums": {
+        "Reserve_amount": {
+          "table": "Reserve",
+          "expr": "amount"
+        },
+        "Claim_amount": {
+          "table": "Claim",
+          "expr": "amount"
+        }
+      },
+      "predicate": "Reserve_amount >= Claim_amount"
+    },
+    "books": {
+      "sums": {
+        "Account_balance": {
+          "table": "Account",
+          "expr": "balance"
+        },
+        "Claim_amount": {
+          "table": "Claim",
+          "expr": "amount"
+        }
+      },
+      "predicate": "Account_balance == Claim_amount"
+    },
+    "cushion": {
+      "sums": {
+        "Reserve_amount": {
+          "table": "Reserve",
+          "expr": "amount"
+        },
+        "Claim_amount": {
+          "table": "Claim",
+          "expr": "amount"
+        }
+      },
+      "predicate": "Reserve_amount >= Claim_amount + 200"
+    }
+  },
+  "derived": {
+    "covered": {
+      "predicate": "Reserve_amount >= Account_balance",
+      "premises": [
+        "backing",
+        "books"
+      ],
+      "alternatives": []
+    },
+    "buffer": {
+      "predicate": "Reserve_amount >= Claim_amount + 100",
+      "premises": [
+        "cushion"
+      ],
+      "alternatives": []
+    },
+    "via_books_buffer": {
+      "predicate": "Reserve_amount >= Account_balance + 100",
+      "premises": [
+        "books",
+        "buffer"
+      ],
+      "alternatives": []
+    },
+    "via_books_cushion": {
+      "predicate": "Reserve_amount >= Account_balance + 200",
+      "premises": [
+        "books",
+        "cushion"
+      ],
+      "alternatives": []
+    }
+  },
+  "propagation": {
+    "Reserve.amount": {
+      "method": "changed_keys",
+      "roots": [
+        "backing",
+        "cushion"
+      ]
+    },
+    "Claim.amount": {
+      "method": "changed_keys",
+      "roots": [
+        "backing",
+        "books",
+        "cushion"
+      ]
+    },
+    "Account.balance": {
+      "method": "proved_zero_delta",
+      "roots": [
+        "books"
+      ]
+    }
+  },
+  "children": {
+    "backing": [
+      "covered"
+    ],
+    "books": [
+      "covered",
+      "via_books_buffer",
+      "via_books_cushion"
+    ],
+    "cushion": [
+      "buffer",
+      "via_books_cushion"
+    ],
+    "buffer": [
+      "via_books_buffer"
+    ]
+  },
+  "refutations": {
+    "covered": [
+      [
+        "!backing",
+        "books"
+      ]
+    ],
+    "buffer": [],
+    "via_books_buffer": [
+      [
+        "books",
+        "!buffer"
+      ]
+    ],
+    "via_books_cushion": [
+      [
+        "books",
+        "!cushion"
+      ]
+    ]
+  },
+  "transfers": {
+    "pay": {
+      "transaction": {
+        "table": "Account",
+        "amount_type": "Amount_pay",
+        "requires": [
+          "src_held <= src_balance - amount",
+          "dst_held <= dst_balance + amount",
+          "src_balance - amount >= 0",
+          "dst_balance + amount <= 9223372036854775807"
+        ],
+        "requires_totals": [
+          "backing",
+          "books",
+          "covered"
+        ],
+        "set": {
+          "src_balance": "src_balance - amount",
+          "dst_balance": "dst_balance + amount"
+        }
+      },
+      "sites": [
+        {
+          "phase": "requires",
+          "condition": "src_held <= src_balance - amount",
+          "status": "runtime",
+          "counterexample": {
+            "amount": 1,
+            "src_id": 1,
+            "src_balance": 0,
+            "src_held": 0,
+            "src_owner": 1,
+            "dst_id": 2,
+            "dst_balance": 0,
+            "dst_held": 0,
+            "dst_owner": 1
+          }
+        },
+        {
+          "phase": "requires",
+          "condition": "dst_held <= dst_balance + amount",
+          "status": "proved"
+        },
+        {
+          "phase": "requires",
+          "condition": "src_balance - amount >= 0",
+          "status": "proved"
+        },
+        {
+          "phase": "requires",
+          "condition": "dst_balance + amount <= 9223372036854775807",
+          "status": "proved"
+        },
+        {
+          "phase": "ensures",
+          "condition": "source_range",
+          "status": "proved"
+        },
+        {
+          "phase": "ensures",
+          "condition": "destination_range",
+          "status": "proved"
+        },
+        {
+          "phase": "ensures",
+          "condition": "src: held <= balance",
+          "status": "proved"
+        },
+        {
+          "phase": "ensures",
+          "condition": "dst: held <= balance",
+          "status": "proved"
+        },
+        {
+          "phase": "ensures",
+          "condition": "total_conserved",
+          "status": "proved"
+        },
+        {
+          "phase": "ensures",
+          "condition": "new_src_balance == src_balance - amount",
+          "status": "proved"
+        },
+        {
+          "phase": "ensures",
+          "condition": "new_dst_balance == dst_balance + amount",
+          "status": "proved"
+        }
+      ],
+      "native": "proved",
+      "permissions": {
+        "independent": true,
+        "credit": true,
+        "budget": true,
+        "same_pair": true
+      }
+    }
+  },
+  "edits": {
+    "edit_Claim_amount": {
+      "from": "Claim",
+      "params": {
+        "targetId": "ClaimId",
+        "newValue": "Property_Claim_amount"
+      },
+      "where": [
+        "id == targetId"
+      ],
+      "set": {
+        "amount": "newValue"
+      }
+    },
+    "edit_Reserve_amount": {
+      "from": "Reserve",
+      "params": {
+        "targetId": "ReserveId",
+        "newValue": "Property_Reserve_amount"
+      },
+      "where": [
+        "id == targetId"
+      ],
+      "set": {
+        "amount": "newValue"
+      }
+    }
+  },
+  "compile_ns": 37216250,
+  "last_write": {}
+}

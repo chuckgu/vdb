@@ -1,0 +1,412 @@
+{
+  "totals": {
+    "requests": 23003136,
+    "moves": 886,
+    "unnecessary": 265,
+    "unobserved": 15,
+    "plans": 898,
+    "runs": 144,
+    "decisions": 440,
+    "settled": 432,
+    "fallbacks": 239,
+    "overrides": 192,
+    "quote_fallbacks": 1
+  },
+  "cases": {
+    "mixed": {
+      "throughput": {
+        "payback_pct": 3.4431803858698595,
+        "confidence_pct": -0.7714732882717734,
+        "vs_payback_pct": -4.074365906403776,
+        "shift_pp": -4.214653674141635,
+        "intervals": {
+          "payback_pct": [
+            0.10131469706113894,
+            12.745936087797126
+          ],
+          "confidence_pct": [
+            -6.119987197358634,
+            7.674554605891326
+          ],
+          "vs_payback_pct": [
+            -8.6254367934681,
+            -0.5954631295823076
+          ],
+          "shift_pp": [
+            -9.101810899216984,
+            -0.6337376052371371
+          ]
+        },
+        "faster_eager": 7,
+        "faster_payback": 2
+      },
+      "counts": {
+        "eager": {
+          "requests": 1646592,
+          "moves": 95,
+          "unnecessary": 40,
+          "unobserved": 3,
+          "plans": 96
+        },
+        "payback": {
+          "requests": 1646592,
+          "moves": 48,
+          "unnecessary": 14,
+          "unobserved": 1,
+          "plans": 48
+        },
+        "confidence": {
+          "requests": 1646592,
+          "moves": 84,
+          "unnecessary": 37,
+          "unobserved": 5,
+          "plans": 88
+        }
+      },
+      "groups": {
+        "trusted": {
+          "calls": 43,
+          "scored": 38,
+          "correct": 25,
+          "mean_score": 0.7209899749373434
+        },
+        "fallback": {
+          "calls": 73,
+          "scored": 73,
+          "correct": 30,
+          "mean_score": 0.3921232876712329
+        }
+      },
+      "changes": 54,
+      "reasons": {
+        "cold": 24,
+        "trusted": 43,
+        "low_confidence": 49
+      },
+      "quote_rules": {
+        "eager": 69,
+        "payback": 15
+      },
+      "minimum": 99991196
+    },
+    "bursts": {
+      "throughput": {
+        "payback_pct": 8.425810025744873,
+        "confidence_pct": 4.286722439078572,
+        "vs_payback_pct": -3.8174375507856517,
+        "shift_pp": -4.139087586666298,
+        "intervals": {
+          "payback_pct": [
+            5.0439218333911295,
+            18.530301819386995
+          ],
+          "confidence_pct": [
+            -1.8799383058501817,
+            8.623548844598549
+          ],
+          "vs_payback_pct": [
+            -12.055311838743288,
+            1.3364419084172408
+          ],
+          "shift_pp": [
+            -14.169240356297886,
+            1.4233887673220276
+          ]
+        },
+        "faster_eager": 8,
+        "faster_payback": 3
+      },
+      "counts": {
+        "eager": {
+          "requests": 958464,
+          "moves": 55,
+          "unnecessary": 28,
+          "unobserved": 1,
+          "plans": 56
+        },
+        "payback": {
+          "requests": 958464,
+          "moves": 8,
+          "unnecessary": 7,
+          "unobserved": 0,
+          "plans": 8
+        },
+        "confidence": {
+          "requests": 958464,
+          "moves": 29,
+          "unnecessary": 14,
+          "unobserved": 0,
+          "plans": 30
+        }
+      },
+      "groups": {
+        "trusted": {
+          "calls": 35,
+          "scored": 35,
+          "correct": 35,
+          "mean_score": 0.7247619047619047
+        },
+        "fallback": {
+          "calls": 30,
+          "scored": 30,
+          "correct": 17,
+          "mean_score": 0.475
+        }
+      },
+      "changes": 28,
+      "reasons": {
+        "cold": 24,
+        "trusted": 35,
+        "low_confidence": 6
+      },
+      "quote_rules": {
+        "eager": 29
+      },
+      "minimum": 99993536
+    },
+    "lasting": {
+      "throughput": {
+        "payback_pct": -0.7303492851608695,
+        "confidence_pct": 2.213334357059016,
+        "vs_payback_pct": 2.96534098893515,
+        "shift_pp": 2.9436836422198724,
+        "intervals": {
+          "payback_pct": [
+            -5.657746622960092,
+            3.8731874436853664
+          ],
+          "confidence_pct": [
+            -4.044239421812145,
+            4.597469928502029
+          ],
+          "vs_payback_pct": [
+            -3.2404914694154963,
+            5.464446719038363
+          ],
+          "shift_pp": [
+            -3.251445653095768,
+            5.29667192134299
+          ]
+        },
+        "faster_eager": 8,
+        "faster_payback": 6
+      },
+      "counts": {
+        "eager": {
+          "requests": 1695744,
+          "moves": 56,
+          "unnecessary": 0,
+          "unobserved": 0,
+          "plans": 56
+        },
+        "payback": {
+          "requests": 1695744,
+          "moves": 52,
+          "unnecessary": 0,
+          "unobserved": 0,
+          "plans": 52
+        },
+        "confidence": {
+          "requests": 1695744,
+          "moves": 55,
+          "unnecessary": 0,
+          "unobserved": 0,
+          "plans": 55
+        }
+      },
+      "groups": {
+        "trusted": {
+          "calls": 24,
+          "scored": 24,
+          "correct": 23,
+          "mean_score": 0.7402777777777778
+        },
+        "fallback": {
+          "calls": 31,
+          "scored": 31,
+          "correct": 8,
+          "mean_score": 0.38095238095238093
+        }
+      },
+      "changes": 23,
+      "reasons": {
+        "cold": 16,
+        "low_confidence": 15,
+        "trusted": 24
+      },
+      "quote_rules": {
+        "eager": 31,
+        "payback": 24
+      },
+      "minimum": 99990732
+    },
+    "switch": {
+      "throughput": {
+        "payback_pct": 5.72734968353148,
+        "confidence_pct": -1.4818960966029304,
+        "vs_payback_pct": -6.818714175389329,
+        "shift_pp": -7.209245780134401,
+        "intervals": {
+          "payback_pct": [
+            -4.243199037627643,
+            14.422945595197012
+          ],
+          "confidence_pct": [
+            -8.964952153687467,
+            12.070431647851777
+          ],
+          "vs_payback_pct": [
+            -10.749699586303784,
+            5.518377327170176
+          ],
+          "shift_pp": [
+            -11.940032881221912,
+            5.575271668395138
+          ]
+        },
+        "faster_eager": 7,
+        "faster_payback": 4
+      },
+      "counts": {
+        "eager": {
+          "requests": 3366912,
+          "moves": 168,
+          "unnecessary": 56,
+          "unobserved": 3,
+          "plans": 169
+        },
+        "payback": {
+          "requests": 3366912,
+          "moves": 96,
+          "unnecessary": 26,
+          "unobserved": 1,
+          "plans": 98
+        },
+        "confidence": {
+          "requests": 3366912,
+          "moves": 140,
+          "unnecessary": 43,
+          "unobserved": 1,
+          "plans": 142
+        }
+      },
+      "groups": {
+        "trusted": {
+          "calls": 99,
+          "scored": 96,
+          "correct": 63,
+          "mean_score": 0.7483382936507936
+        },
+        "fallback": {
+          "calls": 105,
+          "scored": 105,
+          "correct": 56,
+          "mean_score": 0.40530612244897957
+        }
+      },
+      "changes": 87,
+      "reasons": {
+        "cold": 24,
+        "trusted": 99,
+        "low_confidence": 81
+      },
+      "quote_rules": {
+        "eager": 103,
+        "payback": 36,
+        "uncertain": 1
+      },
+      "minimum": 99985416,
+      "phases": {
+        "initial": {
+          "eager": 228349.73440414362,
+          "payback": 273484.5391892258,
+          "confidence": 247575.0858324117,
+          "payback_pct": 19.765648032329473,
+          "confidence_pct": 8.419257188292683,
+          "vs_payback_pct": -9.473827454241269,
+          "shift_pp": -11.3463908440368,
+          "intervals": {
+            "payback_pct": [
+              -12.051616382166209,
+              42.72976777623769
+            ],
+            "confidence_pct": [
+              -21.970359693837473,
+              41.34809559641437
+            ],
+            "vs_payback_pct": [
+              -20.660171686498785,
+              20.72730095455364
+            ],
+            "shift_pp": [
+              -29.044741366854414,
+              23.959268139497162
+            ]
+          },
+          "faster_eager": 8,
+          "faster_payback": 5
+        },
+        "long": {
+          "eager": 269921.55478443584,
+          "payback": 258082.83873039932,
+          "confidence": 251543.81106311723,
+          "payback_pct": -4.385983943924421,
+          "confidence_pct": -6.808549889983928,
+          "vs_payback_pct": -2.5336933286420282,
+          "shift_pp": -2.422565946059504,
+          "intervals": {
+            "payback_pct": [
+              -9.168297952052429,
+              7.303266557433985
+            ],
+            "confidence_pct": [
+              -11.039612660002573,
+              3.370048841528961
+            ],
+            "vs_payback_pct": [
+              -8.771146855545386,
+              2.116337693011716
+            ],
+            "shift_pp": [
+              -8.857704213664828,
+              2.084453828884753
+            ]
+          },
+          "faster_eager": 3,
+          "faster_payback": 5
+        },
+        "return": {
+          "eager": 204337.15012818924,
+          "payback": 222373.1219065109,
+          "confidence": 214351.7517673515,
+          "payback_pct": 8.82657498502204,
+          "confidence_pct": 4.901018553346592,
+          "vs_payback_pct": -3.6071671209129796,
+          "shift_pp": -3.925556431675428,
+          "intervals": {
+            "payback_pct": [
+              -0.9510625778025639,
+              17.690487834032954
+            ],
+            "confidence_pct": [
+              -5.348532017664898,
+              10.895537088092944
+            ],
+            "vs_payback_pct": [
+              -9.715916754604736,
+              -0.8758858966573912
+            ],
+            "shift_pp": [
+              -11.070139243262592,
+              -0.9117367329844877
+            ]
+          },
+          "faster_eager": 7,
+          "faster_payback": 3
+        }
+      }
+    }
+  },
+  "trials": 12,
+  "resamples": 10000
+}

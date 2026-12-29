@@ -1,0 +1,17 @@
+{"op":"ingest","table":"accounts","rows":[{"id":1,"balance":145,"held":10},{"id":2,"balance":30,"held":0},{"id":3,"balance":180,"held":20}]}
+{"op":"certify","fact":"liquid","table":"accounts","predicate":"balance - held >= 100"}
+{"op":"certify","fact":"positiveQuote","table":"quotes","predicate":"net > 0"}
+{"op":"prepare","plan":"eligible","strict":true,"query":{"from":"accounts","where_facts":["liquid"],"select":{"id":"id","available":"balance - held"}}}
+{"op":"prepare","plan":"save","strict":true,"query":{"from":"@eligible","select":{"id":"id","net":"available - 80","tag":"id"},"into":"quotes"}}
+{"op":"run","plan":"eligible","profile":true}
+{"op":"run","plan":"save","profile":true}
+{"op":"explain_fact","fact":"positiveQuote","key":1}
+{"op":"prepare_transaction","plan":"pay","transaction":{"table":"accounts","amount_type":"Small","using_facts":{"src":["liquid"]},"requires":["src_balance - src_held >= amount","dst_balance + amount <= 9223372036854775807"],"set":{"src_balance":"src_balance - amount","dst_balance":"dst_balance + amount"}}}
+{"op":"transact","plan":"pay","request_id":"A1","source":1,"destination":2,"amount":80}
+{"op":"explain_fact","fact":"liquid","key":1}
+{"op":"transact","plan":"pay","request_id":"B1","source":1,"destination":3,"amount":80}
+{"op":"transact","plan":"pay","request_id":"B2","source":1,"destination":3,"amount":30}
+{"op":"explain_fact","fact":"liquid","key":3}
+{"op":"run","plan":"eligible","profile":true}
+{"op":"run","plan":"eligible","profile":true,"mode":"checked"}
+{"op":"audit","table":"accounts"}

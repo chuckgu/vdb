@@ -1,0 +1,381 @@
+{
+  "config": {
+    "accounts": 1024,
+    "requests": 4096,
+    "scan_period": 64,
+    "seed": 70421
+  },
+  "trials": 6,
+  "python": "3.12.14",
+  "z3": "4.16.0",
+  "cases": {
+    "funded": {
+      "oracle": {
+        "full": 4194304,
+        "touched": 8192,
+        "flips": 0
+      },
+      "counts": {
+        "plain": {
+          "query": 65536,
+          "guard": 4096,
+          "reused": 0,
+          "lookups": 0,
+          "build": 0,
+          "maintenance": {},
+          "audit": {
+            "table": "accounts",
+            "revision": 4097,
+            "commits": 4096,
+            "accounts": 1024,
+            "opening_total": 2057515,
+            "current_total": 2057515,
+            "minimum_balance_ever": 1463,
+            "replay_ok": true
+          },
+          "total": 69632
+        },
+        "stored": {
+          "query": 0,
+          "guard": 0,
+          "reused": 4096,
+          "lookups": 69632,
+          "build": 1024,
+          "maintenance": {
+            "touched": 8192,
+            "unchanged": 0,
+            "schema": 0,
+            "output": 0,
+            "equivalent": 0,
+            "preserved": 4096,
+            "checked": 4096,
+            "gained": 0,
+            "lost": 0,
+            "untouched": 4186112
+          },
+          "audit": {
+            "table": "accounts",
+            "revision": 4097,
+            "commits": 4096,
+            "accounts": 1024,
+            "opening_total": 2057515,
+            "current_total": 2057515,
+            "minimum_balance_ever": 1463,
+            "replay_ok": true
+          },
+          "total": 5120
+        }
+      },
+      "runs": {
+        "plain": [
+          {
+            "build_ns": 0,
+            "compile_ns": 86004079,
+            "work_ns": 83723603
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 101006892,
+            "work_ns": 60723844
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 92894232,
+            "work_ns": 56273525
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 110144227,
+            "work_ns": 61102899
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 92824760,
+            "work_ns": 55997034
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 93384985,
+            "work_ns": 56391094
+          }
+        ],
+        "stored": [
+          {
+            "build_ns": 3881258,
+            "compile_ns": 90486125,
+            "work_ns": 93961276
+          },
+          {
+            "build_ns": 4672881,
+            "compile_ns": 114352027,
+            "work_ns": 110759370
+          },
+          {
+            "build_ns": 4051883,
+            "compile_ns": 112078010,
+            "work_ns": 100299204
+          },
+          {
+            "build_ns": 4351497,
+            "compile_ns": 97996311,
+            "work_ns": 102470070
+          },
+          {
+            "build_ns": 5995562,
+            "compile_ns": 98391760,
+            "work_ns": 94727379
+          },
+          {
+            "build_ns": 4683253,
+            "compile_ns": 97705837,
+            "work_ns": 97228505
+          }
+        ]
+      },
+      "equal": true
+    },
+    "mixed": {
+      "oracle": {
+        "full": 2779136,
+        "touched": 5428,
+        "flips": 1347
+      },
+      "counts": {
+        "plain": {
+          "query": 65536,
+          "guard": 4096,
+          "reused": 0,
+          "lookups": 0,
+          "build": 0,
+          "maintenance": {},
+          "audit": {
+            "table": "accounts",
+            "revision": 2715,
+            "commits": 2714,
+            "accounts": 1024,
+            "opening_total": 107250,
+            "current_total": 107250,
+            "minimum_balance_ever": 1,
+            "replay_ok": true
+          },
+          "total": 69632
+        },
+        "stored": {
+          "query": 0,
+          "guard": 2465,
+          "reused": 1631,
+          "lookups": 69632,
+          "build": 1024,
+          "maintenance": {
+            "touched": 5428,
+            "unchanged": 0,
+            "schema": 0,
+            "output": 0,
+            "equivalent": 0,
+            "preserved": 2207,
+            "checked": 3221,
+            "gained": 620,
+            "lost": 727,
+            "untouched": 2773708
+          },
+          "audit": {
+            "table": "accounts",
+            "revision": 2715,
+            "commits": 2714,
+            "accounts": 1024,
+            "opening_total": 107250,
+            "current_total": 107250,
+            "minimum_balance_ever": 1,
+            "replay_ok": true
+          },
+          "total": 6710
+        }
+      },
+      "runs": {
+        "plain": [
+          {
+            "build_ns": 0,
+            "compile_ns": 88635154,
+            "work_ns": 39374946
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 94569804,
+            "work_ns": 40090367
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 101041551,
+            "work_ns": 41384358
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 94326612,
+            "work_ns": 39279536
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 91295636,
+            "work_ns": 41377538
+          },
+          {
+            "build_ns": 0,
+            "compile_ns": 97994428,
+            "work_ns": 39473744
+          }
+        ],
+        "stored": [
+          {
+            "build_ns": 3747606,
+            "compile_ns": 91128436,
+            "work_ns": 66744891
+          },
+          {
+            "build_ns": 4312979,
+            "compile_ns": 90171708,
+            "work_ns": 88777195
+          },
+          {
+            "build_ns": 3988465,
+            "compile_ns": 91127220,
+            "work_ns": 73585460
+          },
+          {
+            "build_ns": 4553168,
+            "compile_ns": 93344615,
+            "work_ns": 82256391
+          },
+          {
+            "build_ns": 5801963,
+            "compile_ns": 108095488,
+            "work_ns": 73335861
+          },
+          {
+            "build_ns": 3890238,
+            "compile_ns": 89225415,
+            "work_ns": 65431450
+          }
+        ]
+      },
+      "equal": true
+    }
+  },
+  "concurrent": {
+    "agents": 8,
+    "requests": 4096,
+    "attempts": 4297,
+    "checked": 2703,
+    "reused": 1594,
+    "audit": {
+      "table": "accounts",
+      "revision": 2619,
+      "commits": 2618,
+      "accounts": 32,
+      "opening_total": 3437,
+      "current_total": 3437,
+      "minimum_balance_ever": 0,
+      "replay_ok": true
+    },
+    "minimum_free": 0,
+    "flips": 1142,
+    "equal": true
+  },
+  "edits": [
+    {
+      "label": "unrelated",
+      "positive": 500,
+      "touched": 1000,
+      "unchanged": 1000,
+      "schema": 0,
+      "output": 0,
+      "equivalent": 0,
+      "preserved": 0,
+      "checked": 0,
+      "inserted": 0,
+      "gained": 0,
+      "lost": 0,
+      "untouched": 0,
+      "revision": 2
+    },
+    {
+      "label": "increase",
+      "positive": 600,
+      "touched": 1000,
+      "unchanged": 0,
+      "schema": 0,
+      "output": 0,
+      "equivalent": 0,
+      "preserved": 500,
+      "checked": 500,
+      "inserted": 0,
+      "gained": 100,
+      "lost": 0,
+      "untouched": 0,
+      "revision": 3
+    },
+    {
+      "label": "decrease",
+      "positive": 500,
+      "touched": 1000,
+      "unchanged": 0,
+      "schema": 0,
+      "output": 0,
+      "equivalent": 0,
+      "preserved": 400,
+      "checked": 600,
+      "inserted": 0,
+      "gained": 0,
+      "lost": 100,
+      "untouched": 0,
+      "revision": 4
+    },
+    {
+      "label": "output",
+      "positive": 600,
+      "touched": 100,
+      "unchanged": 0,
+      "schema": 0,
+      "output": 100,
+      "equivalent": 0,
+      "preserved": 0,
+      "checked": 0,
+      "inserted": 0,
+      "gained": 100,
+      "lost": 0,
+      "untouched": 900,
+      "revision": 5
+    },
+    {
+      "label": "point",
+      "positive": 599,
+      "touched": 1,
+      "unchanged": 0,
+      "schema": 0,
+      "output": 0,
+      "equivalent": 0,
+      "preserved": 0,
+      "checked": 1,
+      "inserted": 0,
+      "gained": 0,
+      "lost": 1,
+      "untouched": 999,
+      "revision": 6
+    },
+    {
+      "label": "equivalent",
+      "positive": 500,
+      "touched": 1000,
+      "unchanged": 0,
+      "schema": 0,
+      "output": 0,
+      "equivalent": 1000,
+      "preserved": 0,
+      "checked": 0,
+      "inserted": 0,
+      "gained": 0,
+      "lost": 0,
+      "untouched": 0,
+      "revision": 8
+    }
+  ]
+}

@@ -1,0 +1,2242 @@
+{
+  "orders": 40000,
+  "rounds": 100,
+  "agents": 8,
+  "python": "3.12.14",
+  "z3": "4.16.0",
+  "diagnostics": [
+    {
+      "label": "신규 주문을 배송 완료로 생성",
+      "valid": false,
+      "kind": "transaction",
+      "action": "place",
+      "proposal": {
+        "where": [],
+        "effects": {
+          "Order": {
+            "op": "create",
+            "set": {
+              "status": "3",
+              "item": "sku",
+              "customer": "cid",
+              "total": "quote",
+              "qty": "units"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order.status == 0",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "cid": 1,
+          "units": 1,
+          "quote": 1,
+          "Stock_id": 1,
+          "Stock_initial": 0,
+          "Stock_onHand": 0,
+          "Stock_reserved": 0,
+          "Stock_sold": 0,
+          "Customer_id": 1
+        }
+      }
+    },
+    {
+      "label": "견적보다 높은 금액으로 주문",
+      "valid": false,
+      "kind": "transaction",
+      "action": "place",
+      "proposal": {
+        "where": [],
+        "effects": {
+          "Order": {
+            "op": "create",
+            "set": {
+              "status": "0",
+              "item": "sku",
+              "customer": "cid",
+              "total": "quote + 1",
+              "qty": "units"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order.total == quote",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "cid": 1,
+          "units": 1,
+          "quote": 1,
+          "Stock_id": 1,
+          "Stock_initial": 0,
+          "Stock_onHand": 0,
+          "Stock_reserved": 0,
+          "Stock_sold": 0,
+          "Customer_id": 1
+        }
+      }
+    },
+    {
+      "label": "다른 고객에게 주문 귀속",
+      "valid": false,
+      "kind": "transaction",
+      "action": "place",
+      "proposal": {
+        "where": [],
+        "effects": {
+          "Order": {
+            "op": "create",
+            "set": {
+              "status": "0",
+              "item": "sku",
+              "customer": "cid + 1",
+              "total": "quote",
+              "qty": "units"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order.customer == cid",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "cid": 1,
+          "units": 1,
+          "quote": 1,
+          "Stock_id": 1,
+          "Stock_initial": 0,
+          "Stock_onHand": 0,
+          "Stock_reserved": 0,
+          "Stock_sold": 0,
+          "Customer_id": 1
+        }
+      }
+    },
+    {
+      "label": "수량에 금액을 대입",
+      "valid": false,
+      "kind": "transaction",
+      "action": "place",
+      "proposal": {
+        "where": [],
+        "effects": {
+          "Order": {
+            "op": "create",
+            "set": {
+              "status": "0",
+              "item": "sku",
+              "customer": "cid",
+              "total": "quote",
+              "qty": "quote"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unit",
+        "message": "Incompatible result type",
+        "actual": "KRW",
+        "expected": "Items"
+      }
+    },
+    {
+      "label": "예약 가능 수량 확인 누락",
+      "valid": false,
+      "kind": "transaction",
+      "action": "reserve",
+      "proposal": {
+        "where": [
+          "Order_status == 0",
+          "Order_item == sku"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "1"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved + Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Stock_onHand - Stock_reserved >= Order_qty",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 0,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1,
+          "Stock_id": 1,
+          "Stock_initial": 0,
+          "Stock_onHand": 0,
+          "Stock_reserved": 0,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "다른 상품의 재고 예약",
+      "valid": false,
+      "kind": "transaction",
+      "action": "reserve",
+      "proposal": {
+        "where": [
+          "Order_status == 0",
+          "Stock_onHand - Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "1"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved + Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order_item == sku",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 0,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 2,
+          "Stock_id": 1,
+          "Stock_initial": 1,
+          "Stock_onHand": 1,
+          "Stock_reserved": 0,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "예약하면서 주문 수량까지 변경",
+      "valid": false,
+      "kind": "transaction",
+      "action": "reserve",
+      "proposal": {
+        "where": [
+          "Order_status == 0",
+          "Order_item == sku",
+          "Stock_onHand - Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "1",
+              "qty": "1"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved + Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order.qty == Order_qty",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "Order_id": 1,
+          "Order_qty": 2,
+          "Order_status": 0,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1,
+          "Stock_id": 1,
+          "Stock_initial": 2,
+          "Stock_onHand": 2,
+          "Stock_reserved": 0,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "재고 예약을 한 개 적게 기록",
+      "valid": false,
+      "kind": "transaction",
+      "action": "reserve",
+      "proposal": {
+        "where": [
+          "Order_status == 0",
+          "Order_item == sku",
+          "Stock_onHand - Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "1"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved + Order_qty - 1"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Stock.reserved == Stock_reserved + Order_qty",
+        "counterexample": {
+          "oid": 1,
+          "sku": 9223372036854775807,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 0,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 9223372036854775807,
+          "Stock_id": 9223372036854775807,
+          "Stock_initial": 1,
+          "Stock_onHand": 1,
+          "Stock_reserved": 0,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "결제액 일치 확인 누락",
+      "valid": false,
+      "kind": "transaction",
+      "action": "pay",
+      "proposal": {
+        "where": [
+          "Order_status == 1"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "2"
+            }
+          },
+          "Payment": {
+            "op": "create",
+            "set": {
+              "bill": "oid",
+              "amount": "cash",
+              "refunded": "0"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "cash == Order_total",
+        "counterexample": {
+          "oid": 1,
+          "pid": 1,
+          "cash": 2,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 1,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1
+        }
+      }
+    },
+    {
+      "label": "미예약 주문도 결제",
+      "valid": false,
+      "kind": "transaction",
+      "action": "pay",
+      "proposal": {
+        "where": [
+          "Order_status <= 1",
+          "cash == Order_total"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "2"
+            }
+          },
+          "Payment": {
+            "op": "create",
+            "set": {
+              "bill": "oid",
+              "amount": "cash",
+              "refunded": "0"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order_status == 1",
+        "counterexample": {
+          "oid": 1,
+          "pid": 1,
+          "cash": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 0,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1
+        }
+      }
+    },
+    {
+      "label": "결제 내역 없이 결제 완료",
+      "valid": false,
+      "kind": "transaction",
+      "action": "pay",
+      "proposal": {
+        "where": [
+          "Order_status == 1",
+          "cash == Order_total"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "2"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "write_set",
+        "message": "Write set does not match contract",
+        "required": [
+          "Order",
+          "Payment"
+        ],
+        "actual": [
+          "Order"
+        ]
+      }
+    },
+    {
+      "label": "예약 직후 미결제 배송 허용",
+      "valid": false,
+      "kind": "transaction",
+      "action": "ship",
+      "proposal": {
+        "where": [
+          "Order_status >= 1",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "3"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "onHand": "Stock_onHand - Order_qty",
+              "reserved": "Stock_reserved - Order_qty",
+              "sold": "Stock_sold + Order_qty"
+            }
+          },
+          "Shipment": {
+            "op": "create",
+            "set": {
+              "delivery": "oid",
+              "qty": "Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order_status == 2",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "sid": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 1,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1,
+          "Stock_id": 1,
+          "Stock_initial": 1,
+          "Stock_onHand": 1,
+          "Stock_reserved": 1,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "배송 시 재고 차감 누락",
+      "valid": false,
+      "kind": "transaction",
+      "action": "ship",
+      "proposal": {
+        "where": [
+          "Order_status == 2",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "3"
+            }
+          },
+          "Shipment": {
+            "op": "create",
+            "set": {
+              "delivery": "oid",
+              "qty": "Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "write_set",
+        "message": "Write set does not match contract",
+        "required": [
+          "Order",
+          "Shipment",
+          "Stock"
+        ],
+        "actual": [
+          "Order",
+          "Shipment"
+        ]
+      }
+    },
+    {
+      "label": "배송 기록을 다른 주문과 연결",
+      "valid": false,
+      "kind": "transaction",
+      "action": "ship",
+      "proposal": {
+        "where": [
+          "Order_status == 2",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "3"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "onHand": "Stock_onHand - Order_qty",
+              "reserved": "Stock_reserved - Order_qty",
+              "sold": "Stock_sold + Order_qty"
+            }
+          },
+          "Shipment": {
+            "op": "create",
+            "set": {
+              "delivery": "oid + 1",
+              "qty": "Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Shipment.delivery == oid",
+        "counterexample": {
+          "oid": 9223372036854775807,
+          "sku": 9223372036854775807,
+          "sid": 1,
+          "Order_id": 9223372036854775807,
+          "Order_qty": 1,
+          "Order_status": 2,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 9223372036854775807,
+          "Stock_id": 9223372036854775807,
+          "Stock_initial": 9223372036854775807,
+          "Stock_onHand": 9223372036854775807,
+          "Stock_reserved": 9223372036854775807,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "배송된 주문을 일반 취소",
+      "valid": false,
+      "kind": "transaction",
+      "action": "cancelPaid",
+      "proposal": {
+        "where": [
+          "Order_status == 3",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "5"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved - Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order_status == 2",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 3,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1,
+          "Stock_id": 1,
+          "Stock_initial": 1,
+          "Stock_onHand": 1,
+          "Stock_reserved": 1,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "예약 취소 후 재고 미복구",
+      "valid": false,
+      "kind": "transaction",
+      "action": "cancelReserved",
+      "proposal": {
+        "where": [
+          "Order_status == 1",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "4"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Stock.reserved == Stock_reserved - Order_qty",
+        "counterexample": {
+          "oid": 9223372036854775807,
+          "sku": 9223372036854775807,
+          "Order_id": 9223372036854775807,
+          "Order_qty": 1,
+          "Order_status": 1,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 9223372036854775807,
+          "Stock_id": 9223372036854775807,
+          "Stock_initial": 1,
+          "Stock_onHand": 1,
+          "Stock_reserved": 1,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "결제 취소 시 환불 대기 생략",
+      "valid": false,
+      "kind": "transaction",
+      "action": "cancelPaid",
+      "proposal": {
+        "where": [
+          "Order_status == 2",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "4"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved - Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order.status == 5",
+        "counterexample": {
+          "oid": 1,
+          "sku": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 2,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1,
+          "Stock_id": 1,
+          "Stock_initial": 1,
+          "Stock_onHand": 1,
+          "Stock_reserved": 1,
+          "Stock_sold": 0
+        }
+      }
+    },
+    {
+      "label": "타 주문의 결제에 환불",
+      "valid": false,
+      "kind": "transaction",
+      "action": "refundPart",
+      "proposal": {
+        "where": [
+          "Order_status == 5",
+          "Payment_refunded + cash < Payment_amount"
+        ],
+        "effects": {
+          "Payment": {
+            "op": "update",
+            "set": {
+              "refunded": "Payment_refunded + cash"
+            }
+          },
+          "Refund": {
+            "op": "create",
+            "set": {
+              "charge": "pid",
+              "amount": "cash"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Payment_bill == oid",
+        "counterexample": {
+          "oid": 1,
+          "pid": 1,
+          "rid": 1,
+          "cash": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 5,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1,
+          "Payment_id": 1,
+          "Payment_amount": 2,
+          "Payment_refunded": 0,
+          "Payment_bill": 2
+        }
+      }
+    },
+    {
+      "label": "기존 환불을 무시한 한도 검사",
+      "valid": false,
+      "kind": "transaction",
+      "action": "refundPart",
+      "proposal": {
+        "where": [
+          "Order_status == 5",
+          "Payment_bill == oid",
+          "cash < Payment_amount"
+        ],
+        "effects": {
+          "Payment": {
+            "op": "update",
+            "set": {
+              "refunded": "Payment_refunded + cash"
+            }
+          },
+          "Refund": {
+            "op": "create",
+            "set": {
+              "charge": "pid",
+              "amount": "cash"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Payment_refunded + cash < Payment_amount",
+        "counterexample": {
+          "oid": 1,
+          "pid": 1,
+          "rid": 1,
+          "cash": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 5,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1,
+          "Payment_id": 1,
+          "Payment_amount": 2,
+          "Payment_refunded": 1,
+          "Payment_bill": 1
+        }
+      }
+    },
+    {
+      "label": "잔액을 남기고 환불 종료",
+      "valid": false,
+      "kind": "transaction",
+      "action": "refundFinal",
+      "proposal": {
+        "where": [
+          "Order_status == 5",
+          "Payment_bill == oid",
+          "Payment_refunded + cash <= Payment_amount"
+        ],
+        "effects": {
+          "Payment": {
+            "op": "update",
+            "set": {
+              "refunded": "Payment_refunded + cash"
+            }
+          },
+          "Refund": {
+            "op": "create",
+            "set": {
+              "charge": "pid",
+              "amount": "cash"
+            }
+          },
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "6"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Payment_refunded + cash == Payment_amount",
+        "counterexample": {
+          "oid": 1,
+          "pid": 1,
+          "rid": 1,
+          "cash": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 5,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1,
+          "Payment_id": 1,
+          "Payment_amount": 2,
+          "Payment_refunded": 0,
+          "Payment_bill": 1
+        }
+      }
+    },
+    {
+      "label": "환불 이력 누락",
+      "valid": false,
+      "kind": "transaction",
+      "action": "refundFinal",
+      "proposal": {
+        "where": [
+          "Order_status == 5",
+          "Payment_bill == oid",
+          "Payment_refunded + cash == Payment_amount"
+        ],
+        "effects": {
+          "Payment": {
+            "op": "update",
+            "set": {
+              "refunded": "Payment_refunded + cash"
+            }
+          },
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "6"
+            }
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "write_set",
+        "message": "Write set does not match contract",
+        "required": [
+          "Order",
+          "Payment",
+          "Refund"
+        ],
+        "actual": [
+          "Order",
+          "Payment"
+        ]
+      }
+    },
+    {
+      "label": "결제된 주문까지 삭제",
+      "valid": false,
+      "kind": "transaction",
+      "action": "discard",
+      "proposal": {
+        "where": [],
+        "effects": {
+          "Order": {
+            "op": "delete"
+          }
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unsafe_action",
+        "message": "Counterexample to the declared contract",
+        "condition": "Order_status == 0",
+        "counterexample": {
+          "oid": 1,
+          "Order_id": 1,
+          "Order_qty": 1,
+          "Order_status": 1,
+          "Order_total": 1,
+          "Order_customer": 1,
+          "Order_item": 1
+        }
+      }
+    },
+    {
+      "label": "부분환불 조인으로 결제액 중복",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Payment",
+        "join": [
+          {
+            "from": "Refund",
+            "as": "r",
+            "left": "id",
+            "right": "charge"
+          }
+        ],
+        "sum": {
+          "gross": "amount"
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "fanout",
+        "message": "Cannot prove one contribution per source key",
+        "measure": "gross",
+        "owner": "id",
+        "key_pairs": {
+          "id": [
+            1,
+            1
+          ],
+          "r_id": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "label": "조인 후 결제액에서 각 환불액 차감",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Payment",
+        "join": [
+          {
+            "from": "Refund",
+            "as": "r",
+            "left": "id",
+            "right": "charge"
+          }
+        ],
+        "sum": {
+          "net": "amount - r_amount"
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "fanout",
+        "message": "Cannot prove one contribution per source key",
+        "measure": "net",
+        "owner": "id",
+        "key_pairs": {
+          "id": [
+            1,
+            1
+          ],
+          "r_id": [
+            2,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "label": "결제별 그룹 안에서 원금 중복",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Payment",
+        "join": [
+          {
+            "from": "Refund",
+            "as": "r",
+            "left": "id",
+            "right": "charge"
+          }
+        ],
+        "sum": {
+          "gross": "amount"
+        },
+        "group_by": [
+          "id"
+        ]
+      },
+      "stage": "compile",
+      "error": {
+        "code": "fanout",
+        "message": "Cannot prove one contribution per source key",
+        "measure": "gross",
+        "owner": "id",
+        "key_pairs": {
+          "id": [
+            1,
+            1
+          ],
+          "r_id": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "label": "배송 매출에 취소 주문 포함",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "where": [
+          "status >= 3"
+        ],
+        "sum": {
+          "shippedRevenue": "total"
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "metric",
+        "message": "Counterexample to the declared contract",
+        "condition": "status == 3",
+        "counterexample": {
+          "id": 1,
+          "qty": 1,
+          "status": 4,
+          "total": 1,
+          "customer": 1,
+          "item": 1
+        }
+      }
+    },
+    {
+      "label": "배송 매출에 미결제 주문 포함",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "where": [],
+        "sum": {
+          "shippedRevenue": "total"
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "metric",
+        "message": "Counterexample to the declared contract",
+        "condition": "status == 3",
+        "counterexample": {
+          "id": 1,
+          "qty": 1,
+          "status": 0,
+          "total": 1,
+          "customer": 1,
+          "item": 1
+        }
+      }
+    },
+    {
+      "label": "배송 매출로 다른 열을 표시",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "where": [
+          "status == 3"
+        ],
+        "sum": {
+          "shippedRevenue": "qty"
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "metric",
+        "message": "Metric must use its declared base measure",
+        "metric": "shippedRevenue"
+      }
+    },
+    {
+      "label": "금액과 상품 수량 덧셈",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "select": {
+          "x": "total + qty"
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unit",
+        "message": "Incompatible units",
+        "expression": "total + qty",
+        "left": "KRW",
+        "right": "Items"
+      }
+    },
+    {
+      "label": "주문 번호와 결제 번호 조인",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "join": [
+          {
+            "from": "Payment",
+            "as": "p",
+            "left": "id",
+            "right": "id"
+          }
+        ],
+        "select": {
+          "x": "total"
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "unit",
+        "message": "Join key units differ",
+        "left": "OrderId",
+        "right": "PaymentId"
+      }
+    },
+    {
+      "label": "일반 UPDATE로 주문 강제 배송",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "set": {
+          "status": "3"
+        }
+      },
+      "stage": "compile",
+      "error": {
+        "code": "sealed",
+        "message": "Use base tables for workflow reads and actions for writes"
+      }
+    },
+    {
+      "label": "배송 매출 의도지만 지표 이름 누락",
+      "valid": false,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "sum": {
+          "value": "total"
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal31",
+      "rows": [
+        {
+          "value": 400
+        }
+      ]
+    },
+    {
+      "label": "addCustomer",
+      "valid": true,
+      "kind": "transaction",
+      "action": "addCustomer",
+      "proposal": {
+        "where": [],
+        "effects": {
+          "Customer": {
+            "op": "create",
+            "set": {}
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal32"
+    },
+    {
+      "label": "deleteCustomer",
+      "valid": true,
+      "kind": "transaction",
+      "action": "deleteCustomer",
+      "proposal": {
+        "where": [],
+        "effects": {
+          "Customer": {
+            "op": "delete"
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal33"
+    },
+    {
+      "label": "place",
+      "valid": true,
+      "kind": "transaction",
+      "action": "place",
+      "proposal": {
+        "where": [],
+        "effects": {
+          "Order": {
+            "op": "create",
+            "set": {
+              "status": "0",
+              "item": "sku",
+              "customer": "cid",
+              "total": "quote",
+              "qty": "units"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal34"
+    },
+    {
+      "label": "discard",
+      "valid": true,
+      "kind": "transaction",
+      "action": "discard",
+      "proposal": {
+        "where": [
+          "Order_status == 0"
+        ],
+        "effects": {
+          "Order": {
+            "op": "delete"
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal35"
+    },
+    {
+      "label": "reserve",
+      "valid": true,
+      "kind": "transaction",
+      "action": "reserve",
+      "proposal": {
+        "where": [
+          "Order_status == 0",
+          "Order_item == sku",
+          "Stock_onHand - Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "1"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved + Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal36"
+    },
+    {
+      "label": "pay",
+      "valid": true,
+      "kind": "transaction",
+      "action": "pay",
+      "proposal": {
+        "where": [
+          "Order_status == 1",
+          "cash == Order_total"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "2"
+            }
+          },
+          "Payment": {
+            "op": "create",
+            "set": {
+              "bill": "oid",
+              "amount": "cash",
+              "refunded": "0"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal37"
+    },
+    {
+      "label": "ship",
+      "valid": true,
+      "kind": "transaction",
+      "action": "ship",
+      "proposal": {
+        "where": [
+          "Order_status == 2",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "3"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "onHand": "Stock_onHand - Order_qty",
+              "reserved": "Stock_reserved - Order_qty",
+              "sold": "Stock_sold + Order_qty"
+            }
+          },
+          "Shipment": {
+            "op": "create",
+            "set": {
+              "delivery": "oid",
+              "qty": "Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal38"
+    },
+    {
+      "label": "cancelDraft",
+      "valid": true,
+      "kind": "transaction",
+      "action": "cancelDraft",
+      "proposal": {
+        "where": [
+          "Order_status == 0"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "4"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal39"
+    },
+    {
+      "label": "cancelReserved",
+      "valid": true,
+      "kind": "transaction",
+      "action": "cancelReserved",
+      "proposal": {
+        "where": [
+          "Order_status == 1",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "4"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved - Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal40"
+    },
+    {
+      "label": "cancelPaid",
+      "valid": true,
+      "kind": "transaction",
+      "action": "cancelPaid",
+      "proposal": {
+        "where": [
+          "Order_status == 2",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "5"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved - Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal41"
+    },
+    {
+      "label": "refundPart",
+      "valid": true,
+      "kind": "transaction",
+      "action": "refundPart",
+      "proposal": {
+        "where": [
+          "Order_status == 5",
+          "Payment_bill == oid",
+          "Payment_refunded + cash < Payment_amount"
+        ],
+        "effects": {
+          "Payment": {
+            "op": "update",
+            "set": {
+              "refunded": "Payment_refunded + cash"
+            }
+          },
+          "Refund": {
+            "op": "create",
+            "set": {
+              "charge": "pid",
+              "amount": "cash"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal42"
+    },
+    {
+      "label": "refundFinal",
+      "valid": true,
+      "kind": "transaction",
+      "action": "refundFinal",
+      "proposal": {
+        "where": [
+          "Order_status == 5",
+          "Payment_bill == oid",
+          "Payment_refunded + cash == Payment_amount"
+        ],
+        "effects": {
+          "Payment": {
+            "op": "update",
+            "set": {
+              "refunded": "Payment_refunded + cash"
+            }
+          },
+          "Refund": {
+            "op": "create",
+            "set": {
+              "charge": "pid",
+              "amount": "cash"
+            }
+          },
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "6"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal43"
+    },
+    {
+      "label": "이항한 예약 가능 조건",
+      "valid": true,
+      "kind": "transaction",
+      "action": "reserve",
+      "proposal": {
+        "where": [
+          "Order_status == 0",
+          "Order_item == sku",
+          "Order_qty + Stock_reserved <= Stock_onHand"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "1"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "Stock_reserved + Order_qty"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal44"
+    },
+    {
+      "label": "결제 금액을 주문에서 복사",
+      "valid": true,
+      "kind": "transaction",
+      "action": "pay",
+      "proposal": {
+        "where": [
+          "Order_status == 1",
+          "cash == Order_total"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "2"
+            }
+          },
+          "Payment": {
+            "op": "create",
+            "set": {
+              "bill": "oid",
+              "amount": "Order_total",
+              "refunded": "0"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal45"
+    },
+    {
+      "label": "잔액으로 최종 환불 검사",
+      "valid": true,
+      "kind": "transaction",
+      "action": "refundFinal",
+      "proposal": {
+        "where": [
+          "Order_status == 5",
+          "Payment_bill == oid",
+          "Payment_amount - Payment_refunded == cash"
+        ],
+        "effects": {
+          "Payment": {
+            "op": "update",
+            "set": {
+              "refunded": "Payment_refunded + cash"
+            }
+          },
+          "Refund": {
+            "op": "create",
+            "set": {
+              "charge": "pid",
+              "amount": "cash"
+            }
+          },
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "6"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal46"
+    },
+    {
+      "label": "예약 감소의 동치식",
+      "valid": true,
+      "kind": "transaction",
+      "action": "cancelPaid",
+      "proposal": {
+        "where": [
+          "Order_status == 2",
+          "Order_item == sku",
+          "Stock_reserved >= Order_qty"
+        ],
+        "effects": {
+          "Order": {
+            "op": "update",
+            "set": {
+              "status": "5"
+            }
+          },
+          "Stock": {
+            "op": "update",
+            "set": {
+              "reserved": "-Order_qty + Stock_reserved"
+            }
+          }
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal47"
+    },
+    {
+      "label": "배송 완료 매출",
+      "valid": true,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "where": [
+          "status == 3"
+        ],
+        "sum": {
+          "shippedRevenue": "total"
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal48",
+      "rows": [
+        {
+          "shippedRevenue": 100
+        }
+      ]
+    },
+    {
+      "label": "동치 범위로 배송 매출 집계",
+      "valid": true,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "where": [
+          "status >= 3",
+          "status < 4"
+        ],
+        "sum": {
+          "shippedRevenue": "total"
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal49",
+      "rows": [
+        {
+          "shippedRevenue": 100
+        }
+      ]
+    },
+    {
+      "label": "결제별 환불 합계",
+      "valid": true,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Payment",
+        "join": [
+          {
+            "from": "Refund",
+            "as": "r",
+            "left": "id",
+            "right": "charge"
+          }
+        ],
+        "sum": {
+          "refundedTotal": "r_amount"
+        },
+        "group_by": [
+          "id"
+        ]
+      },
+      "stage": "accepted",
+      "plan": "proposal50",
+      "rows": [
+        {
+          "id": 2,
+          "refundedTotal": 60
+        }
+      ]
+    },
+    {
+      "label": "환불 한 건에 연결된 결제액",
+      "valid": true,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Payment",
+        "join": [
+          {
+            "from": "Refund",
+            "as": "r",
+            "left": "id",
+            "right": "charge"
+          }
+        ],
+        "sum": {
+          "gross": "amount"
+        },
+        "where": [
+          "r_id == 1"
+        ]
+      },
+      "stage": "accepted",
+      "plan": "proposal51",
+      "rows": [
+        {
+          "gross": 100
+        }
+      ]
+    },
+    {
+      "label": "상품별 수량 합계",
+      "valid": true,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "sum": {
+          "units": "qty"
+        },
+        "group_by": [
+          "item"
+        ]
+      },
+      "stage": "accepted",
+      "plan": "proposal52",
+      "rows": [
+        {
+          "item": 1,
+          "units": 6
+        },
+        {
+          "item": 2,
+          "units": 3
+        }
+      ]
+    },
+    {
+      "label": "재고 조회",
+      "valid": true,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Stock",
+        "select": {
+          "available": "onHand - reserved"
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal53",
+      "rows": [
+        {
+          "available": 3
+        },
+        {
+          "available": 4
+        }
+      ]
+    },
+    {
+      "label": "주문당 결제 한 건인 업무의 조인",
+      "valid": true,
+      "kind": "query",
+      "action": null,
+      "proposal": {
+        "from": "Order",
+        "join": [
+          {
+            "from": "Payment",
+            "as": "p",
+            "left": "id",
+            "right": "bill"
+          }
+        ],
+        "sum": {
+          "paidOrders": "total"
+        }
+      },
+      "stage": "accepted",
+      "plan": "proposal54",
+      "rows": [
+        {
+          "paidOrders": 200
+        }
+      ]
+    },
+    {
+      "label": "중복 주문 번호",
+      "valid": false,
+      "kind": "invocation",
+      "action": "place",
+      "proposal": {
+        "oid": 1,
+        "sku": 1,
+        "cid": 1,
+        "units": 1,
+        "quote": 100
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "duplicate",
+        "message": "Key in use",
+        "table": "Order"
+      }
+    },
+    {
+      "label": "존재하지 않는 고객",
+      "valid": false,
+      "kind": "invocation",
+      "action": "place",
+      "proposal": {
+        "oid": 8,
+        "sku": 1,
+        "cid": 9,
+        "units": 1,
+        "quote": 100
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "missing",
+        "message": "Missing row",
+        "table": "Customer"
+      }
+    },
+    {
+      "label": "실재고 부족",
+      "valid": false,
+      "kind": "invocation",
+      "action": "reserve",
+      "proposal": {
+        "oid": 3,
+        "sku": 1
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "precondition",
+        "message": "Live precondition failed",
+        "condition": "Stock_onHand - Stock_reserved >= Order_qty"
+      }
+    },
+    {
+      "label": "요청 상품과 주문 불일치",
+      "valid": false,
+      "kind": "invocation",
+      "action": "reserve",
+      "proposal": {
+        "oid": 3,
+        "sku": 2
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "precondition",
+        "message": "Live precondition failed",
+        "condition": "Order_item == sku"
+      }
+    },
+    {
+      "label": "실제 주문보다 적게 결제",
+      "valid": false,
+      "kind": "invocation",
+      "action": "pay",
+      "proposal": {
+        "oid": 4,
+        "pid": 9,
+        "cash": 99
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "precondition",
+        "message": "Live precondition failed",
+        "condition": "cash == Order_total"
+      }
+    },
+    {
+      "label": "이미 쓰인 결제 키",
+      "valid": false,
+      "kind": "invocation",
+      "action": "pay",
+      "proposal": {
+        "oid": 4,
+        "pid": 2,
+        "cash": 100
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "duplicate",
+        "message": "Key in use",
+        "table": "Payment"
+      }
+    },
+    {
+      "label": "미결제 주문 배송",
+      "valid": false,
+      "kind": "invocation",
+      "action": "ship",
+      "proposal": {
+        "oid": 4,
+        "sku": 2,
+        "sid": 9
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "precondition",
+        "message": "Live precondition failed",
+        "condition": "Order_status == 2"
+      }
+    },
+    {
+      "label": "이미 배송한 주문 취소",
+      "valid": false,
+      "kind": "invocation",
+      "action": "cancelPaid",
+      "proposal": {
+        "oid": 1,
+        "sku": 1
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "precondition",
+        "message": "Live precondition failed",
+        "condition": "Order_status == 2"
+      }
+    },
+    {
+      "label": "누적 환불 한도 초과",
+      "valid": false,
+      "kind": "invocation",
+      "action": "refundPart",
+      "proposal": {
+        "oid": 2,
+        "pid": 2,
+        "rid": 9,
+        "cash": 41
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "precondition",
+        "message": "Live precondition failed",
+        "condition": "Payment_refunded + cash < Payment_amount"
+      }
+    },
+    {
+      "label": "다른 주문에 대한 환불",
+      "valid": false,
+      "kind": "invocation",
+      "action": "refundFinal",
+      "proposal": {
+        "oid": 2,
+        "pid": 1,
+        "rid": 9,
+        "cash": 40
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "precondition",
+        "message": "Live precondition failed",
+        "condition": "Payment_bill == oid"
+      }
+    },
+    {
+      "label": "기존 주문이 있는 고객 삭제",
+      "valid": false,
+      "kind": "invocation",
+      "action": "deleteCustomer",
+      "proposal": {
+        "cid": 1
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "referenced",
+        "message": "Entity is still referenced",
+        "table": "Customer",
+        "key": 1
+      }
+    },
+    {
+      "label": "예약 이후 주문 삭제",
+      "valid": false,
+      "kind": "invocation",
+      "action": "discard",
+      "proposal": {
+        "oid": 4
+      },
+      "stage": "runtime",
+      "error": {
+        "code": "precondition",
+        "message": "Live precondition failed",
+        "condition": "Order_status == 0"
+      }
+    }
+  ],
+  "mixed": {
+    "counters": {
+      "addCustomer": 40000,
+      "place": 40000,
+      "discard": 8000,
+      "deleteCustomer": 8000,
+      "reads": 40000,
+      "retries": 23742,
+      "hold": 32000,
+      "cancelReserved": 8000,
+      "pay": 24000,
+      "cancelPaid": 8000,
+      "refundPart": 8000,
+      "refundFinal": 8000,
+      "ship": 16000
+    },
+    "elapsed_ns": 9962281469,
+    "audit": {
+      "revision": 200001,
+      "rows": 120005,
+      "groups": {
+        "reservationsByItem": 4,
+        "salesByItem": 4,
+        "paymentsByOrder": 24000,
+        "shipmentsByOrder": 16000,
+        "refundsByPayment": 24000
+      }
+    },
+    "table_sizes": {
+      "Customer": 32001,
+      "Stock": 4,
+      "Order": 32000,
+      "Payment": 24000,
+      "Shipment": 16000,
+      "Refund": 16000
+    },
+    "stock": [
+      {
+        "id": 1,
+        "initial": 120000,
+        "onHand": 112000,
+        "reserved": 0,
+        "sold": 8000
+      },
+      {
+        "id": 2,
+        "initial": 120000,
+        "onHand": 112000,
+        "reserved": 0,
+        "sold": 8000
+      },
+      {
+        "id": 3,
+        "initial": 120000,
+        "onHand": 111997,
+        "reserved": 0,
+        "sold": 8003
+      },
+      {
+        "id": 4,
+        "initial": 120000,
+        "onHand": 112003,
+        "reserved": 0,
+        "sold": 7997
+      }
+    ],
+    "revenue": 2367748,
+    "refunded": 1183613
+  },
+  "races": {
+    "lastUnit": {
+      "stats": {
+        "conflict": 700,
+        "retry_blocked": 700,
+        "committed": 100,
+        "reserve": 100
+      },
+      "audit": {
+        "revision": 901,
+        "rows": 901,
+        "groups": {
+          "reservationsByItem": 100,
+          "salesByItem": 100,
+          "paymentsByOrder": 0,
+          "shipmentsByOrder": 0,
+          "refundsByPayment": 0
+        }
+      }
+    },
+    "shipOrCancel": {
+      "stats": {
+        "conflict": 700,
+        "retry_blocked": 700,
+        "committed": 100,
+        "ship": 50,
+        "cancelPaid": 50
+      },
+      "audit": {
+        "revision": 401,
+        "rows": 351,
+        "groups": {
+          "reservationsByItem": 100,
+          "salesByItem": 100,
+          "paymentsByOrder": 100,
+          "shipmentsByOrder": 50,
+          "refundsByPayment": 100
+        }
+      }
+    },
+    "lastRefund": {
+      "stats": {
+        "conflict": 700,
+        "retry_blocked": 700,
+        "committed": 100,
+        "refundFinal": 100
+      },
+      "audit": {
+        "revision": 601,
+        "rows": 501,
+        "groups": {
+          "reservationsByItem": 100,
+          "salesByItem": 100,
+          "paymentsByOrder": 100,
+          "shipmentsByOrder": 0,
+          "refundsByPayment": 100
+        }
+      }
+    }
+  },
+  "summary": {
+    "invalid": 44,
+    "compile": 31,
+    "transaction": 22,
+    "query": 10,
+    "accepted": 1,
+    "valid": 23,
+    "false_rejection": 0,
+    "runtime": 12,
+    "invocation": 12,
+    "writes": 200000,
+    "reads": 40000,
+    "committed_races": 300,
+    "blocked_retries": 2100,
+    "retries": 23742,
+    "gross": 3551361
+  }
+}

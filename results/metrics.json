@@ -1,0 +1,1297 @@
+{
+  "n": 40000,
+  "pairs": 11,
+  "python": "3.12.14",
+  "z3": "4.16.0",
+  "system": "Linux",
+  "results": {
+    "typed": {
+      "plans": {
+        "eligible": {
+          "source": "accounts",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "gross": {
+              "unit": "KRW",
+              "range": [
+                10000,
+                9223372036854775807
+              ]
+            },
+            "locked": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854765807
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 1,
+          "compile_ns": 5566163,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= 10000): return None\n    o = (r[0], r[1], r[2],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= 10000): return None\n    o = (r[0], r[1], r[2],)\n    return o"
+          }
+        },
+        "quote": {
+          "source": "@eligible",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                5000,
+                9223372036854775806
+              ]
+            },
+            "fee": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "gross - locked >= fee",
+              "phase": "pre",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "parameter fee : Fee"
+          ],
+          "filters": 0,
+          "compile_ns": 6827726,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= p[0]): fail(0)\n    o = (r[0], ((r[1] - r[2]) - p[0]), p[0],)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], ((r[1] - r[2]) - p[0]), p[0],)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@quote",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                5000,
+                9223372036854775806
+              ]
+            },
+            "fee": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : Id",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "fee : Fee",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 10044875,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    if not (1 <= o[2] <= 5000): fail(2)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2],)\n    return o"
+          }
+        }
+      },
+      "checked": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "eligible": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "rows": 20000,
+          "scan": 40000
+        },
+        "quote": {
+          "hits": [
+            20000,
+            20000
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 40001,
+          "filter_rows": 0,
+          "rows": 20000,
+          "scan": 20000
+        },
+        "save": {
+          "hits": [
+            20000,
+            20000,
+            20000
+          ],
+          "params": 0,
+          "unique": 20000,
+          "checks": 80000,
+          "filter_rows": 0,
+          "rows": 20000,
+          "scan": 20000
+        }
+      },
+      "verified": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "eligible": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "rows": 20000,
+          "scan": 40000
+        },
+        "quote": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 1,
+          "filter_rows": 0,
+          "rows": 20000,
+          "scan": 20000
+        },
+        "save": {
+          "hits": [
+            0,
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 20000,
+          "checks": 20000,
+          "filter_rows": 0,
+          "rows": 20000,
+          "scan": 20000
+        }
+      },
+      "counts": [
+        320001,
+        220001
+      ],
+      "same_output": true,
+      "sites": 5,
+      "proved": 5
+    },
+    "copy": {
+      "plans": {
+        "eligible": {
+          "source": "accounts",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "gross": {
+              "unit": "KRW",
+              "range": [
+                10000,
+                9223372036854775807
+              ]
+            },
+            "locked": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854765807
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 1,
+          "compile_ns": 6939046,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= 10000): return None\n    o = (r[0], r[1], r[2],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= 10000): return None\n    o = (r[0], r[1], r[2],)\n    return o"
+          }
+        },
+        "quote": {
+          "source": "copied",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775806
+              ]
+            },
+            "fee": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "gross - locked >= fee",
+              "phase": "pre",
+              "status": "runtime",
+              "counterexample": {
+                "id": 1,
+                "gross": 0,
+                "locked": 0,
+                "fee": 1
+              }
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "parameter fee : Fee"
+          ],
+          "filters": 0,
+          "compile_ns": 8868697,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= p[0]): fail(0)\n    o = (r[0], ((r[1] - r[2]) - p[0]), p[0],)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= p[0]): fail(0)\n    o = (r[0], ((r[1] - r[2]) - p[0]), p[0],)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@quote",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775806
+              ]
+            },
+            "fee": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : Id",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "fee : Fee",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 7577068,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    if not (1 <= o[2] <= 5000): fail(2)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2],)\n    return o"
+          }
+        }
+      },
+      "checked": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "eligible": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "rows": 20000,
+          "scan": 40000
+        },
+        "reimport": {
+          "revision": 2,
+          "rows": 20000,
+          "counts": {
+            "type": 60000,
+            "row_rule": 20000,
+            "unique": 20000
+          },
+          "checks": 100000
+        },
+        "quote": {
+          "hits": [
+            20000,
+            20000
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 40001,
+          "filter_rows": 0,
+          "rows": 20000,
+          "scan": 20000
+        },
+        "save": {
+          "hits": [
+            20000,
+            20000,
+            20000
+          ],
+          "params": 0,
+          "unique": 20000,
+          "checks": 80000,
+          "filter_rows": 0,
+          "rows": 20000,
+          "scan": 20000
+        }
+      },
+      "verified": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "eligible": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 40000,
+          "rows": 20000,
+          "scan": 40000
+        },
+        "reimport": {
+          "revision": 2,
+          "rows": 20000,
+          "counts": {
+            "type": 60000,
+            "row_rule": 20000,
+            "unique": 20000
+          },
+          "checks": 100000
+        },
+        "quote": {
+          "hits": [
+            20000,
+            0
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 20001,
+          "filter_rows": 0,
+          "rows": 20000,
+          "scan": 20000
+        },
+        "save": {
+          "hits": [
+            0,
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 20000,
+          "checks": 20000,
+          "filter_rows": 0,
+          "rows": 20000,
+          "scan": 20000
+        }
+      },
+      "counts": [
+        420001,
+        340001
+      ],
+      "same_output": true,
+      "sites": 5,
+      "proved": 4
+    },
+    "all": {
+      "plans": {
+        "eligible": {
+          "source": "accounts",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "gross": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775807
+              ]
+            },
+            "locked": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [],
+          "boundary": [],
+          "filters": 0,
+          "compile_ns": 9704470,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2],)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2],)\n    return o"
+          }
+        },
+        "quote": {
+          "source": "@eligible",
+          "target": null,
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775806
+              ]
+            },
+            "fee": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "gross - locked >= fee",
+              "phase": "pre",
+              "status": "runtime",
+              "counterexample": {
+                "id": 1,
+                "gross": 0,
+                "locked": 0,
+                "fee": 1
+              }
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "parameter fee : Fee"
+          ],
+          "filters": 0,
+          "compile_ns": 10323484,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= p[0]): fail(0)\n    o = (r[0], ((r[1] - r[2]) - p[0]), p[0],)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= p[0]): fail(0)\n    o = (r[0], ((r[1] - r[2]) - p[0]), p[0],)\n    return o"
+          }
+        },
+        "save": {
+          "source": "@quote",
+          "target": "payouts",
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "net": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775806
+              ]
+            },
+            "fee": {
+              "unit": "KRW",
+              "range": [
+                1,
+                5000
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "id : Id",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "net : Money",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "fee : Fee",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "key absent in payouts"
+          ],
+          "filters": 0,
+          "compile_ns": 8374363,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2],)\n    if not (1 <= o[0] <= 9223372036854775807): fail(0)\n    if not (0 <= o[1] <= 9223372036854775807): fail(1)\n    if not (1 <= o[2] <= 5000): fail(2)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], r[2],)\n    return o"
+          }
+        }
+      },
+      "checked": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "eligible": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        },
+        "quote": {
+          "hits": [
+            40000,
+            40000
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 80001,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        },
+        "save": {
+          "hits": [
+            40000,
+            40000,
+            40000
+          ],
+          "params": 0,
+          "unique": 40000,
+          "checks": 160000,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        }
+      },
+      "verified": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "eligible": {
+          "hits": [],
+          "params": 0,
+          "unique": 0,
+          "checks": 0,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        },
+        "quote": {
+          "hits": [
+            40000,
+            0
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 40001,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        },
+        "save": {
+          "hits": [
+            0,
+            0,
+            0
+          ],
+          "params": 0,
+          "unique": 40000,
+          "checks": 40000,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        }
+      },
+      "counts": [
+        440001,
+        280001
+      ],
+      "same_output": true,
+      "sites": 5,
+      "proved": 4
+    },
+    "refund": {
+      "plans": {
+        "refund": {
+          "source": "payments",
+          "target": "payments",
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "paid": {
+              "unit": "KRW",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "refunded": {
+              "unit": "KRW",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "refunded : Money",
+              "phase": "post",
+              "status": "runtime",
+              "counterexample": {
+                "id": 1,
+                "paid": 1,
+                "refunded": 1,
+                "amount": 9223372036854775807
+              }
+            },
+            {
+              "condition": "refunded <= paid",
+              "phase": "post",
+              "status": "runtime",
+              "counterexample": {
+                "id": 1,
+                "paid": 1,
+                "refunded": 1,
+                "amount": 9223372036854775806
+              }
+            }
+          ],
+          "boundary": [
+            "parameter amount : Positive"
+          ],
+          "filters": 0,
+          "compile_ns": 13056680,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], r[1], (r[2] + p[0]),)\n    if not (0 <= o[2] <= 9223372036854775807): fail(0)\n    if not (o[2] <= o[1]): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], r[1], (r[2] + p[0]),)\n    if not (0 <= o[2] <= 9223372036854775807): fail(0)\n    if not (o[2] <= o[1]): fail(1)\n    return o"
+          }
+        }
+      },
+      "checked": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "refund": {
+          "hits": [
+            40000,
+            40000
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 80001,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        }
+      },
+      "verified": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "refund": {
+          "hits": [
+            40000,
+            40000
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 80001,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        }
+      },
+      "counts": [
+        280001,
+        280001
+      ],
+      "same_output": true,
+      "sites": 2,
+      "proved": 0
+    },
+    "guarded": {
+      "plans": {
+        "refund": {
+          "source": "payments",
+          "target": "payments",
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "paid": {
+              "unit": "KRW",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "refunded": {
+              "unit": "KRW",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "refunded : Money",
+              "phase": "post",
+              "status": "proved"
+            },
+            {
+              "condition": "refunded <= paid",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "parameter amount : Positive"
+          ],
+          "filters": 1,
+          "compile_ns": 7002913,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= p[0]): return None\n    o = (r[0], r[1], (r[2] + p[0]),)\n    if not (0 <= o[2] <= 9223372036854775807): fail(0)\n    if not (o[2] <= o[1]): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    if not ((r[1] - r[2]) >= p[0]): return None\n    o = (r[0], r[1], (r[2] + p[0]),)\n    return o"
+          }
+        }
+      },
+      "checked": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "refund": {
+          "hits": [
+            40000,
+            40000
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 80001,
+          "filter_rows": 40000,
+          "rows": 40000,
+          "scan": 40000
+        }
+      },
+      "verified": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "refund": {
+          "hits": [
+            0,
+            0
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 1,
+          "filter_rows": 40000,
+          "rows": 40000,
+          "scan": 40000
+        }
+      },
+      "counts": [
+        280001,
+        200001
+      ],
+      "same_output": true,
+      "sites": 2,
+      "proved": 2
+    },
+    "credit": {
+      "plans": {
+        "credit": {
+          "source": "accounts",
+          "target": "accounts",
+          "types": {
+            "id": {
+              "unit": "AccountId",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "balance": {
+              "unit": "KRW",
+              "range": [
+                1,
+                9223372036854775807
+              ]
+            },
+            "held": {
+              "unit": "KRW",
+              "range": [
+                0,
+                9223372036854775806
+              ]
+            }
+          },
+          "sites": [
+            {
+              "condition": "balance : Money",
+              "phase": "post",
+              "status": "runtime",
+              "counterexample": {
+                "id": 1,
+                "balance": 1,
+                "held": 0,
+                "amount": 9223372036854775807
+              }
+            },
+            {
+              "condition": "held <= balance",
+              "phase": "post",
+              "status": "proved"
+            }
+          ],
+          "boundary": [
+            "parameter amount : Positive"
+          ],
+          "filters": 0,
+          "compile_ns": 10814001,
+          "kernels": {
+            "checked": "def run(r, p, hit, fail):\n    o = (r[0], (r[1] + p[0]), r[2],)\n    if not (0 <= o[1] <= 9223372036854775807): fail(0)\n    if not (o[2] <= o[1]): fail(1)\n    return o",
+            "verified": "def run(r, p, hit, fail):\n    o = (r[0], (r[1] + p[0]), r[2],)\n    if not (0 <= o[1] <= 9223372036854775807): fail(0)\n    return o"
+          }
+        }
+      },
+      "checked": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "credit": {
+          "hits": [
+            40000,
+            40000
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 80001,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        }
+      },
+      "verified": {
+        "ingest": {
+          "revision": 1,
+          "rows": 40000,
+          "counts": {
+            "type": 120000,
+            "row_rule": 40000,
+            "unique": 40000
+          },
+          "checks": 200000
+        },
+        "credit": {
+          "hits": [
+            40000,
+            0
+          ],
+          "params": 1,
+          "unique": 0,
+          "checks": 40001,
+          "filter_rows": 0,
+          "rows": 40000,
+          "scan": 40000
+        }
+      },
+      "counts": [
+        280001,
+        240001
+      ],
+      "same_output": true,
+      "sites": 2,
+      "proved": 1
+    }
+  },
+  "median_ms": {
+    "checked": {
+      "prepare": 22.9623,
+      "ingest": 77.0795,
+      "eligible": 4.107,
+      "quote": 3.4582,
+      "save": 5.9511,
+      "execution": 89.6273
+    },
+    "verified": {
+      "prepare": 23.8632,
+      "ingest": 80.1822,
+      "eligible": 4.2041,
+      "quote": 2.5205,
+      "save": 4.4703,
+      "execution": 91.9706
+    }
+  },
+  "samples_ns": {
+    "checked": [
+      {
+        "prepare": 21811756,
+        "ingest": 74793524,
+        "eligible": 4202115,
+        "quote": 3290404,
+        "save": 5859200,
+        "execution": 88145243
+      },
+      {
+        "prepare": 24856493,
+        "ingest": 78671376,
+        "eligible": 3956849,
+        "quote": 3832834,
+        "save": 6041483,
+        "execution": 92502542
+      },
+      {
+        "prepare": 29834452,
+        "ingest": 88489729,
+        "eligible": 3631093,
+        "quote": 5191663,
+        "save": 5113326,
+        "execution": 102425811
+      },
+      {
+        "prepare": 19643678,
+        "ingest": 80573211,
+        "eligible": 6599817,
+        "quote": 4134785,
+        "save": 7580322,
+        "execution": 98888135
+      },
+      {
+        "prepare": 24903643,
+        "ingest": 77079547,
+        "eligible": 3716600,
+        "quote": 3609801,
+        "save": 5221378,
+        "execution": 89627326
+      },
+      {
+        "prepare": 21177358,
+        "ingest": 76316659,
+        "eligible": 3855338,
+        "quote": 3363723,
+        "save": 5187037,
+        "execution": 88722757
+      },
+      {
+        "prepare": 23196013,
+        "ingest": 83907897,
+        "eligible": 9561790,
+        "quote": 6215523,
+        "save": 8920793,
+        "execution": 108606003
+      },
+      {
+        "prepare": 21488012,
+        "ingest": 72794508,
+        "eligible": 4320803,
+        "quote": 3455030,
+        "save": 6754748,
+        "execution": 87325089
+      },
+      {
+        "prepare": 24443466,
+        "ingest": 75571095,
+        "eligible": 3891823,
+        "quote": 3084557,
+        "save": 5401778,
+        "execution": 87949253
+      },
+      {
+        "prepare": 19853301,
+        "ingest": 72936020,
+        "eligible": 4106993,
+        "quote": 3458205,
+        "save": 5951108,
+        "execution": 86452326
+      },
+      {
+        "prepare": 22962264,
+        "ingest": 83253319,
+        "eligible": 6348402,
+        "quote": 3259999,
+        "save": 6773686,
+        "execution": 99635406
+      }
+    ],
+    "verified": [
+      {
+        "prepare": 24474262,
+        "ingest": 80443562,
+        "eligible": 4322836,
+        "quote": 2800223,
+        "save": 5568867,
+        "execution": 93135488
+      },
+      {
+        "prepare": 25128861,
+        "ingest": 80182232,
+        "eligible": 3792414,
+        "quote": 2615006,
+        "save": 4346652,
+        "execution": 90936304
+      },
+      {
+        "prepare": 17783710,
+        "ingest": 69784703,
+        "eligible": 4005983,
+        "quote": 2424882,
+        "save": 4061526,
+        "execution": 80277094
+      },
+      {
+        "prepare": 18323246,
+        "ingest": 74273227,
+        "eligible": 3989428,
+        "quote": 2325543,
+        "save": 4418970,
+        "execution": 85007168
+      },
+      {
+        "prepare": 18538077,
+        "ingest": 75267982,
+        "eligible": 5415619,
+        "quote": 2644319,
+        "save": 5351833,
+        "execution": 88679753
+      },
+      {
+        "prepare": 24093453,
+        "ingest": 83099369,
+        "eligible": 4204118,
+        "quote": 2776377,
+        "save": 4481854,
+        "execution": 94561718
+      },
+      {
+        "prepare": 21698358,
+        "ingest": 80893043,
+        "eligible": 4337508,
+        "quote": 2520525,
+        "save": 4219521,
+        "execution": 91970597
+      },
+      {
+        "prepare": 25342179,
+        "ingest": 82841523,
+        "eligible": 4492609,
+        "quote": 2778119,
+        "save": 4717156,
+        "execution": 94829407
+      },
+      {
+        "prepare": 19821123,
+        "ingest": 72577294,
+        "eligible": 11529349,
+        "quote": 2391161,
+        "save": 5896867,
+        "execution": 92394671
+      },
+      {
+        "prepare": 33136137,
+        "ingest": 88274929,
+        "eligible": 3813606,
+        "quote": 2517640,
+        "save": 4133173,
+        "execution": 98739348
+      },
+      {
+        "prepare": 23863189,
+        "ingest": 78357086,
+        "eligible": 4200243,
+        "quote": 2469548,
+        "save": 4470307,
+        "execution": 89497184
+      }
+    ]
+  }
+}

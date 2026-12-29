@@ -1,0 +1,10 @@
+{"op":"prepare_transaction","plan":"pay","transaction":{"table":"accounts","amount_type":"Positive","requires":["src_balance - src_held >= amount","dst_balance + amount <= 9223372036854775807"],"set":{"src_balance":"src_balance - amount","dst_balance":"dst_balance + amount"}}}
+{"op":"explain","plan":"pay"}
+{"op":"ingest","table":"accounts","rows":[{"id":1,"balance":10000,"held":0},{"id":2,"balance":0,"held":0},{"id":3,"balance":0,"held":0}]}
+{"op":"transact","plan":"pay","request_id":"agent-a-1","source":1,"destination":2,"amount":7000}
+{"op":"transact","plan":"pay","request_id":"agent-b-1","source":1,"destination":3,"amount":7000}
+{"op":"transact","plan":"pay","request_id":"agent-a-1","source":1,"destination":2,"amount":7000}
+{"op":"audit","table":"accounts"}
+{"op":"prepare","plan":"total","query":{"from":"accounts","sum":{"total":"balance"},"count":"accounts"}}
+{"op":"run","plan":"total"}
+{"op":"records","table":"accounts"}

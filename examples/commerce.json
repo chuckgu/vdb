@@ -1,0 +1,21 @@
+{
+  "types": {
+    "OrderId": {"unit":"OrderId","min":1,"max":1000000},
+    "ShopId": {"unit":"ShopId","min":1},
+    "Tier": {"unit":"Tier","min":1},
+    "TagId": {"unit":"TagId","min":1,"max":1000000},
+    "Bill": {"unit":"KRW","min":1,"max":1000000000},
+    "Cost": {"unit":"KRW","min":0,"max":1000000000},
+    "Reserve": {"unit":"KRW","min":1,"max":5000},
+    "Money": {"unit":"KRW","min":0},
+    "Lines": {"unit":"Rows","min":1}
+  },
+  "tables": {
+    "orders": {"key":"id","fields":{"id":"OrderId","shop":"ShopId","gross":"Bill"}},
+    "shops": {"key":"id","fields":{"id":"ShopId","tier":"Tier","reserve":"Reserve"}},
+    "rates": {"key":"id","fields":{"id":"Tier","fee":"Cost"}},
+    "tags": {"key":"id","fields":{"id":"TagId","shop":"ShopId"}},
+    "payouts": {"key":"id","fields":{"id":"ShopId","net":"Money"}},
+    "imported": {"key":"shop","fields":{"shop":"ShopId","s_reserve":"Reserve","revenue":"Money","fees":"Money","lines":"Lines"}}
+  }
+}

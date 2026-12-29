@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VDB · 전체 합계를 다시 구하지 않고 총액 검증하기</title>
+<style>
+:root{--ink:#122f33;--muted:#476167;--line:#d5dfd8;--sea:#006c61;--lime:#97efd2;--bg:#f4f6f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.6 system-ui,"Malgun Gothic",sans-serif;
+color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:32px 24px}h1,h2,h3,p{margin:0;letter-spacing:-.022em}
+h1{font-size:clamp(29px,4vw,44px);letter-spacing:-.052em;margin:26px 0 8px;line-height:1.26}
+h2{font-size:23px;line-height:1.36}p,small{color:var(--muted)}small{display:block;font-size:13px}
+.row,header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{color:var(--muted);font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}
+header b{color:var(--sea);letter-spacing:.05em;font-size:18px}.lead{font-size:17px;max-width:850px}
+.hero{margin:26px 0 18px;background:#103739;color:white;border-radius:18px;padding:24px 28px}
+.hero p,.hero small{color:#d3e7e5}.hero h2{color:var(--lime);font-size:clamp(27px,4vw,41px)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 0;padding-top:15px;border-top:1px solid #486765}
+.metrics b{font-size:24px}.hero .tag{color:var(--lime);font-weight:650}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin:16px 0}
+label,button,select{font:inherit;font-size:14px}button,select{border-radius:8px;cursor:pointer;padding:8px 12px;color:var(--ink);
+background:white;border:1px solid #c7d7d4;font-weight:600}button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
+:focus-visible{outline:3px solid #d08339;outline-offset:2px}
+.buttons{display:flex;gap:6px;flex-wrap:wrap}.mainstat{display:grid;grid-template-columns:1fr 2.3fr;gap:20px;align-items:center;margin:20px 0}
+.mainstat b{font-size:clamp(40px,5vw,58px);line-height:1.13;letter-spacing:-.045em;color:var(--sea)}
+.bar{height:13px;border-radius:3px;background:#e7efec;margin:5px 0 12px;overflow:hidden}
+.bar i{display:block;background:#088674;height:100%}.bar.gray i{background:#82969b}
+.copy{border-top:1px solid var(--line);padding-top:14px}.panel small{margin-top:8px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}.twocol .panel{margin:0}
+.twocol h2{font-size:21px}.twocol p{margin:9px 0}
+.formula{background:#e8f4ef;color:#045449;font-weight:650;padding:12px 14px;margin:14px 0;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin:12px 0}
+td,th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:right}th{color:var(--muted);font-weight:500}
+td:first-child,th:first-child{text-align:left}.scroll{overflow-x:auto}.explore{background:#eff5f2;padding:14px;border-radius:10px;margin-top:16px}
+#rounds{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px;margin-top:16px}
+#rounds button{padding:6px 0;font-size:13px}#rounds i{display:block;margin:5px 12%;height:6px;background:#83ccb4;border-radius:2px}
+#rounds button[aria-pressed=true] i{background:var(--lime)}.explore .metrics{border-color:var(--line);margin-top:8px}.explore b{font-size:20px}
+details{padding-top:14px}summary{cursor:pointer;color:var(--sea);font-weight:600}
+footer{border:0}a{color:var(--sea)}.ordinal{font-size:13px;color:var(--sea);letter-spacing:.08em;margin-right:9px}
+@media(max-width:790px){.twocol{display:block}.twocol .panel{margin:16px 0}.metrics{grid-template-columns:1fr 1fr}#rounds{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:560px){main{padding:12px}body,.lead{font-size:15px}.mainstat{display:block}.mainstat>div:first-child{margin-bottom:14px}
+.panel,.hero{padding:17px}.metrics b{font-size:20px}.explore b{font-size:17px}
+button,select{padding:7px 9px;font-size:13px}h2{font-size:20px}.buttons{gap:4px}table{font-size:13px}td,th{padding:7px 2px}}
+</style>
+<main>
+<header><b>VDB / TOTALS</b><span>여러 테이블의 합계 검증</span></header>
+<h1>송금할 때마다 잔액을 다시 더해야 할까?</h1>
+<p class="lead" id="lead"></p>
+<section class="hero">
+<div class="row"><div><small>최초 총액과 최종 총액</small><h2 id="amount"></h2></div><div class="tag" id="match"></div></div>
+<div id="top" class="metrics"></div>
+</section>
+<section class="panel">
+<div class="row"><h2><span class="ordinal">01</span>재검증 비용 비교</h2>
+<div class="buttons" role="group" aria-label="측정 범위">
+<button data-scope="verify">증명 갱신과 확인</button><button data-scope="with_sync">데이터 동기화 포함</button></div></div>
+<div class="mainstat" aria-live="polite"><div><small id="caption"></small><b id="saving"></b></div>
+<div><div class="row"><span>두 테이블 전체 합산</span><strong id="before"></strong></div><div class="bar gray"><i></i></div>
+<div class="row"><span>증명 재사용</span><strong id="after"></strong></div><div class="bar"><i id="ratio"></i></div></div></div>
+<p class="copy" id="scope"></p><small id="setup"></small>
+</section>
+<div class="twocol">
+<section class="panel"><h2><span class="ordinal">02</span>보존 증명의 근거</h2>
+<p>첫 합계가 일치하는지 확인한 뒤, 컴파일러가 모든 승인된 송금에서 두 계좌의 잔액 변화량이 상쇄됨을 증명한다.</p>
+<div class="formula">출금(−a) &nbsp; + &nbsp; 입금(+a) &nbsp; = &nbsp; 0원</div>
+<p id="noScan"></p>
+<small>한 계좌의 잔액이 충분한지는 송금 시 계속 확인한다. 준비금 장부가 바뀌면 해당 행의 차액만 반영하고, 등식이 깨지면 이를 요구하는 송금은 중단된다.</small></section>
+<section class="panel"><h2><span class="ordinal">03</span>어떤 작업이 남았나</h2>
+<div class="scroll"><table><thead><tr><th>작업</th><th>중앙값</th></tr></thead><tbody id="times"></tbody></table></div>
+<small>일반 SUM 쿼리와 두 장부의 등식 검증은 별개 실험이다. 각 작업을 같은 스냅샷에서 한 번씩 실행했다.</small></section>
+</div>
+<section class="panel">
+<div class="row"><h2><span class="ordinal">04</span>구간별 실행 기록</h2>
+<select id="phase" aria-label="실험 구간"><option value="paired">동일 스냅샷 비교</option><option value="reuse">전체 스캔 차단</option></select></div>
+<small>회차를 선택하면 해당 시점에 읽은 계좌와 검사 시간을 볼 수 있다. 작은 막대는 동기화한 키 수의 상대적인 크기다.</small>
+<div id="rounds" role="group" aria-label="회차 선택"></div>
+<div class="explore" aria-live="polite"><div class="row"><strong id="wave"></strong><span id="revision"></span></div>
+<div id="detail" class="metrics"></div></div>
+<small id="dist"></small>
+<details><summary>선택한 구간의 전체 기록</summary><div class="scroll">
+<table><thead><tr><th>회차</th><th>커밋</th><th>거절</th><th>동기화한 키</th><th>전체 합산</th><th>증명 갱신과 확인</th></tr></thead><tbody id="history"></tbody></table>
+</div></details>
+</section>
+<section class="panel"><h2><span class="ordinal">05</span>마지막에 독립적으로 검산한 결과</h2>
+<p id="audit" style="margin-top:12px"></p><small id="limits"></small></section>
+<footer><span id="version"></span><span><a href="../TOTALS.md">설계와 재현</a> &nbsp; <a href="totals.json">실측 데이터</a></span></footer>
+</main>
+<script>
+const d={"config": {"accounts": 1000000, "reserves": 1000, "agents": 8, "partitions": 64, "seed": 94171, "waves": 16, "per_agent": 1024, "initial": 1000000000}, "python": "3.12.14", "z3": "4.16.0", "base": {"fact": "backed", "sums": {"deposits": {"table": "accounts", "expr": "balance"}, "backing": {"table": "reserves", "expr": "amount"}}, "predicate": "deposits == backing", "units": {"deposits": "KRW", "backing": "KRW"}, "rules": {"deposits": "proved_zero_delta", "backing": "changed_keys"}, "revision": 2, "values": {"deposits": 1000000000, "backing": 1000000000}, "value": true, "mode": "verified", "reads": 0, "base_revision": 2, "initial_reads": 1001000, "compile_ns": 2550411, "build_ns": 25056642, "last": {"method": "base", "revision": 2}, "session": {"transfers": 0, "delta_keys": 0, "evaluations": 0, "predicate_checks": 0, "flips": 0, "publications": 0}}, "transfer_proof": [{"fact": "backed", "predicate": "deposits == backing", "transfer": "proved_zero_delta"}], "engine": {"engine": "native", "plan": "pay", "partitions": 64, "merge_limit": 32, "adaptive": false, "migration": "global", "calibrate": false, "timing": "eager", "placement": "modulo", "reason": "no_access"}, "reuse": [{"peak": 4, "overlap": 0.243903945124732, "commits": 8120, "rejected": 72, "native_ns": 3432560, "read_keys": 16100, "proof_ns": 29995, "sync_ns": 40510836, "revision": 8122, "verified_ns": 53189, "verified_reads": 0, "verified_query_ns": 47040, "verified_query_rows": 0, "wave": 1}, {"peak": 5, "overlap": 0.33697348115319475, "commits": 8120, "rejected": 72, "native_ns": 5270415, "read_keys": 4016, "proof_ns": 84846, "sync_ns": 17307803, "revision": 16242, "verified_ns": 50355, "verified_reads": 0, "verified_query_ns": 47000, "verified_query_rows": 0, "wave": 2}, {"peak": 6, "overlap": 0.35041882668303337, "commits": 8120, "rejected": 72, "native_ns": 5490284, "read_keys": 16119, "proof_ns": 37046, "sync_ns": 57775994, "revision": 24362, "verified_ns": 58718, "verified_reads": 0, "verified_query_ns": 42223, "verified_query_rows": 0, "wave": 3}, {"peak": 5, "overlap": 0.4082221742237141, "commits": 8120, "rejected": 72, "native_ns": 6093046, "read_keys": 4024, "proof_ns": 22183, "sync_ns": 14536643, "revision": 32482, "verified_ns": 45187, "verified_reads": 0, "verified_query_ns": 37426, "verified_query_rows": 0, "wave": 4}, {"peak": 5, "overlap": 0.40957561889070293, "commits": 8120, "rejected": 72, "native_ns": 5611096, "read_keys": 16112, "proof_ns": 31177, "sync_ns": 47366460, "revision": 40602, "verified_ns": 71326, "verified_reads": 0, "verified_query_ns": 43244, "verified_query_rows": 0, "wave": 5}, {"peak": 5, "overlap": 0.3929525897516588, "commits": 8120, "rejected": 72, "native_ns": 5118634, "read_keys": 4009, "proof_ns": 25358, "sync_ns": 18266656, "revision": 48722, "verified_ns": 54522, "verified_reads": 0, "verified_query_ns": 39539, "verified_query_rows": 0, "wave": 6}, {"peak": 5, "overlap": 0.38740679694389, "commits": 8120, "rejected": 72, "native_ns": 5890567, "read_keys": 16110, "proof_ns": 214250, "sync_ns": 48606202, "revision": 56842, "verified_ns": 52869, "verified_reads": 0, "verified_query_ns": 42493, "verified_query_rows": 0, "wave": 7}, {"peak": 6, "overlap": 0.5163078711548836, "commits": 8120, "rejected": 72, "native_ns": 6465137, "read_keys": 4019, "proof_ns": 20751, "sync_ns": 16802027, "revision": 64962, "verified_ns": 43655, "verified_reads": 0, "verified_query_ns": 83214, "verified_query_rows": 0, "wave": 8}, {"peak": 6, "overlap": 0.5230135602477981, "commits": 8120, "rejected": 72, "native_ns": 9637521, "read_keys": 16119, "proof_ns": 33329, "sync_ns": 66515644, "revision": 73082, "verified_ns": 53320, "verified_reads": 0, "verified_query_ns": 39869, "verified_query_rows": 0, "wave": 9}, {"peak": 5, "overlap": 0.4371603942585724, "commits": 8120, "rejected": 72, "native_ns": 7414158, "read_keys": 4016, "proof_ns": 27732, "sync_ns": 18010824, "revision": 81202, "verified_ns": 50836, "verified_reads": 0, "verified_query_ns": 86910, "verified_query_rows": 0, "wave": 10}, {"peak": 5, "overlap": 0.24691327166684243, "commits": 8120, "rejected": 72, "native_ns": 8614037, "read_keys": 16105, "proof_ns": 26309, "sync_ns": 51219147, "revision": 89322, "verified_ns": 53470, "verified_reads": 0, "verified_query_ns": 41662, "verified_query_rows": 0, "wave": 11}, {"peak": 6, "overlap": 0.41285330316766544, "commits": 8120, "rejected": 72, "native_ns": 10310282, "read_keys": 4016, "proof_ns": 24276, "sync_ns": 16871221, "revision": 97442, "verified_ns": 42894, "verified_reads": 0, "verified_query_ns": 60911, "verified_query_rows": 0, "wave": 12}, {"peak": 6, "overlap": 0.44582856896890477, "commits": 8120, "rejected": 72, "native_ns": 7638850, "read_keys": 16118, "proof_ns": 87761, "sync_ns": 66446726, "revision": 105562, "verified_ns": 57125, "verified_reads": 0, "verified_query_ns": 41872, "verified_query_rows": 0, "wave": 13}, {"peak": 6, "overlap": 0.5593080082249948, "commits": 8120, "rejected": 72, "native_ns": 9364928, "read_keys": 4020, "proof_ns": 131366, "sync_ns": 21414290, "revision": 113682, "verified_ns": 55303, "verified_reads": 0, "verified_query_ns": 41122, "verified_query_rows": 0, "wave": 14}, {"peak": 6, "overlap": 0.4762108846834624, "commits": 8120, "rejected": 72, "native_ns": 7298115, "read_keys": 16132, "proof_ns": 36365, "sync_ns": 73406791, "revision": 121802, "verified_ns": 72569, "verified_reads": 0, "verified_query_ns": 40671, "verified_query_rows": 0, "wave": 15}, {"peak": 6, "overlap": 0.5027186143204508, "commits": 8120, "rejected": 72, "native_ns": 11205325, "read_keys": 4015, "proof_ns": 23545, "sync_ns": 20431310, "revision": 129922, "verified_ns": 51807, "verified_reads": 0, "verified_query_ns": 45338, "verified_query_rows": 0, "wave": 16}], "paired": [{"peak": 5, "overlap": 0.4900008981767013, "commits": 8120, "rejected": 72, "native_ns": 10538949, "read_keys": 16114, "proof_ns": 28082, "sync_ns": 51348039, "revision": 138042, "verified_ns": 49905, "verified_reads": 0, "verified_query_ns": 40831, "verified_query_rows": 0, "checked_ns": 66904085, "checked_reads": 1001000, "checked_query_ns": 301437266, "checked_query_rows": 1000000, "wave": 17}, {"peak": 5, "overlap": 0.46986768619159025, "commits": 8118, "rejected": 74, "native_ns": 7762054, "read_keys": 4020, "proof_ns": 29293, "sync_ns": 25783356, "revision": 146160, "checked_ns": 78218811, "checked_reads": 1001000, "checked_query_ns": 333925060, "checked_query_rows": 1000000, "verified_ns": 67880, "verified_reads": 0, "verified_query_ns": 29203, "verified_query_rows": 0, "wave": 18}, {"peak": 6, "overlap": 0.446161720598394, "commits": 8120, "rejected": 72, "native_ns": 5673112, "read_keys": 16119, "proof_ns": 29213, "sync_ns": 48017943, "revision": 154280, "verified_ns": 48902, "verified_reads": 0, "verified_query_ns": 38236, "verified_query_rows": 0, "checked_ns": 71415982, "checked_reads": 1001000, "checked_query_ns": 310056699, "checked_query_rows": 1000000, "wave": 19}, {"peak": 5, "overlap": 0.41437452072638997, "commits": 8119, "rejected": 73, "native_ns": 5980516, "read_keys": 4011, "proof_ns": 22012, "sync_ns": 16489951, "revision": 162399, "checked_ns": 68357965, "checked_reads": 1001000, "checked_query_ns": 293607416, "checked_query_rows": 1000000, "verified_ns": 79697, "verified_reads": 0, "verified_query_ns": 27020, "verified_query_rows": 0, "wave": 20}, {"peak": 5, "overlap": 0.32402451089098444, "commits": 8120, "rejected": 72, "native_ns": 9528910, "read_keys": 16109, "proof_ns": 36022, "sync_ns": 143200793, "revision": 170519, "verified_ns": 58276, "verified_reads": 0, "verified_query_ns": 42522, "verified_query_rows": 0, "checked_ns": 76665287, "checked_reads": 1001000, "checked_query_ns": 328619984, "checked_query_rows": 1000000, "wave": 21}, {"peak": 5, "overlap": 0.28306901814013885, "commits": 8119, "rejected": 73, "native_ns": 10349337, "read_keys": 4007, "proof_ns": 32298, "sync_ns": 26188119, "revision": 178638, "checked_ns": 108192369, "checked_reads": 1001000, "checked_query_ns": 316836157, "checked_query_rows": 1000000, "verified_ns": 68793, "verified_reads": 0, "verified_query_ns": 27902, "verified_query_rows": 0, "wave": 22}, {"peak": 5, "overlap": 0.21732276699710415, "commits": 8120, "rejected": 72, "native_ns": 12811281, "read_keys": 16112, "proof_ns": 78407, "sync_ns": 67533532, "revision": 186758, "verified_ns": 81232, "verified_reads": 0, "verified_query_ns": 46570, "verified_query_rows": 0, "checked_ns": 102101406, "checked_reads": 1001000, "checked_query_ns": 310987647, "checked_query_rows": 1000000, "wave": 23}, {"peak": 6, "overlap": 0.4137126723281836, "commits": 8115, "rejected": 77, "native_ns": 5932973, "read_keys": 4020, "proof_ns": 24306, "sync_ns": 17214336, "revision": 194873, "checked_ns": 79730386, "checked_reads": 1001000, "checked_query_ns": 322759396, "checked_query_rows": 1000000, "verified_ns": 67030, "verified_reads": 0, "verified_query_ns": 26099, "verified_query_rows": 0, "wave": 24}, {"peak": 6, "overlap": 0.3918545026884521, "commits": 8120, "rejected": 72, "native_ns": 6461312, "read_keys": 16080, "proof_ns": 28022, "sync_ns": 53608523, "revision": 202993, "verified_ns": 50756, "verified_reads": 0, "verified_query_ns": 39399, "verified_query_rows": 0, "checked_ns": 79546340, "checked_reads": 1001000, "checked_query_ns": 300700824, "checked_query_rows": 1000000, "wave": 25}, {"peak": 5, "overlap": 0.2920151011483253, "commits": 8114, "rejected": 78, "native_ns": 6420051, "read_keys": 4016, "proof_ns": 18638, "sync_ns": 15616729, "revision": 211107, "checked_ns": 74452742, "checked_reads": 1001000, "checked_query_ns": 294663606, "checked_query_rows": 1000000, "verified_ns": 62994, "verified_reads": 0, "verified_query_ns": 26600, "verified_query_rows": 0, "wave": 26}, {"peak": 7, "overlap": 0.4383787956573183, "commits": 8120, "rejected": 72, "native_ns": 5882157, "read_keys": 16090, "proof_ns": 29844, "sync_ns": 51350300, "revision": 219227, "verified_ns": 52368, "verified_reads": 0, "verified_query_ns": 40641, "verified_query_rows": 0, "checked_ns": 84829704, "checked_reads": 1001000, "checked_query_ns": 339774224, "checked_query_rows": 1000000, "wave": 27}, {"peak": 5, "overlap": 0.4490829657812134, "commits": 8110, "rejected": 82, "native_ns": 6882896, "read_keys": 4029, "proof_ns": 23355, "sync_ns": 18532536, "revision": 227337, "checked_ns": 83038457, "checked_reads": 1001000, "checked_query_ns": 346484929, "checked_query_rows": 1000000, "verified_ns": 61752, "verified_reads": 0, "verified_query_ns": 24657, "verified_query_rows": 0, "wave": 28}, {"peak": 6, "overlap": 0.4380616344040853, "commits": 8120, "rejected": 72, "native_ns": 6932051, "read_keys": 16106, "proof_ns": 28543, "sync_ns": 49316246, "revision": 235457, "verified_ns": 51067, "verified_reads": 0, "verified_query_ns": 54351, "verified_query_rows": 0, "checked_ns": 81893107, "checked_reads": 1001000, "checked_query_ns": 288633256, "checked_query_rows": 1000000, "wave": 29}, {"peak": 6, "overlap": 0.5269134446998227, "commits": 8101, "rejected": 91, "native_ns": 5556358, "read_keys": 4027, "proof_ns": 18397, "sync_ns": 15187659, "revision": 243558, "checked_ns": 77418592, "checked_reads": 1001000, "checked_query_ns": 290224994, "checked_query_rows": 1000000, "verified_ns": 62673, "verified_reads": 0, "verified_query_ns": 25048, "verified_query_rows": 0, "wave": 30}, {"peak": 5, "overlap": 0.382164662369306, "commits": 8120, "rejected": 72, "native_ns": 7622397, "read_keys": 16113, "proof_ns": 25078, "sync_ns": 45549545, "revision": 251678, "verified_ns": 47952, "verified_reads": 0, "verified_query_ns": 36073, "verified_query_rows": 0, "checked_ns": 114358394, "checked_reads": 1001000, "checked_query_ns": 310190520, "checked_query_rows": 1000000, "wave": 31}, {"peak": 6, "overlap": 0.46784242681606114, "commits": 8108, "rejected": 84, "native_ns": 8417414, "read_keys": 4021, "proof_ns": 22694, "sync_ns": 16008424, "revision": 259786, "checked_ns": 80908295, "checked_reads": 1001000, "checked_query_ns": 295567355, "checked_query_rows": 1000000, "verified_ns": 64356, "verified_reads": 0, "verified_query_ns": 25508, "verified_query_rows": 0, "wave": 32}], "last": {"fact": "backed", "sums": {"deposits": {"table": "accounts", "expr": "balance"}, "backing": {"table": "reserves", "expr": "amount"}}, "predicate": "deposits == backing", "units": {"deposits": "KRW", "backing": "KRW"}, "rules": {"deposits": "proved_zero_delta", "backing": "changed_keys"}, "revision": 259786, "values": {"deposits": 1000000000, "backing": 1000000000}, "value": true, "mode": "verified", "reads": 0, "base_revision": 2, "initial_reads": 1001000, "compile_ns": 2550411, "build_ns": 25056642, "last": {"transfers": 8108, "delta_keys": 0, "evaluations": 0, "predicate_checks": 0, "flips": 0, "publications": 1, "method": "induction", "revision": 259786}, "session": {"transfers": 259784, "delta_keys": 0, "evaluations": 0, "predicate_checks": 0, "flips": 0, "publications": 32}}, "native_audit": {"revision": 259786, "total": 1000000000, "minimum": 22, "rows": 1000000, "match": true}, "native_audit_ns": 202440698, "audit": {"table": "accounts", "revision": 259786, "commits": 259784, "accounts": 1000000, "opening_total": 1000000000, "current_total": 1000000000, "minimum_balance_ever": 3, "replay_ok": true}, "audit_ns": 4546159850, "summary": {"commits": 259784, "rejected": 2360, "read_keys": 322044, "requests": 262144, "peak": 7, "overlap_waves": 32, "median_verified_ns": 62212.5, "median_checked_ns": 79638363.0, "median_verified_query_ns": 32638.0, "median_checked_query_ns": 310123609.5, "median_sync_ns": 35868832.0, "median_proof_ns": 28052.0, "median_read_keys": 10054.5, "verify": {"reuse_ns": 1449837, "full_ns": 1328031922, "reduction": 0.9989082815134319}, "with_sync": {"reuse_ns": 661921664, "full_ns": 1988503749, "reduction": 0.667125765122206}}},c=d.config,s=d.summary,b=d.base,el=k=>document.getElementById(k),
+put=(k,v)=>el(k).textContent=v,n=x=>x.toLocaleString('ko-KR'),ms=t=>(t/1e6).toLocaleString('ko-KR',{minimumFractionDigits:3,maximumFractionDigits:3})+' ms',
+row=a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>',
+metrics=a=>a.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join(''),
+sum=(a,k)=>a.reduce((total,r)=>total+r[k],0)
+put('lead',n(c.accounts)+'개 계좌의 잔액 합계와 준비금 장부 '+n(c.reserves)+'행의 합계가 같은지 확인했다. 에이전트 '+c.agents+'개가 동시에 송금하는 동안 그 등식을 저장하고 다시 사용했다.')
+put('amount',n(c.initial)+'원')
+put('match','두 장부의 차액 '+n(d.last.values.backing-d.last.values.deposits)+'원')
+el('top').innerHTML=metrics([['요청',n(s.requests)+'건'],['커밋',n(s.commits)+'건'],['거절',n(s.rejected)+'건'],['최소 잔액',n(d.audit.minimum_balance_ever)+'원']])
+function scope(key){
+ document.querySelectorAll('[data-scope]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.scope===key))
+ const t=s[key]
+ put('caption',c.waves+'회 누적 시간 감소율')
+ put('saving',(100*t.reduction).toFixed(2)+'%')
+ put('before',ms(t.full_ns));put('after',ms(t.reuse_ns));el('ratio').style.width=(100*t.reuse_ns/t.full_ns)+'%'
+ put('scope',key==='verify'?'같은 스냅샷에서 두 테이블을 다시 합산하는 시간과, 송금 후 증명을 갱신하고 확인하는 시간을 비교했다. 총 '+n(c.waves*(c.accounts+c.reserves))+'행을 다시 읽고 합산하는 작업을 생략했다.':'영수증 정렬과 변경 계좌 동기화까지 양쪽에 반영했다. 동기화에 포함된 증명 갱신 시간은 전체 합산 쪽에서 뺐다. 송금 실행 자체에 걸린 시간은 제외했다.')
+}
+document.querySelectorAll('[data-scope]').forEach(x=>x.onclick=()=>scope(x.dataset.scope))
+put('setup','최초 '+n(b.initial_reads)+'행 합산 '+ms(b.build_ns)+'와 규칙 컴파일 '+ms(b.compile_ns)+'는 한 번 드는 준비 비용으로 분리했다.')
+put('noScan','첫 '+c.waves+'회차에서 전체 합산 경로를 차단했다. 송금 '+n(sum(d.reuse,'commits'))+'건을 커밋했고 총액 검증과 SUM 쿼리에서 전체 스캔이 발생하지 않았다.')
+el('times').innerHTML=[['두 장부 재합산',s.median_checked_ns],['증명 갱신',s.median_proof_ns],['저장된 증명 확인',s.median_verified_ns],['변경 계좌 동기화 등',s.median_sync_ns],['기존 잔액 SUM 쿼리',s.median_checked_query_ns],['증명을 쓴 SUM 쿼리',s.median_verified_query_ns]].map(([k,t])=>row([k,ms(t)])).join('')
+function choose(i){
+ let r=d[el('phase').value][i]
+ document.querySelectorAll('#rounds button').forEach((x,j)=>x.setAttribute('aria-pressed',i===j))
+ put('wave',r.wave+'회차 · '+(r.wave%2?'전체 계좌 접근':'일부 계좌 집중'))
+ put('revision','데이터 버전 '+n(r.revision))
+ el('detail').innerHTML=metrics([['커밋',n(r.commits)+'건'],['거절',n(r.rejected)+'건'],['동기화한 키',n(r.read_keys)+'개'],['최대 동시 커밋 그룹',r.peak+'개'],['증명 갱신과 확인',ms(r.verified_ns+r.proof_ns)],['두 장부 재합산',r.checked_ns?ms(r.checked_ns):'차단'],['동기화 포함 확인',ms(r.sync_ns+r.verified_ns)],['SUM 쿼리 입력',n(r.verified_query_rows)+'행']])
+}
+function phase(){
+ let list=d[el('phase').value], max=Math.max(...list.map(r=>r.read_keys))
+ el('rounds').replaceChildren()
+ list.forEach((r,i)=>{let x=document.createElement('button');x.innerHTML=r.wave+'<i style="width:'+76*r.read_keys/max+'%"></i>';x.setAttribute('aria-label',r.wave+'회차');x.onclick=()=>choose(i);el('rounds').appendChild(x)})
+ el('history').innerHTML=list.map(r=>row([r.wave,n(r.commits),n(r.rejected),n(r.read_keys),r.checked_ns?ms(r.checked_ns):'차단',ms(r.verified_ns+r.proof_ns)])).join('')
+ choose(0)
+}
+put('dist','한 회차에 '+n(c.agents*c.per_agent)+'건씩 요청했다. 전체 계좌와 첫 '+n(Math.min(c.accounts,4096))+'개 계좌에 집중하는 패턴을 번갈아 실행했다.')
+put('audit','네이티브 저장소의 '+n(d.native_audit.rows)+'개 잔액을 모두 읽어 조회용 데이터와 대조했다. 커밋 영수증 '+n(d.audit.commits)+'건을 최초 잔액부터 다시 적용한 결과도 '+n(d.audit.current_total)+'원으로 일치했다.')
+put('limits','이 최종 검산은 위 시간에서 제외했다. C++ 커밋과 Python 조회를 사용하는 인메모리 실험이다. 디스크에서 다시 열 때는 저장된 증명을 전체 데이터와 대조한다.')
+put('version','VDB · Python '+d.python+' · Z3 '+d.z3+' · '+c.partitions+'개 파티션')
+el('phase').onchange=phase;phase();scope('verify')
+</script></html>

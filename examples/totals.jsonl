@@ -1,0 +1,17 @@
+{"op":"ingest","table":"accounts","rows":[{"id":1,"balance":145,"held":10},{"id":2,"balance":30,"held":0},{"id":3,"balance":180,"held":20}]}
+{"op":"ingest","table":"reserves","rows":[{"id":1,"amount":200},{"id":2,"amount":155}]}
+{"op":"certify_total","fact":"backed","sums":{"deposits":{"table":"accounts","expr":"balance"},"backing":{"table":"reserves","expr":"amount"}},"predicate":"deposits == backing"}
+{"op":"prepare_transaction","plan":"pay","transaction":{"table":"accounts","amount_type":"Positive","requires_totals":["backed"],"requires":["src_balance - src_held >= amount","dst_balance + amount <= 9223372036854775807"],"set":{"src_balance":"src_balance - amount","dst_balance":"dst_balance + amount"}}}
+{"op":"prepare","plan":"sumBalances","query":{"from":"accounts","sum":{"total":"balance"}}}
+{"op":"prepare","plan":"difference","strict":true,"query":{"from":"#backed","select":{"gap":"backing - deposits"},"ensures":["new_gap == 0"]}}
+{"op":"transact","plan":"pay","request_id":"A1","source":1,"destination":2,"amount":80}
+{"op":"transact","plan":"pay","request_id":"B1","source":1,"destination":3,"amount":80}
+{"op":"run","plan":"sumBalances","profile":true}
+{"op":"run","plan":"difference","profile":true}
+{"op":"check_total","fact":"backed"}
+{"op":"prepare","plan":"change","query":{"from":"reserves","where":["id == 2"],"params":{"v":"Money"},"set":{"amount":"v"}}}
+{"op":"run","plan":"change","args":{"v":154}}
+{"op":"check_total","fact":"backed"}
+{"op":"run","plan":"change","args":{"v":155}}
+{"op":"check_total","fact":"backed","mode":"checked"}
+{"op":"audit","table":"accounts"}

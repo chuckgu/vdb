@@ -1,0 +1,8 @@
+{"op":"ontology_plan"}
+{"op":"seed","data":{"Customer":[{"id":1}],"Account":[{"id":1,"balance":6000,"held":10,"owner":1},{"id":2,"balance":4000,"held":0,"owner":1}],"Claim":[{"id":1,"amount":10000}],"Reserve":[{"id":1,"amount":10300}]}}
+{"op":"transact","plan":"pay","request_id":"transfer1","source":1,"destination":2,"amount":500}
+{"op":"run","plan":"edit_Reserve_amount","args":{"targetId":1,"newValue":10150}}
+{"op":"proof_values","facts":["books","backing","covered","buffer","cushion","via_books_buffer","via_books_cushion"]}
+{"op":"run","plan":"edit_Reserve_amount","args":{"targetId":1,"newValue":9999}}
+{"op":"proof_values","facts":["books","backing","covered","buffer","cushion","via_books_buffer","via_books_cushion"],"mode":"checked"}
+{"op":"audit","table":"Account"}
