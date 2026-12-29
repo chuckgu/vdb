@@ -12,11 +12,24 @@ VDB runs locally as a Rust library or a JSON Lines CLI. The database, its model 
 
 ## Try it in a minute
 
-Install [Rust 1.90+](https://rustup.rs/) and [Z3](docs/install.md), then run the following in a directory where you can create a file.
+[Download a portable build](https://github.com/chuckgu/vdb/releases/latest) for your computer. It includes Z3 and five example models. No Rust, Python or separate Z3 installation is required.
+
+| System | Intel or AMD (x86-64) | Apple silicon or ARM64 |
+| --- | --- | --- |
+| macOS 15+ | [vdb-macos-x86_64.tar.gz](https://github.com/chuckgu/vdb/releases/latest/download/vdb-macos-x86_64.tar.gz) | [vdb-macos-arm64.tar.gz](https://github.com/chuckgu/vdb/releases/latest/download/vdb-macos-arm64.tar.gz) |
+| Linux | [vdb-linux-x86_64.tar.gz](https://github.com/chuckgu/vdb/releases/latest/download/vdb-linux-x86_64.tar.gz) | [vdb-linux-arm64.tar.gz](https://github.com/chuckgu/vdb/releases/latest/download/vdb-linux-arm64.tar.gz) |
+| Windows | [vdb-windows-x86_64.zip](https://github.com/chuckgu/vdb/releases/latest/download/vdb-windows-x86_64.zip) | [vdb-windows-arm64.zip](https://github.com/chuckgu/vdb/releases/latest/download/vdb-windows-arm64.zip) |
+
+[Check the download and system requirements](docs/install.md), extract the whole archive, then open a terminal in the folder containing both VDB and Z3.
 
 ```sh
-cargo install --locked --git https://github.com/chuckgu/vdb.git vdb-core
-vdb demo shop.redb
+# macOS or Linux
+./vdb demo shop.redb
+```
+
+```powershell
+# Windows PowerShell
+.\vdb.exe demo shop.redb
 ```
 
 The demo creates a real database, ships four of ten units, attempts to ship seven more, then closes and reopens the file.
@@ -25,10 +38,10 @@ The demo creates a real database, ships four of ten units, attempts to ship seve
 {"ok":true,"value":{"file":"shop.redb","shipped":4,"rejected":7,"condition":"inStock","available":6,"revision":2,"reopened":true}}
 ```
 
-Now act on the same data. Return the shipment, then try returning it a second time.
+Return the shipment twice in a POSIX shell. [PowerShell instructions](docs/install.md#return-a-shipment-in-powershell) use the same requests.
 
 ```sh
-vdb vdl-open shop.redb <<'JSONL'
+./vdb vdl-open shop.redb <<'JSONL'
 {"op":"run","action":"returnGoods","args":{"key":1,"sku":1}}
 {"op":"run","action":"returnGoods","args":{"key":1,"sku":1}}
 {"op":"read","table":"Stock"}
@@ -50,7 +63,7 @@ The [inventory model](examples/domains/logistics.json) includes this rule.
 }
 ```
 
-Run `vdb compile examples/domains/logistics.json` from a checkout to inspect every action. For `ship`, the plan distinguishes three kinds of checks.
+Run `./vdb compile examples/domains/logistics.json` from the extracted folder to inspect every action. For `ship`, the plan distinguishes three kinds of checks.
 
 | Question | Where VDB answers it |
 | --- | --- |

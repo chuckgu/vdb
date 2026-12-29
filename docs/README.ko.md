@@ -12,11 +12,24 @@ Rust 라이브러리 또는 JSON Lines CLI로 실행할 수 있습니다. 모델
 
 ## 직접 실행하기
 
-[Rust 1.90 이상](https://rustup.rs/)과 [Z3](install.md)를 설치한 뒤 새 파일을 만들 수 있는 디렉터리에서 실행합니다.
+[GitHub Releases](https://github.com/chuckgu/vdb/releases/latest)에서 내 컴퓨터에 맞는 파일을 받으세요. Z3와 예제 5개가 포함되어 있어 Rust, Python, Z3를 따로 설치할 필요가 없습니다.
+
+| 운영체제 | Intel · AMD (x86-64) | Apple Silicon · ARM64 |
+| --- | --- | --- |
+| macOS 15+ | [vdb-macos-x86_64.tar.gz](https://github.com/chuckgu/vdb/releases/latest/download/vdb-macos-x86_64.tar.gz) | [vdb-macos-arm64.tar.gz](https://github.com/chuckgu/vdb/releases/latest/download/vdb-macos-arm64.tar.gz) |
+| Linux | [vdb-linux-x86_64.tar.gz](https://github.com/chuckgu/vdb/releases/latest/download/vdb-linux-x86_64.tar.gz) | [vdb-linux-arm64.tar.gz](https://github.com/chuckgu/vdb/releases/latest/download/vdb-linux-arm64.tar.gz) |
+| Windows | [vdb-windows-x86_64.zip](https://github.com/chuckgu/vdb/releases/latest/download/vdb-windows-x86_64.zip) | [vdb-windows-arm64.zip](https://github.com/chuckgu/vdb/releases/latest/download/vdb-windows-arm64.zip) |
+
+[체크섬과 지원 환경](install.md)을 확인하고 압축을 모두 푸세요. `vdb`와 `z3`가 함께 있는 폴더에서 터미널을 열고 실행합니다.
 
 ```sh
-cargo install --locked --git https://github.com/chuckgu/vdb.git vdb-core
-vdb demo shop.redb
+# macOS, Linux
+./vdb demo shop.redb
+```
+
+```powershell
+# Windows PowerShell
+.\vdb.exe demo shop.redb
 ```
 
 데모는 재고 10개 중 4개를 출고합니다. 이어서 7개를 더 요청하면 `inStock` 조건에 걸려 거절됩니다. DB를 닫았다가 다시 열고 감사한 결과입니다.
@@ -25,10 +38,10 @@ vdb demo shop.redb
 {"ok":true,"value":{"file":"shop.redb","shipped":4,"rejected":7,"condition":"inStock","available":6,"revision":2,"reopened":true}}
 ```
 
-같은 DB에서 출고를 취소하고 한 번 더 취소해 봅니다.
+같은 DB에서 출고를 두 번 취소해 봅니다. 아래는 macOS와 Linux용 명령입니다. [Windows PowerShell용 명령](install.md#return-a-shipment-in-powershell)도 제공합니다.
 
 ```sh
-vdb vdl-open shop.redb <<'JSONL'
+./vdb vdl-open shop.redb <<'JSONL'
 {"op":"run","action":"returnGoods","args":{"key":1,"sku":1}}
 {"op":"run","action":"returnGoods","args":{"key":1,"sku":1}}
 {"op":"read","table":"Stock"}
@@ -39,7 +52,7 @@ JSONL
 
 ## 어디까지 증명할 수 있나요?
 
-[물류 모델](../examples/domains/logistics.json)의 `conserved`는 모든 품목에 대해 `initial == available + outbound`를 선언합니다. 저장소에서 `vdb compile examples/domains/logistics.json`을 실행하면 각 조건을 어디에서 확인하는지 볼 수 있습니다.
+[물류 모델](../examples/domains/logistics.json)의 `conserved`는 모든 품목에 대해 `initial == available + outbound`를 선언합니다. 압축을 푼 폴더에서 `./vdb compile examples/domains/logistics.json`을 실행하면 각 조건을 어디에서 확인하는지 볼 수 있습니다.
 
 | 조건 | 검증 방법 |
 | --- | --- |

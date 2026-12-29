@@ -4,7 +4,7 @@ We welcome small, reproducible contributions. You can improve an error message, 
 
 ## First run
 
-Install [Rust and Z3](docs/install.md), fork the repository, clone your fork and create a topic branch. From the repository root, run the following.
+Install [Rust and Z3](docs/install.md#build-from-source), fork the repository, clone your fork and create a topic branch. From the repository root, run the following.
 
 ```sh
 cargo run --locked --bin vdb -- demo first-run.redb
@@ -37,5 +37,7 @@ cargo test --workspace --locked
 - For verification changes, name the assumption that justifies each skipped check. Include a case that violates it, a rollback check and a reopen check when persistence changes.
 - For performance claims, give the baseline, workload, hardware or runtime limits and any regressions. [Research instructions](research/README.md) cover optional benchmarks and the historical Python reference.
 - For CLI or API changes, update the relevant example and run it from a clean directory.
+
+For packaging changes, see [testing and publishing portable releases](docs/releases.md).
 
 Contributions are distributed under the project's [MIT License](LICENSE).
