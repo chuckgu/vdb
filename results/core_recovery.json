@@ -1,0 +1,319 @@
+{
+  "example": {
+    "audit": {
+      "references": 10000,
+      "revision": 2,
+      "rows": {
+        "Shipment": 10000,
+        "Stock": 1000
+      },
+      "sha256": "2446ea47c1dc0c1bbe651f967de23d0fbeb7c3c22883b71f99a515c8b1260b05",
+      "sum_rules": 1
+    },
+    "initial": 1000000,
+    "available": 960006,
+    "dispatched": 39994
+  },
+  "crashes": [
+    {
+      "mode": "before",
+      "delay_ms": 0,
+      "committed": false,
+      "audit": {
+        "references": 0,
+        "revision": 1,
+        "rows": {
+          "Shipment": 0,
+          "Stock": 1000
+        },
+        "sha256": "e549ddda7040f92fbf4cd20ef5e37815d347d3285d1c63544396452de06c6946",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "after",
+      "delay_ms": 0,
+      "committed": true,
+      "audit": {
+        "references": 500,
+        "revision": 2,
+        "rows": {
+          "Shipment": 500,
+          "Stock": 1000
+        },
+        "sha256": "92711484eb87abd04cf5cb7863a6160130abd07cc6d4276672a41680088207c5",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "before",
+      "delay_ms": 0,
+      "committed": false,
+      "audit": {
+        "references": 500,
+        "revision": 2,
+        "rows": {
+          "Shipment": 500,
+          "Stock": 1000
+        },
+        "sha256": "92711484eb87abd04cf5cb7863a6160130abd07cc6d4276672a41680088207c5",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "after",
+      "delay_ms": 0,
+      "committed": true,
+      "audit": {
+        "references": 1000,
+        "revision": 3,
+        "rows": {
+          "Shipment": 1000,
+          "Stock": 1000
+        },
+        "sha256": "8eecb102583e0a62e2f511ed7b1acb2df33e6d1d4bb43b75b5e41bec89828091",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "before",
+      "delay_ms": 0,
+      "committed": false,
+      "audit": {
+        "references": 1000,
+        "revision": 3,
+        "rows": {
+          "Shipment": 1000,
+          "Stock": 1000
+        },
+        "sha256": "8eecb102583e0a62e2f511ed7b1acb2df33e6d1d4bb43b75b5e41bec89828091",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "after",
+      "delay_ms": 0,
+      "committed": true,
+      "audit": {
+        "references": 1500,
+        "revision": 4,
+        "rows": {
+          "Shipment": 1500,
+          "Stock": 1000
+        },
+        "sha256": "2dac68d4d6e4d47f884e368402c5a3b083a05ec004288835e535fce58271f0fc",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "before",
+      "delay_ms": 0,
+      "committed": false,
+      "audit": {
+        "references": 1500,
+        "revision": 4,
+        "rows": {
+          "Shipment": 1500,
+          "Stock": 1000
+        },
+        "sha256": "2dac68d4d6e4d47f884e368402c5a3b083a05ec004288835e535fce58271f0fc",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "after",
+      "delay_ms": 0,
+      "committed": true,
+      "audit": {
+        "references": 2000,
+        "revision": 5,
+        "rows": {
+          "Shipment": 2000,
+          "Stock": 1000
+        },
+        "sha256": "91017ea003b25fcaaf9549c1435b42dc0ce85138fb9a662e6a43649074a6e3db",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "before",
+      "delay_ms": 0,
+      "committed": false,
+      "audit": {
+        "references": 2000,
+        "revision": 5,
+        "rows": {
+          "Shipment": 2000,
+          "Stock": 1000
+        },
+        "sha256": "91017ea003b25fcaaf9549c1435b42dc0ce85138fb9a662e6a43649074a6e3db",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "after",
+      "delay_ms": 0,
+      "committed": true,
+      "audit": {
+        "references": 2500,
+        "revision": 6,
+        "rows": {
+          "Shipment": 2500,
+          "Stock": 1000
+        },
+        "sha256": "f3edf00fc92c9b48779e6840b028f8d8058c411d2d81c328bc578ff132f1f51e",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 0,
+      "committed": false,
+      "audit": {
+        "references": 2500,
+        "revision": 6,
+        "rows": {
+          "Shipment": 2500,
+          "Stock": 1000
+        },
+        "sha256": "f3edf00fc92c9b48779e6840b028f8d8058c411d2d81c328bc578ff132f1f51e",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 0.05,
+      "committed": false,
+      "audit": {
+        "references": 2500,
+        "revision": 6,
+        "rows": {
+          "Shipment": 2500,
+          "Stock": 1000
+        },
+        "sha256": "f3edf00fc92c9b48779e6840b028f8d8058c411d2d81c328bc578ff132f1f51e",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 0.2,
+      "committed": false,
+      "audit": {
+        "references": 2500,
+        "revision": 6,
+        "rows": {
+          "Shipment": 2500,
+          "Stock": 1000
+        },
+        "sha256": "f3edf00fc92c9b48779e6840b028f8d8058c411d2d81c328bc578ff132f1f51e",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 0.5,
+      "committed": false,
+      "audit": {
+        "references": 2500,
+        "revision": 6,
+        "rows": {
+          "Shipment": 2500,
+          "Stock": 1000
+        },
+        "sha256": "f3edf00fc92c9b48779e6840b028f8d8058c411d2d81c328bc578ff132f1f51e",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 1,
+      "committed": true,
+      "audit": {
+        "references": 3000,
+        "revision": 7,
+        "rows": {
+          "Shipment": 3000,
+          "Stock": 1000
+        },
+        "sha256": "5ce02a189985e882644da10ded14ffa45af9f78ab95d8a55cac43a4c32595ff2",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 2,
+      "committed": true,
+      "audit": {
+        "references": 3500,
+        "revision": 8,
+        "rows": {
+          "Shipment": 3500,
+          "Stock": 1000
+        },
+        "sha256": "5f38b3425b9af7997b73bbf8a24547393d120d90e56188de6c6e74ed5816efbd",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 5,
+      "committed": true,
+      "audit": {
+        "references": 4000,
+        "revision": 9,
+        "rows": {
+          "Shipment": 4000,
+          "Stock": 1000
+        },
+        "sha256": "fa3231938cc4a52ff9fe0cc173cd2535318874f5fabb9f427ab4067307eb2d5f",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 10,
+      "committed": true,
+      "audit": {
+        "references": 4500,
+        "revision": 10,
+        "rows": {
+          "Shipment": 4500,
+          "Stock": 1000
+        },
+        "sha256": "60f5a2059872b65cc90bf270e2c577c842e24960f3b0e2aed6d2c8ebe62a150f",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 20,
+      "committed": true,
+      "audit": {
+        "references": 5000,
+        "revision": 11,
+        "rows": {
+          "Shipment": 5000,
+          "Stock": 1000
+        },
+        "sha256": "2a701671d59347a85956ce0d08baa3b48a544dca2a6253b48482e86f427346fd",
+        "sum_rules": 1
+      }
+    },
+    {
+      "mode": "race",
+      "delay_ms": 50,
+      "committed": true,
+      "audit": {
+        "references": 5500,
+        "revision": 12,
+        "rows": {
+          "Shipment": 5500,
+          "Stock": 1000
+        },
+        "sha256": "46092215912ab647a66a2d736e4438406a525661e245536234c814d889119b3a",
+        "sum_rules": 1
+      }
+    }
+  ]
+}

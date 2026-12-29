@@ -1,0 +1,23 @@
+{
+  "types": {
+    "Sku": {"unit":"ProductId","min":1},
+    "Dispatch": {"unit":"DispatchId","min":1},
+    "Items": {"unit":"Item","min":0},
+    "PositiveItems": {"unit":"Item","min":1}
+  },
+  "tables": {
+    "Stock": {
+      "key":"id",
+      "fields":{"id":"Sku","initial":"Items","available":"Items","outbound":"Items","capacity":"Items"},
+      "checks":["initial == available + outbound", "available <= capacity"]
+    },
+    "Shipment": {
+      "key":"id",
+      "fields":{"id":"Dispatch","sku":"Sku","qty":"PositiveItems"},
+      "references":{"sku":"Stock"}
+    }
+  },
+  "sums": {
+    "dispatched":{"child":"Shipment","by":"sku","amount":"qty","parent":"Stock","total":"outbound"}
+  }
+}

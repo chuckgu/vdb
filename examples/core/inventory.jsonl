@@ -1,0 +1,5 @@
+{"op":"ingest","table":"Stock","rows":[{"id":1,"initial":100,"available":100,"outbound":0,"capacity":120},{"id":2,"initial":40,"available":40,"outbound":0,"capacity":50}]}
+{"op":"txn","expected_revision":1,"changes":[{"op":"update","table":"Stock","key":1,"add":{"available":-7,"outbound":7}},{"op":"insert","table":"Shipment","row":{"id":1001,"sku":1,"qty":7}}]}
+{"op":"get","table":"Stock","key":1}
+{"op":"records","table":"Shipment"}
+{"op":"audit"}

@@ -1,6 +1,17 @@
 # VDB · 조회 결과의 조건을 다음 연산에 넘기는 데이터베이스
 
-VDB는 정제 타입과 쿼리 간 데이터 흐름을 실험하는 독립형 임베디드 DB다. 외부 입력이 선언한 타입을 만족하는지 확인하고, 쿼리에서 얻은 사실을 다음 쿼리의 컴파일에 쓴다. Python으로 저장 엔진과 쿼리 컴파일러를 구현하고 Z3로 정수 논리식을 판정한다. SQLite는 조인 실험에서 결과를 대조하는 데만 쓴다.
+VDB는 정제 타입과 쿼리 간 데이터 흐름을 실험하는 독립형 임베디드 DB다. Rust와 redb로 만든 영속 저장 코어와 Python 및 Z3로 만든 검증 컴파일러 참조 구현이 있다. 두 구현은 별도로 실행한다. SQLite는 조인 실험에서 결과를 대조하는 데만 쓴다.
+
+**Rust 독립 실행형 DB 코어 · [설치와 명령](CORE.md) · [복구·처리량 비교](results/core.html) · [Rust 라이브러리](crates/vdb-core/src/lib.rs) · [물류 예제](examples/core/inventory.jsonl)**
+
+저장된 스키마와 데이터, 참조, 그룹별 합계와 버전을 다시 열 때 검사한다. 20회 프로세스 강제 종료 실험에서 부분 커밋은 없었다. 100행씩 묶어 저장할 때 초당 처리량은 기존 Python 파일 모드의 24.39배였다. 작업별로 저장 구조와 접근 경로의 영향이 다르다.
+
+```bash
+cargo build --release --locked
+target/release/vdb init demo.redb examples/core/inventory.json
+target/release/vdb open demo.redb < examples/core/inventory.jsonl
+target/release/vdb audit demo.redb
+```
 
 **범용 온톨로지와 제약조건 언어 VDL 1 · [다섯 도메인 판정 보기](results/domains.html) · [문법과 재현](DOMAINS.md) · [예제](examples/domains.py) · [측정 자료](results/domains.json)**
 
