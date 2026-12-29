@@ -1063,3 +1063,8 @@ fn installed_demo_needs_no_checkout_and_never_overwrites_the_database() {
     assert!(!run().status.success());
     assert_eq!(Store::open(&t.0).unwrap().audit().unwrap(), audit);
 }
+
+#[path = "vdl/decisions.rs"]
+mod decisions;
+#[path = "vdl/exhaustive.rs"]
+mod exhaustive;
