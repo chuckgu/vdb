@@ -1,0 +1,46 @@
+name: Recover a release after runner unavailability
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_run:
+        description: Failed Portable releases run ID for the tag
+        required: true
+        type: string
+      preview_run:
+        description: Successful Portable releases run ID on main with identical build inputs
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify provenance and collect tested packages
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_RUN: ${{ inputs.tag_run }}
+          PREVIEW_RUN: ${{ inputs.preview_run }}
+        run: |
+          python3 .github/release/recover.py
+          (cd dist && sha256sum --check SHA256SUMS)
+      - name: Publish the verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.verify.outputs.tag }}
+        run: |
+          gh release create "$TAG" --verify-tag --title "VDB $TAG" --notes-file provenance.md dist/*
