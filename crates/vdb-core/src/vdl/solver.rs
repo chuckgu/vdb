@@ -38,7 +38,7 @@ impl Process {
             .or_else(|| {
                 env::current_exe()
                     .ok()
-                    .map(|p| p.with_file_name("z3"))
+                    .map(|p| p.with_file_name(format!("z3{}", env::consts::EXE_SUFFIX)))
                     .filter(|p| p.is_file())
             })
             .unwrap_or_else(|| PathBuf::from("z3"));
