@@ -1,6 +1,6 @@
 # CLI reference
 
-Run `vdb --help` for the command list. Examples use a POSIX shell and the repository root. [Install the CLI](install.md) first. The embedded demo runs from any writable directory.
+Run `vdb --help` for the command list. Examples use a POSIX shell and the repository root. Use the [source build](install.md#build-from-source) for the current models and access checks. The v0.1.0 archives use the original models without caller policies. The embedded demo runs from any writable directory.
 
 ## Create a verified database
 
@@ -23,7 +23,9 @@ The choice stays with the file. All three modes enforce the same declared rules.
 ## Send requests
 
 ```sh
-vdb vdl-open demo.redb <<'JSONL'
+echo '{"id":7,"role":"shipping"}' > shipping.json
+vdb check-call examples/domains/logistics.json returnGoods '{"key":1,"sku":1}' --caller-file shipping.json
+vdb vdl-open demo.redb --caller-file shipping.json <<'JSONL'
 {"op":"run","action":"returnGoods","args":{"key":1,"sku":1},"expected_revision":2}
 {"op":"read","table":"Stock"}
 {"op":"explain"}
@@ -35,7 +37,8 @@ Each line receives one flushed JSON response. A request can fail while the sessi
 - `run` executes one named action atomically. An optional `expected_revision` prevents a write based on stale state. When you get `stale`, re-read the relevant state and decide whether the action is still appropriate.
 - `read` returns the visible rows of a table. The current verified interface reads the full visible table, so avoid unbounded reads on large datasets.
 - `explain` returns the model's compiled checks, including assumptions for conditional proofs.
-- Use `vdb vdl-open FILE --actor 1` for a scoped model such as [SaaS](../examples/domains/saas.json). The host authenticates and binds the actor. Never let an untrusted client set that flag.
+- `check-call MODEL ACTION ARGS_JSON --caller-file FILE` validates a concrete request without opening a DB. Live guards still apply at execution.
+- The host authenticates and fixes one caller per session. For [SaaS](../examples/domains/saas.json) supply a file such as `{"id":47,"role":"editor","tenant":1}`. The legacy `--actor` flag only applies to models without `access`. Never let an agent choose flags or edit the host file. See [caller permissions](access.md).
 
 ## Inspect a database
 

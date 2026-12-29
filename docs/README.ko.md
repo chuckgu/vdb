@@ -38,7 +38,7 @@ Rust 라이브러리 또는 JSON Lines CLI로 실행할 수 있습니다. 모델
 {"ok":true,"value":{"file":"shop.redb","shipped":4,"rejected":7,"condition":"inStock","available":6,"revision":2,"reopened":true}}
 ```
 
-같은 DB에서 출고를 두 번 취소해 봅니다. 아래는 macOS와 Linux용 명령입니다. [Windows PowerShell용 명령](install.md#return-a-shipment-in-powershell)도 제공합니다.
+**v0.1.0 배포본**에서 같은 출고를 두 번 취소해 봅니다. 아래는 macOS와 Linux용 명령입니다. [Windows PowerShell용 명령](install.md#return-a-shipment-in-powershell)도 제공합니다.
 
 ```sh
 ./vdb vdl-open shop.redb <<'JSONL'
@@ -49,6 +49,19 @@ JSONL
 ```
 
 첫 번째 요청으로 재고가 10개로 돌아옵니다. 두 번째 요청은 `onlyOnce` 조건에서 거절됩니다. 마지막 조회에서 실제 저장된 재고를 확인할 수 있습니다. 데모를 다시 실행할 때는 새 파일명을 사용합니다.
+
+### main의 호출자 권한 검증
+
+[현재 소스 빌드](install.md#build-from-source)에는 5개 예제의 모든 액션에 역할별 권한이 적용됩니다. 이 빌드로 만든 데모 DB에서는 아래 명령으로 세션을 열고 위와 같은 JSON Lines를 입력하세요.
+
+```sh
+echo '{"id":7,"role":"shipping"}' > shipping.json
+vdb vdl-open shop.redb --caller-file shipping.json
+```
+
+`shipping`은 출고·반품을 처리할 수 있고, 입고인 `restock`은 `receiving`만 실행할 수 있습니다. 인사 모델에서 승인할 때는 휴가 신청 키만 보냅니다. VDB가 승인자를 호출자 ID로 고정하고 본인 신청이면 거절합니다. 인증, 역할 부여와 파일 관리는 호스트가 담당합니다. 에이전트에게 실행 옵션이나 호출자 파일을 변경할 권한을 주면 이 보호가 무력화됩니다.
+
+5개 도메인의 역할과 액션 62개 조합을 DB를 열기 전에 검사해 28개를 허용하고 34개를 거절했습니다. 업무·범위 조건은 165개 중 114개를 컴파일 시점에 증명했습니다. [검증 방법과 결과](verification.md#caller-and-role-coverage)와 [실행 예제](access.md)를 확인하세요. 기존 DB의 모델은 자동으로 변경되지 않습니다.
 
 ## 어디까지 증명할 수 있나요?
 

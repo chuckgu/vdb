@@ -47,8 +47,18 @@
       "compare": "=="
     }
   },
+  "access": {
+    "roles": [
+      "shipping",
+      "receiving",
+      "warehouseAdmin"
+    ]
+  },
   "actions": {
     "ship": {
+      "allow": [
+        "shipping"
+      ],
       "params": {
         "key": "@Shipment",
         "sku": "@Stock",
@@ -81,6 +91,9 @@
       }
     },
     "returnGoods": {
+      "allow": [
+        "shipping"
+      ],
       "params": {
         "key": "@Shipment",
         "sku": "@Stock"
@@ -111,6 +124,9 @@
       }
     },
     "restock": {
+      "allow": [
+        "receiving"
+      ],
       "params": {
         "sku": "@Stock",
         "qty": "Load"
@@ -131,6 +147,9 @@
       }
     },
     "resize": {
+      "allow": [
+        "warehouseAdmin"
+      ],
       "params": {
         "sku": "@Stock",
         "capacity": "Units"
@@ -147,6 +166,9 @@
       }
     },
     "purge": {
+      "allow": [
+        "warehouseAdmin"
+      ],
       "params": {
         "key": "@Shipment"
       },

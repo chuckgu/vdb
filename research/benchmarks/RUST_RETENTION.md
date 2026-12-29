@@ -6,19 +6,22 @@
 
 새 VDL 파일은 기본적으로 자동 선택을 사용한다. 컴파일러가 규칙별로 재계산과 저장의 예상 비용을 비교한다. 실행기는 최근 커밋의 통계를 같은 파일에 기록하고 선택을 갱신한다. 선택 단위는 이름이 있는 VDL 규칙이다. 하나의 규칙에 속한 모든 행·그룹 증명이 같은 결정을 따른다. 후속 버전은 [행과 그룹별 저장](KEYS.md)을 별도 옵션으로 지원한다.
 
-## 직접 실행하기
+## 실행 예제
 
-Rust 1.90 이상과 Z3가 필요하다. Z3 실행 파일은 `VDB_Z3` 또는 PATH로 지정하거나 vdb와 같은 폴더에 둔다. 배포본은 Z3를 포함하므로 첫 두 줄 대신 `VDB=./vdb`를 쓴다. 명령은 새 파일을 생성한다.
+아래 명령은 [호출자 권한](../../docs/access.md)을 지원하는 현재 소스 빌드 기준이다. v0.1.0 배포본은 이 옵션을 지원하지 않는다.
+
+Rust 1.90 이상과 Z3가 필요하다. Z3 실행 파일은 `VDB_Z3` 또는 PATH로 지정하거나 vdb와 같은 폴더에 둔다. 명령은 새 파일을 생성한다.
 
 ```bash
 cargo build --release --locked --bin vdb
 VDB=target/release/vdb
+echo '{"id":7,"role":"editor","tenant":1}' > editor.json
 MODEL=examples/domains/saas
 "$VDB" vdl-init auto.redb "$MODEL.json" "$MODEL.seed.json"
 "$VDB" vdl-init all.redb "$MODEL.json" "$MODEL.seed.json" --all-proofs
 for db in auto.redb all.redb
 do
-  "$VDB" vdl-open "$db" --actor 1 <<'JSONL'
+  "$VDB" vdl-open "$db" --caller-file editor.json <<'JSONL'
 {"op":"run","action":"upload","args":{"key":1,"folder":10,"title":7,"size":50}}
 {"op":"run","action":"rename","args":{"key":1,"title":8}}
 JSONL

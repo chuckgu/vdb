@@ -54,16 +54,28 @@
       "assert": "a.employee != b.employee or a.status != 1 or b.status != 1 or a.end <= b.start or b.end <= a.start"
     }
   },
+  "access": {
+    "roles": [
+      "employee",
+      "manager",
+      "hrAdmin"
+    ],
+    "identity": "@Employee"
+  },
   "actions": {
     "submit": {
+      "allow": [
+        "employee"
+      ],
+      "bind": "employee",
       "params": {
         "key": "@Leave",
-        "employee": "@Employee",
         "start": "Day",
         "end": "Day"
       },
       "rows": {
-        "Leave": "key"
+        "Leave": "key",
+        "Employee": "employee"
       },
       "write": {
         "Leave": {
@@ -77,13 +89,17 @@
         }
       },
       "ensure": {
-        "pending": "new.Leave.status == 0"
+        "pending": "new.Leave.status == 0",
+        "applicantIsCaller": "new.Leave.employee == employee"
       }
     },
     "approve": {
+      "allow": [
+        "manager"
+      ],
+      "bind": "reviewer",
       "params": {
-        "key": "@Leave",
-        "reviewer": "@Employee"
+        "key": "@Leave"
       },
       "rows": {
         "Leave": "key",
@@ -101,18 +117,25 @@
         }
       },
       "ensure": {
-        "noExtension": "new.Leave.days == Leave.days"
+        "noExtension": "new.Leave.days == Leave.days",
+        "separateReviewer": "reviewer != Leave.employee and new.Leave.employee == Leave.employee"
       }
     },
     "withdraw": {
+      "allow": [
+        "employee"
+      ],
+      "bind": "employee",
       "params": {
         "key": "@Leave"
       },
       "rows": {
-        "Leave": "key"
+        "Leave": "key",
+        "Employee": "employee"
       },
       "require": {
-        "openRequest": "Leave.status != 2"
+        "openRequest": "Leave.status != 2",
+        "ownLeave": "employee == Leave.employee"
       },
       "write": {
         "Leave": {
@@ -120,9 +143,15 @@
             "status": "2"
           }
         }
+      },
+      "ensure": {
+        "withdrawByOwner": "employee == Leave.employee and new.Leave.employee == employee"
       }
     },
     "setQuota": {
+      "allow": [
+        "hrAdmin"
+      ],
       "params": {
         "key": "@Employee",
         "days": "Quota"
@@ -139,6 +168,9 @@
       }
     },
     "purge": {
+      "allow": [
+        "hrAdmin"
+      ],
       "params": {
         "key": "@Leave"
       },

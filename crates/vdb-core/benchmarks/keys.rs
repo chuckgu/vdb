@@ -16,7 +16,7 @@ fn requests(domain: &str, agent: i64, phase: usize) -> Vec<Request> {
                 _ => 32 + ((cycle * 37) % 64) * AGENTS,
             };
         let k = 2_000_000 + phase as i64 * 10000 + agent * 1000 + cycle;
-        let mut add = |a, v| stream.push((a, row(v), (domain == "saas").then_some(g)));
+        let mut add = |a, v| stream.push(request(domain, a, v, g, g + 1));
         match domain {
             "reservation" => {
                 add(
@@ -28,11 +28,8 @@ fn requests(domain: &str, agent: i64, phase: usize) -> Vec<Request> {
                 add("purge", json!({"key":k}));
             }
             "hr" => {
-                add(
-                    "submit",
-                    json!({"key":k,"employee":g,"start":100,"end":102}),
-                );
-                add("approve", json!({"key":k,"reviewer":g+1}));
+                add("submit", json!({"key":k,"start":100,"end":102}));
+                add("approve", json!({"key":k}));
                 add("withdraw", json!({"key":k}));
                 add("purge", json!({"key":k}));
             }
@@ -75,8 +72,10 @@ fn block(db: &Store, jobs: &[Vec<Request>], index: usize) -> Value {
                 scope.spawn(move || {
                     let mut out = Vec::with_capacity(32);
                     gate.wait();
-                    for (action, args, actor) in &job[start..start + 32] {
-                        let (_, stats, ns) = db.run_profiled(action, args, *actor, None).unwrap();
+                    for (action, args, caller) in &job[start..start + 32] {
+                        let (_, stats, ns) = db
+                            .run_profiled(action, args, Context::Authenticated(caller), None)
+                            .unwrap();
                         out.push((stats, ns));
                     }
                     out

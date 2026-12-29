@@ -2,6 +2,8 @@
 
 A VDL 1 model is a JSON document. Start with a rule you want every committed state to satisfy, then list the actions that may change that state.
 
+This minimal example uses legacy VDL without caller restrictions. For an agent-facing model, [declare roles and bind the caller](access.md).
+
 Save the following model as `counter.json`. The counter can increase up to its configured limit.
 
 ```json
@@ -45,7 +47,8 @@ Expect one accepted request, one `fits` rejection and a final `used` value of 4.
 ## Model vocabulary
 
 - `types` gives each bounded integer a unit and inclusive minimum and maximum. A quantity in days cannot be added to a byte count. Entities have an implicit positive `id`. Use `@Entity` for typed keys and references.
-- `rows` maps an entity to the parameter naming the row to read or write. An action can edit one row per named entity. It can change multiple entities in the same transaction.
+- `access.roles` defines the available roles. Each protected action lists permitted roles in `allow`. With `access.identity`, an action can `bind` a typed symbol to the host caller ID.
+- `rows` maps an entity to the parameter or bound identity naming the row to read or write. An action can edit one row per named entity. It can change multiple entities in the same transaction.
 - `require` names preconditions. `write` describes an insert, update or deletion. Expressions refer to the original rows. An `ensure` condition can mention `new.Entity.field`.
 - Rules constrain the seed and future commits. Expressions support integer arithmetic in the supported linear fragment, comparisons and boolean operators. The compiler rejects unknown fields, incompatible units and unsupported expressions.
 

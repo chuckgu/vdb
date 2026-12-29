@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize, Serializer, ser::SerializeSeq};
 use serde_json::json;
 use std::env;
 use std::io::{self, BufRead, Write};
-use vdb_core::vdl::{Model, ProofPolicy, Store};
+use vdb_core::vdl::{Caller, Model, ProofPolicy, Store};
 use vdb_core::{Core, Error, Mutation, Result, Row, Transaction, parse};
 
 const USAGE: &str = "VDB — an embedded database with verified write actions
@@ -16,8 +16,12 @@ Get started
 
 Verified databases
   vdb compile MODEL.json           Show static checks and runtime obligations
+  vdb check-call MODEL.json ACTION ARGS_JSON --caller-file FILE
+                                   Check role and inputs without opening a DB
   vdb vdl-init FILE MODEL.json SEED.json [--adaptive-proofs | --all-proofs]
-  vdb vdl-open FILE [--actor ID]   Read JSON Lines from stdin (run, read, explain)
+  vdb vdl-open FILE --caller-file FILE
+                                   Host-bound JSON Lines (run, read, explain)
+  vdb vdl-open FILE [--actor ID]   Legacy models without an access policy
   vdb vdl-audit FILE               Check all rows, references, rules and proofs
   vdb vdl-proofs FILE [RULE GROUP] Inspect the plan or one row/group certificate
 
@@ -203,14 +207,37 @@ enum VerifiedRequest {
     },
     Explain {},
 }
-fn verified_session(db: Store, actor: Option<i64>) -> Result<()> {
+fn verified_session(db: Store, flags: &[String]) -> Result<()> {
+    // Only the host chooses the identity. Never merge session claims from stdin.
+    let caller: Option<Caller> = match flags {
+        [flag, path] if flag == "--caller-file" => Some(parse(&input(path)?)?),
+        [] => None,
+        [flag, _] if flag == "--actor" => None,
+        _ => return Err(Error::new("usage", USAGE)),
+    };
+    let actor = if let Some(caller) = &caller {
+        db.model().check_caller(caller)?;
+        caller.tenant
+    } else if db.model().roles().is_some() {
+        return Err(Error::new("identity", "host caller required"));
+    } else if let [_, id] = flags {
+        Some(id.parse().map_err(|e| Error::new("scope", e))?)
+    } else {
+        None
+    };
     session(|line| match parse::<VerifiedRequest>(line)? {
         VerifiedRequest::Run {
             action,
             args,
             expected_revision,
-        } => reply(db.run(&action, &args, actor, expected_revision)?),
-        VerifiedRequest::Read { table } => reply(db.read(&table, actor)?),
+        } => match &caller {
+            Some(caller) => reply(db.run_as(&action, &args, caller, expected_revision)?),
+            None => reply(db.run(&action, &args, actor, expected_revision)?),
+        },
+        VerifiedRequest::Read { table } => match &caller {
+            Some(caller) => reply(db.read_as(&table, caller)?),
+            None => reply(db.read(&table, actor)?),
+        },
         VerifiedRequest::Explain {} => reply(db.model().explain()),
     })
 }
@@ -222,13 +249,18 @@ fn input(path: &str) -> Result<String> {
 // Use the distributed model verbatim, including in a standalone installation.
 fn demo(file: &str) -> Result<()> {
     let model = Model::compile(include_str!("../../../examples/domains/logistics.json"))?;
+    let caller = Caller {
+        id: 1,
+        role: "shipping".into(),
+        tenant: None,
+    };
     let seed = parse(include_str!(
         "../../../examples/domains/logistics.seed.json"
     ))?;
     let db = Store::create(file, model, seed)?;
     let ship = |key, qty| {
         let args = Row::from([("key".into(), key), ("sku".into(), 1), ("qty".into(), qty)]);
-        db.run("ship", &args, None, None)
+        db.run_as("ship", &args, &caller, None)
     };
     let receipt = ship(1, 4)?;
     let rejection = match ship(2, 7) {
@@ -298,10 +330,13 @@ fn run() -> Result<()> {
             let db = Store::create_with_policy(file, model, parse(&input(seed)?)?, policy)?;
             println!("{}", json!({"ok":true,"value":db.audit()?}));
         }
-        [cmd, file] if cmd == "vdl-open" => verified_session(Store::open(file)?, None)?,
-        [cmd, file, flag, id] if cmd == "vdl-open" && flag == "--actor" => {
-            let actor = id.parse().map_err(|e| Error::new("scope", e))?;
-            verified_session(Store::open(file)?, Some(actor))?;
+        [cmd, file, flags @ ..] if cmd == "vdl-open" => {
+            verified_session(Store::open(file)?, flags)?
+        }
+        [cmd, path, action, args, flag, file] if cmd == "check-call" && flag == "--caller-file" => {
+            let model = Model::compile(&input(path)?)?;
+            let report = model.compile_call(action, &parse(args)?, &parse(&input(file)?)?)?;
+            println!("{}", json!({"ok":true,"value":report}));
         }
         [cmd, file, rule, id] if cmd == "vdl-proofs" => {
             let group = id.parse().map_err(|e| Error::new("input", e))?;

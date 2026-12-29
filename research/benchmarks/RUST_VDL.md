@@ -10,7 +10,9 @@ Rust 실행 파일은 기존 [VDL 1 선언과 초기 데이터](../../examples/d
 
 ## 실행 예제
 
-소스 빌드에는 Rust 1.90 이상과 Cargo가 필요하다. 검증 모델을 다룰 때는 신뢰하는 Z3 실행 파일을 `VDB_Z3` 환경 변수로 지정하거나 `vdb`와 같은 디렉터리 또는 PATH에 둔다. 실험은 Z3 4.16.0을 사용했다. [배포 묶음](../../docs/install.md)에는 두 실행 파일이 함께 들어 있다. 배포본에서는 아래의 빌드와 경로 설정을 건너뛰고 `VDB=./vdb`를 쓴다.
+아래 명령은 [호출자 권한](../../docs/access.md)을 지원하는 현재 소스 빌드 기준이다. v0.1.0 배포본은 이 옵션을 지원하지 않는다.
+
+소스 빌드에는 Rust 1.90 이상과 Cargo가 필요하다. 검증 모델을 다룰 때는 신뢰하는 Z3 실행 파일을 `VDB_Z3` 환경 변수로 지정하거나 `vdb`와 같은 디렉터리 또는 PATH에 둔다. 실험은 Z3 4.16.0을 사용했다.
 
 ```bash
 cargo build --release --locked --bin vdb
@@ -18,7 +20,8 @@ VDB=target/release/vdb
 MODEL=examples/domains/logistics
 "$VDB" compile "$MODEL.json"
 "$VDB" vdl-init warehouse.redb "$MODEL.json" "$MODEL.seed.json"
-"$VDB" vdl-open warehouse.redb <<'JSONL'
+echo '{"id":7,"role":"shipping"}' > shipping.json
+"$VDB" vdl-open warehouse.redb --caller-file shipping.json <<'JSONL'
 {"op":"run","action":"ship","args":{"key":1,"sku":1,"qty":4},"expected_revision":1}
 {"op":"run","action":"ship","args":{"key":2,"sku":1,"qty":7}}
 {"op":"read","table":"Stock"}
@@ -28,7 +31,7 @@ JSONL
 
 첫 요청은 가용량을 10에서 6으로 줄이고 출고 기록을 같은 커밋에 저장한다. 다음 요청은 `inStock`에서 거절된다. 파일을 다시 열면 버전 2, 재고 2행, 출고 기록 1행을 확인한다. `vdl-init`은 기존 파일을 덮어쓰지 않는다. `{"op":"explain"}`으로 현재 계획을 볼 수 있다.
 
-SaaS에서는 호스트가 `vdb vdl-open tenant.redb --actor 1`처럼 세션의 테넌트를 고정한다. 거래 인자로 `actor`를 덮어쓸 수 없다. **호스트가 인증과 파일 접근 권한을 관리해야 한다.** CLI를 직접 실행할 수 있는 사람은 세션의 테넌트를 지정할 수 있다. 일반 `open`과 `Core::open`은 VDL 전용 파일 형식을 거절한다. 일반 코어 파일에 VDL을 자동으로 적용하거나 기존 파일을 변환하지 않는다.
+SaaS에서는 호스트가 `{"id":7,"role":"editor","tenant":1}`을 호스트 파일에 넣고 `--caller-file`로 세션의 테넌트를 고정한다. 거래 인자로 `actor`를 덮어쓸 수 없다. **호스트가 인증과 파일 접근 권한을 관리해야 한다.** CLI를 직접 실행할 수 있는 사람은 세션의 테넌트를 지정할 수 있다. 일반 `open`과 `Core::open`은 VDL 전용 파일 형식을 거절한다. 일반 코어 파일에 VDL을 자동으로 적용하거나 기존 파일을 변환하지 않는다.
 
 ## 정적 검증의 범위
 

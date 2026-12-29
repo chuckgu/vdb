@@ -2,14 +2,16 @@ use super::*;
 use crate::Row;
 use serde::Serialize;
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct Report {
+    pub params: Names,
+    pub access: Option<Permission>,
     pub action: String,
     pub operations: IndexMap<String, &'static str>,
     pub checks: Vec<Check>,
-    pub dynamic: [&'static str; 3],
+    pub dynamic: Vec<&'static str>,
 }
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct Check {
     pub rule: String,
     pub kind: &'static str,
@@ -91,7 +93,6 @@ impl Proof<'_> {
 
 pub(super) struct Plan {
     pub report: Report,
-    pub params: Names,
     pub rows: Names,
     pub pre: Vec<(String, Expr)>,
     pub edits: Named<Named<(Expr, bool)>>,
@@ -111,9 +112,15 @@ impl Plan {
                 return Err(schema(format!("ambiguous condition {k}")));
             }
         }
+        let access = Permission::compile(c, label, &a)?;
+        let binding = access.as_ref().and_then(|p| p.binding.as_ref());
         let mut env = Env::new();
         let mut facts = vec![];
-        for (k, typ) in &a.params {
+        for (k, typ) in a
+            .params
+            .iter()
+            .chain(binding.map(|b| (&b.name, &b.identity)))
+        {
             name(k)?;
             if matches!(k.as_str(), "actor" | "new") || c.fields.contains_key(k) {
                 return Err(schema(k));
@@ -132,7 +139,11 @@ impl Plan {
         let mut operations = Named::new();
         for (t, key) in &a.rows {
             c.columns(t)?;
-            if a.params.get(key) != Some(&format!("@{t}")) {
+            let key_type = a
+                .params
+                .get(key)
+                .or_else(|| binding.filter(|b| b.name == *key).map(|b| &b.identity));
+            if key_type != Some(&format!("@{t}")) {
                 return Err(Error::new("unit", key));
             }
             let mode = match a.write.get(t) {
@@ -256,15 +267,23 @@ impl Plan {
             }
             proof.solver.restore(mark);
         }
+        let mut dynamic = vec!["argument types", "key presence", "foreign keys"];
+        if access.is_some() {
+            dynamic.push("host caller and allowed role");
+        }
+        if c.scope.is_some() {
+            dynamic.push("tenant context");
+        }
         let report = Report {
+            params: a.params,
+            access,
             action: label.into(),
             operations,
             checks: proof.checks,
-            dynamic: ["argument types", "key presence", "foreign keys"],
+            dynamic,
         };
         Ok(Self {
             report,
-            params: a.params,
             rows: a.rows,
             pre,
             edits,

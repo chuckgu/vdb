@@ -38,7 +38,7 @@ The demo creates a real database, ships four of ten units, attempts to ship seve
 {"ok":true,"value":{"file":"shop.redb","shipped":4,"rejected":7,"condition":"inStock","available":6,"revision":2,"reopened":true}}
 ```
 
-Return the shipment twice in a POSIX shell. [PowerShell instructions](docs/install.md#return-a-shipment-in-powershell) use the same requests.
+For the **v0.1.0 download**, return the shipment twice in a POSIX shell. [PowerShell instructions](docs/install.md#return-a-shipment-in-powershell) use the same requests.
 
 ```sh
 ./vdb vdl-open shop.redb <<'JSONL'
@@ -49,6 +49,17 @@ JSONL
 ```
 
 The first return restores the ten units. The second fails with `onlyOnce`. The session continues, so the final read shows what actually committed. Use a fresh filename to repeat the demo.
+
+### Caller permissions on main
+
+The [source build](docs/install.md#build-from-source) protects every action in the five examples. For a demo database created by this build, use the following command with the same JSON Lines. The host chooses the caller and controls the file.
+
+```sh
+echo '{"id":7,"role":"shipping"}' > shipping.json
+vdb vdl-open shop.redb --caller-file shipping.json
+```
+
+The shipping role can return a shipment. Only the receiving role can restock. In the leave model a manager sends just the leave key. VDB binds the reviewer to the caller and rejects self-approval. [Try a denied call without opening a DB](docs/access.md) or [inspect all 62 role and action combinations](docs/verification.md#caller-and-role-coverage). Databases created with old models retain their original rules.
 
 ## What gets verified?
 

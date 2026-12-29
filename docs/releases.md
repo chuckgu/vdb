@@ -4,7 +4,7 @@
 
 ## Test a candidate
 
-Select **Run workflow** on the candidate branch. Changes to release tooling on `main` also start a dry run. These runs upload temporary Actions artifacts only. Each native job builds with `Cargo.lock`, checks the solver download, extracts the package into a fresh directory and runs the CLI with an isolated `PATH` and no `VDB_Z3`. The inventory demo must reopen successfully. A return must commit exactly once and the independent audit must report revision 3.
+Select **Run workflow** on the candidate branch. Changes to release tooling on `main` also start a dry run. These runs upload temporary Actions artifacts only. Each native job builds with `Cargo.lock`, checks the solver download, extracts the package into a fresh directory and runs the CLI with an isolated `PATH` and no `VDB_Z3`. The inventory demo must reopen successfully. An attempt to restock under the shipping role must fail with `forbidden`. A return must commit exactly once and the independent audit must report revision 3.
 
 To test one native bundle locally, install Rust stable with the matching target, Python 3.12+ and curl. Run this on an x86-64 Linux host or substitute the matching target name on another host.
 

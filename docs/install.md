@@ -51,7 +51,7 @@ Expect `"available":6`, `"revision":2` and `"reopened":true`. The file now conta
 
 ### Return a shipment in PowerShell
 
-Run this in the folder where you created `shop.redb`. The first return restores ten units. The duplicate fails with `onlyOnce`. The audit reopens the DB and reports revision 3.
+The example below uses the v0.1.0 download. Run it in the folder where you created `shop.redb`. The first return restores ten units. The duplicate fails with `onlyOnce`. The audit reopens the DB and reports revision 3.
 
 ```powershell
 @'
@@ -61,6 +61,8 @@ Run this in the folder where you created `shop.redb`. The first return restores 
 '@ | .\vdb.exe vdl-open shop.redb
 .\vdb.exe vdl-audit shop.redb
 ```
+
+For a demo created with the current [source build](#build-from-source), first run `'{"id":7,"role":"shipping"}' | Set-Content -Encoding ascii shipping.json` and append `--caller-file shipping.json` to the `vdl-open` command. See [caller permissions](access.md) before exposing a session to an agent.
 
 ### Use VDB from other directories
 
@@ -109,6 +111,7 @@ For a local build without installing, use `cargo build --locked --release --bin 
 | --- | --- |
 | `unproved` or failure to launch Z3 | Verify the solver path and executable permission. A timeout or unknown result also stops compilation. |
 | `storage` on creation | Choose a new filename in a writable directory. The demo and init commands refuse to overwrite existing files. |
+| `identity` or `forbidden` | Use a host-managed `--caller-file` for protected models and check the action's `access.allow` in the compile report. |
 | `format` | Use `vdl-open` for a model database and `open` for a storage-only database. Older binaries cannot read the new adaptive format. |
 | File already open | Close the other process. Share one Rust `Store` or use a single long-lived CLI session. |
 

@@ -16,6 +16,11 @@ Windows PowerShell
 
 The demo ships 4 of 10 units, rejects a request for 7 and reopens the file
 with 6 units left. Try --help for CLI commands. Only open trusted files.
+Opening the demo for JSON Lines requires --caller-file with host-managed
+claims. A shipping example is {"id":7,"role":"shipping"}. Never let an agent
+choose the claims or command line. See the caller guide for role examples.
+https://github.com/chuckgu/vdb/blob/main/docs/access.md
+
 This developer preview uses local storage. Back up your data regularly.
 
 압축을 모두 푼 폴더에서 운영체제에 맞는 명령을 실행하세요.

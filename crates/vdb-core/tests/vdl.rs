@@ -10,8 +10,16 @@ use std::{
 };
 use vdb_core::{
     Core, Row, parse,
-    vdl::{Model, ProofPolicy, Seed, Store},
+    vdl::{Caller, Model, ProofPolicy, Seed, Store},
 };
+
+fn caller(role: &str, id: i64, tenant: Option<i64>) -> Caller {
+    Caller {
+        id,
+        role: role.into(),
+        tenant,
+    }
+}
 
 struct Temp(PathBuf);
 impl Temp {
@@ -60,11 +68,11 @@ fn row(v: Value) -> Row {
 }
 
 #[test]
-fn five_original_declarations() {
+fn five_domain_declarations() {
     let mut counts = [0; 4];
     for (d, n) in [
         ("reservation", 14),
-        ("hr", 14),
+        ("hr", 17),
         ("health", 13),
         ("logistics", 13),
         ("saas", 15),
@@ -102,7 +110,7 @@ fn five_original_declarations() {
             );
         }
     }
-    assert_eq!(counts, [69, 44, 42, 6]);
+    assert_eq!(counts, [72, 45, 42, 6]);
 }
 
 #[test]
@@ -155,21 +163,29 @@ fn sealed_file_actor_and_restart() {
     let db = t.create("saas");
     let mut args = row(json!({"key":1,"folder":10,"title":7,"size":50}));
     assert_eq!(
-        db.run("upload", &args, None, None).unwrap_err().code,
+        db.run_as("upload", &args, &caller("editor", 1, None), None)
+            .unwrap_err()
+            .code,
         "scope"
     );
     args.insert("actor".into(), 1);
     assert_eq!(
-        db.run("upload", &args, Some(2), None).unwrap_err().code,
+        db.run_as("upload", &args, &caller("editor", 1, Some(2)), None)
+            .unwrap_err()
+            .code,
         "shape"
     );
     args.remove("actor");
     assert_eq!(
-        db.run("upload", &args, Some(1), Some(1)).unwrap().revision,
+        db.run_as("upload", &args, &caller("editor", 1, Some(1)), Some(1))
+            .unwrap()
+            .revision,
         2
     );
     assert_eq!(
-        db.run("upload", &args, Some(1), Some(1)).unwrap_err().code,
+        db.run_as("upload", &args, &caller("editor", 1, Some(1)), Some(1))
+            .unwrap_err()
+            .code,
         "stale"
     );
     let before = db.audit().unwrap();
@@ -179,9 +195,14 @@ fn sealed_file_actor_and_restart() {
     assert!(db.read("Document", Some(2)).unwrap().is_empty());
     assert_eq!(db.read("Document", Some(1)).unwrap().len(), 1);
     assert_eq!(
-        db.run("deleteFile", &row(json!({"key":1})), Some(2), None)
-            .unwrap_err()
-            .code,
+        db.run_as(
+            "deleteFile",
+            &row(json!({"key":1})),
+            &caller("editor", 1, Some(2)),
+            None
+        )
+        .unwrap_err()
+        .code,
         "scope"
     );
     assert_eq!(db.audit().unwrap(), before);
@@ -204,7 +225,12 @@ fn unproved_group_delta_is_checked_atomically() {
     .unwrap();
     let before = db.audit().unwrap();
     let error = db
-        .run("ship", &row(json!({"key":1,"sku":1,"qty":4})), None, None)
+        .run_as(
+            "ship",
+            &row(json!({"key":1,"sku":1,"qty":4})),
+            &caller("shipping", 1, None),
+            None,
+        )
         .unwrap_err();
     assert_eq!(error.condition.as_deref(), Some("dispatched"));
     assert_eq!(db.audit().unwrap(), before);
@@ -214,6 +240,7 @@ fn unproved_group_delta_is_checked_atomically() {
 fn joint_updates_include_unchanged_neighbours() {
     let mut m = spec("health");
     m["actions"]["correct"] = json!({
+        "allow":["registrar"],
         "params":{"key":"@Visit","entry":"@Prescription","d":"Day"},
         "rows":{"Visit":"key","Prescription":"entry"},
         "write":{"Visit":{"update":{"day":"d"}},"Prescription":{"update":{"start":"d"}}}
@@ -227,10 +254,10 @@ fn joint_updates_include_unchanged_neighbours() {
     let t = Temp::new();
     let db = Store::create(&t.0, Model::compile(&m.to_string()).unwrap(), data).unwrap();
     let run = |date| {
-        db.run(
+        db.run_as(
             "correct",
             &row(json!({"key":10,"entry":1,"d":date})),
-            None,
+            &caller("registrar", 1, None),
             None,
         )
     };
@@ -246,6 +273,7 @@ fn joint_updates_include_unchanged_neighbours() {
 fn sum_checks_both_affected_groups() {
     let mut m = spec("hr");
     m["actions"]["reassign"] = json!({
+        "allow":["hrAdmin"],
         "params":{"key":"@Leave","newId":"@Employee","cap":"Quota"},
         "rows":{"Leave":"key","Employee":"newId"},
         "write":{"Leave":{"update":{"employee":"newId"}},"Employee":{"update":{"quota":"cap"}}}
@@ -257,10 +285,10 @@ fn sum_checks_both_affected_groups() {
     let t = Temp::new();
     let db = Store::create(&t.0, Model::compile(&m.to_string()).unwrap(), data).unwrap();
     let run = |cap| {
-        db.run(
+        db.run_as(
             "reassign",
             &row(json!({"key":1,"newId":2,"cap":cap})),
-            None,
+            &caller("hrAdmin", 1, None),
             None,
         )
     };
@@ -274,10 +302,10 @@ fn sum_checks_both_affected_groups() {
 
 #[test]
 fn concurrent_writers_cannot_race_residual_checks() {
-    for (domain, action, actor, expected) in [
-        ("reservation", "reserve", None, 1),
-        ("saas", "upload", Some(1), 4),
-        ("logistics", "ship", None, 5),
+    for (domain, action, role, actor, expected) in [
+        ("reservation", "reserve", "bookingAgent", None, 1),
+        ("saas", "upload", "editor", Some(1), 4),
+        ("logistics", "ship", "shipping", None, 5),
     ] {
         let t = Temp::new();
         let db = t.create(domain);
@@ -295,7 +323,7 @@ fn concurrent_writers_cannot_race_residual_checks() {
                     let (db, gate) = (&db, &gate);
                     scope.spawn(move || {
                         gate.wait();
-                        db.run(action, &args, actor, None)
+                        db.run_as(action, &args, &caller(role, key, actor), None)
                     })
                 })
                 .collect();
@@ -372,18 +400,23 @@ fn unavailable_solver_cannot_publish_a_database() {
 fn field_dependencies_survive_restart_and_propagate_to_parents() {
     let t = Temp::new();
     let db = t.create_all("saas");
-    db.run(
+    db.run_as(
         "upload",
         &row(json!({"key":1,"folder":10,"title":7,"size":50})),
-        Some(1),
+        &caller("editor", 1, Some(1)),
         None,
     )
     .unwrap();
     let cap = db.evidence("storageQuota", 1).unwrap();
     assert_eq!(cap.sum.as_deref(), Some("50"));
     assert_eq!(cap.established_at, 2);
-    db.run("rename", &row(json!({"key":1,"title":8})), Some(1), None)
-        .unwrap();
+    db.run_as(
+        "rename",
+        &row(json!({"key":1,"title":8})),
+        &caller("editor", 1, Some(1)),
+        None,
+    )
+    .unwrap();
     let report = db.proofs().unwrap();
     assert_eq!(report.revision, 3);
     assert_eq!(report.last_commit.refreshed, 1);
@@ -408,17 +441,22 @@ fn field_dependencies_survive_restart_and_propagate_to_parents() {
     assert_eq!(db.evidence("storageQuota", 1).unwrap().established_at, 2);
     assert_eq!(db.evidence("storageQuota", 2).unwrap().established_at, 1);
     let fail = db
-        .run(
+        .run_as(
             "upload",
             &row(json!({"key":2,"folder":10,"title":9,"size":51})),
-            Some(1),
+            &caller("editor", 1, Some(1)),
             None,
         )
         .unwrap_err();
     assert_eq!(fail.condition.as_deref(), Some("storageQuota"));
     assert_eq!(db.proofs().unwrap().last_commit, report.last_commit);
-    db.run("deleteFile", &row(json!({"key":1})), Some(1), None)
-        .unwrap();
+    db.run_as(
+        "deleteFile",
+        &row(json!({"key":1})),
+        &caller("editor", 1, Some(1)),
+        None,
+    )
+    .unwrap();
     assert!(db.evidence("uniqueTitle", 10).is_err());
     assert_eq!(
         db.evidence("storageQuota", 1).unwrap().sum.as_deref(),
@@ -433,10 +471,10 @@ fn foreign_key_failure_rolls_back_the_proof_write() {
     let db = t.create_all("health");
     let before = db.audit().unwrap();
     let error = db
-        .run(
+        .run_as(
             "record",
             &row(json!({"key":31,"patient":99,"day":1})),
-            None,
+            &caller("registrar", 1, None),
             None,
         )
         .unwrap_err();
@@ -461,10 +499,10 @@ fn a_non_disjunct_is_not_a_partition_proof() {
     )
     .unwrap();
     let upload = |key, actor, folder| {
-        db.run(
+        db.run_as(
             "upload",
             &row(json!({"key":key,"folder":folder,"title":2,"size":1})),
-            Some(actor),
+            &caller("editor", 1, Some(actor)),
             None,
         )
     };
@@ -483,8 +521,13 @@ fn cache_loss_and_wrong_transcript_require_safe_recovery() {
     const FACTS: TableDefinition<(u32, i64), &[u8]> = TableDefinition::new("vdl.facts.v1");
     let t = Temp::new();
     let db = t.create_all("logistics");
-    db.run("ship", &row(json!({"key":1,"sku":1,"qty":3})), None, None)
-        .unwrap();
+    db.run_as(
+        "ship",
+        &row(json!({"key":1,"sku":1,"qty":3})),
+        &caller("shipping", 1, None),
+        None,
+    )
+    .unwrap();
     let audit = db.audit().unwrap();
     drop(db);
     for test in 0..3 {
@@ -584,10 +627,10 @@ fn overlapping_approvals_and_prescriptions_serialize_after_reopen() {
         };
         if domain == "hr" {
             for key in 1..=8 {
-                db.run(
+                db.run_as(
                     "submit",
-                    &row(json!({"key":key,"employee":1,"start":50,"end":52})),
-                    None,
+                    &row(json!({"key":key,"start":50,"end":52})),
+                    &caller("employee", 1, None),
                     None,
                 )
                 .unwrap();
@@ -613,12 +656,17 @@ fn overlapping_approvals_and_prescriptions_serialize_after_reopen() {
                     scope.spawn(move || {
                         gate.wait();
                         if domain == "hr" {
-                            db.run("approve", &row(json!({"key":key,"reviewer":2})), None, None)
+                            db.run_as(
+                                "approve",
+                                &row(json!({"key":key})),
+                                &caller("manager", 2, None),
+                                None,
+                            )
                         } else {
-                            db.run(
+                            db.run_as(
                                 "prescribe",
                                 &row(json!({"key":key,"visit":10,"drug":7,"start":11,"end":12})),
-                                None,
+                                &caller("clinician", 1, None),
                                 None,
                             )
                         }
@@ -731,8 +779,13 @@ fn changing_the_stored_plan_requires_revalidation() {
     let t = Temp::new();
     let db = t.create("logistics");
     assert_eq!(db.proofs().unwrap().certificates, 0);
-    db.run("ship", &row(json!({"key":1,"sku":1,"qty":3})), None, None)
-        .unwrap();
+    db.run_as(
+        "ship",
+        &row(json!({"key":1,"sku":1,"qty":3})),
+        &caller("shipping", 1, None),
+        None,
+    )
+    .unwrap();
     let audit = db.audit().unwrap();
     let fact = db.evidence("dispatched", 1).unwrap();
     assert!(!fact.persisted);
@@ -777,10 +830,10 @@ fn adaptive_each_distinguishes_rows_and_does_not_skip_a_changed_input() {
     )
     .unwrap();
     let resize = |db: &Store, sku, capacity| {
-        db.run(
+        db.run_as(
             "resize",
             &row(json!({"sku":sku,"capacity":capacity})),
-            None,
+            &caller("warehouseAdmin", 1, None),
             None,
         )
     };
@@ -822,6 +875,7 @@ fn adaptive_each_distinguishes_rows_and_does_not_skip_a_changed_input() {
 fn adaptive_sums_cover_both_sides_of_group_moves_and_rollback() {
     let mut m = spec("hr");
     m["actions"]["reassign"] = json!({
+        "allow":["hrAdmin"],
         "params":{"key":"@Leave","newId":"@Employee","cap":"Quota"},
         "rows":{"Leave":"key","Employee":"newId"},
         "write":{"Leave":{"update":{"employee":"newId"}},"Employee":{"update":{"quota":"cap"}}}
@@ -846,14 +900,19 @@ fn adaptive_sums_cover_both_sides_of_group_moves_and_rollback() {
     )
     .unwrap();
     for j in 0..5 {
-        db.run("setQuota", &row(json!({"key":1,"days":11+j})), None, None)
-            .unwrap();
+        db.run_as(
+            "setQuota",
+            &row(json!({"key":1,"days":11+j})),
+            &caller("hrAdmin", 1, None),
+            None,
+        )
+        .unwrap();
     }
     let change = |db: &Store, employee, cap| {
-        db.run(
+        db.run_as(
             "reassign",
             &row(json!({"key":1,"newId":employee,"cap":cap})),
-            None,
+            &caller("hrAdmin", 1, None),
             None,
         )
     };
@@ -903,10 +962,10 @@ fn adaptive_projected_rows_follow_edits_deletes_and_group_moves() {
     )
     .unwrap();
     let rename = |db: &Store, key, title| {
-        db.run(
+        db.run_as(
             "rename",
             &row(json!({"key":key,"title":title})),
-            Some(1),
+            &caller("editor", 1, Some(1)),
             None,
         )
     };
@@ -919,8 +978,13 @@ fn adaptive_projected_rows_follow_edits_deletes_and_group_moves() {
         rename(&db, 2, 27).unwrap_err().condition.as_deref(),
         Some("uniqueTitle")
     );
-    db.run("move", &row(json!({"key":1,"folder":11})), Some(1), None)
-        .unwrap();
+    db.run_as(
+        "move",
+        &row(json!({"key":1,"folder":11})),
+        &caller("editor", 1, Some(1)),
+        None,
+    )
+    .unwrap();
     rename(&db, 2, 27).unwrap();
     assert!(rename(&db, 9, 27).is_err());
     let audit = db.audit().unwrap();
@@ -928,8 +992,13 @@ fn adaptive_projected_rows_follow_edits_deletes_and_group_moves() {
     let db = Store::open(&t.0).unwrap();
     assert_eq!(audit, db.audit().unwrap());
     assert!(rename(&db, 3, 27).is_err());
-    db.run("deleteFile", &row(json!({"key":2})), Some(1), None)
-        .unwrap();
+    db.run_as(
+        "deleteFile",
+        &row(json!({"key":2})),
+        &caller("editor", 1, Some(1)),
+        None,
+    )
+    .unwrap();
     rename(&db, 3, 27).unwrap();
     assert!(rename(&db, 4, 27).is_err());
     db.audit().unwrap();
@@ -959,10 +1028,10 @@ fn incomplete_sparse_facts_rebuild_from_data_and_concurrent_writers_obey_quota()
     )
     .unwrap();
     for quota in (9..=14).rev() {
-        db.run(
+        db.run_as(
             "resizePlan",
             &row(json!({"key":1,"quota":quota})),
-            Some(1),
+            &caller("tenantAdmin", 1, Some(1)),
             None,
         )
         .unwrap();
@@ -984,10 +1053,10 @@ fn incomplete_sparse_facts_rebuild_from_data_and_concurrent_writers_obey_quota()
                 let (b, db) = (&barrier, &db);
                 scope.spawn(move || {
                     b.wait();
-                    db.run(
+                    db.run_as(
                         "upload",
                         &row(json!({"key":key,"folder":10,"title":key,"size":1})),
-                        Some(1),
+                        &caller("editor", 1, Some(1)),
                         None,
                     )
                 })
@@ -1027,10 +1096,10 @@ fn incomplete_sparse_facts_rebuild_from_data_and_concurrent_writers_obey_quota()
         Some("9")
     );
     assert!(
-        db.run(
+        db.run_as(
             "resizePlan",
             &row(json!({"key":1,"quota":8})),
-            Some(1),
+            &caller("tenantAdmin", 1, Some(1)),
             None
         )
         .is_err()
@@ -1064,6 +1133,8 @@ fn installed_demo_needs_no_checkout_and_never_overwrites_the_database() {
     assert_eq!(Store::open(&t.0).unwrap().audit().unwrap(), audit);
 }
 
+#[path = "vdl/access.rs"]
+mod access;
 #[path = "vdl/decisions.rs"]
 mod decisions;
 #[path = "vdl/exhaustive.rs"]

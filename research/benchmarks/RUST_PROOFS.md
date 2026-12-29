@@ -8,15 +8,18 @@
 
 기존 [VDL 1 선언](../../examples/domains)을 그대로 사용한다. Rust 컴파일러가 식에서 의존 필드를 추출하고, DB가 행과 함께 검증한 사실을 redb에 저장한다. 에이전트들은 같은 `Store`를 공유한다. 새 요청의 입력·사전조건·접근 권한과 실제 데이터에 따라 달라지는 조건은 계속 검사한다.
 
-## 직접 확인하기
+## 실행 예제
 
-소스 빌드에는 Rust 1.90 이상이 필요하다. 최초 컴파일에는 신뢰할 수 있는 Z3 실행 파일이 필요하다. `VDB_Z3` 환경 변수 또는 PATH에 지정하거나 `vdb`와 같은 폴더에 둔다. 배포본은 Z3를 포함한다. 배포본에서 아래 두 줄을 `VDB=./vdb`로 대체하면 된다.
+아래 명령은 [호출자 권한](../../docs/access.md)을 지원하는 현재 소스 빌드 기준이다. v0.1.0 배포본은 이 옵션을 지원하지 않는다.
+
+소스 빌드에는 Rust 1.90 이상이 필요하다. 최초 컴파일에는 신뢰할 수 있는 Z3 실행 파일이 필요하다. `VDB_Z3` 환경 변수 또는 PATH에 지정하거나 `vdb`와 같은 폴더에 둔다.
 
 ```bash
 cargo build --release --locked --bin vdb
 VDB=target/release/vdb
+echo '{"id":7,"role":"editor","tenant":1}' > editor.json
 "$VDB" vdl-init demo.redb examples/domains/saas.json examples/domains/saas.seed.json --all-proofs
-"$VDB" vdl-open demo.redb --actor 1 <<'JSONL'
+"$VDB" vdl-open demo.redb --caller-file editor.json <<'JSONL'
 {"op":"run","action":"upload","args":{"key":1,"folder":10,"title":7,"size":50}}
 {"op":"run","action":"rename","args":{"key":1,"title":8}}
 JSONL
@@ -28,7 +31,7 @@ JSONL
 
 업로드한 버전 2에서 테넌트 1의 저장량이 50이 된다. 제목만 변경한 버전 3에서는 폴더 10의 제목 중복 증명만 갱신된다. 두 명령 모두 현재 버전 3을 보고하지만 저장량의 `established_at`은 2이고 제목 중복의 값은 3이다. 테넌트 2의 저장량 증명은 버전 1에 그대로 남는다. 그룹 합계는 128비트 정수를 보존하기 위해 JSON 문자열로 반환한다.
 
-`vdl-proofs FILE`과 Rust의 `Store::proofs()`는 규칙과 필드, 그룹 키, 연관 연산, 파생 결론과 마지막 커밋 통계를 보여준다. `Store::evidence(rule, group)`은 특정 그룹을 조회한다. **전체 그래프와 그룹별 증명은 호스트 관리자용**이다. 일반 JSONL 세션에는 전역 증명 조회와 검증 해제 명령이 없다. 호스트는 인증 후 세션의 `--actor` 값을 지정하고 파일 접근을 통제해야 한다.
+`vdl-proofs FILE`과 Rust의 `Store::proofs()`는 규칙과 필드, 그룹 키, 연관 연산, 파생 결론과 마지막 커밋 통계를 보여준다. `Store::evidence(rule, group)`은 특정 그룹을 조회한다. **전체 그래프와 그룹별 증명은 호스트 관리자용**이다. 일반 JSONL 세션에는 전역 증명 조회와 검증 해제 명령이 없다. 호스트는 인증 후 세션의 `--caller-file`을 지정하고 파일 접근을 통제해야 한다.
 
 ## 무엇을 저장하고 재사용하는가
 

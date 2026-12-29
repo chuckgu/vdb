@@ -21,7 +21,7 @@ VDB_BENCH_FULL=1 cargo test --release --locked --workspace -- bench_ --ignored -
 cargo run --release --locked --quiet --example bench-report -- "$VDB_BENCH_DIR" > "$VDB_BENCH_DIR/report.md"
 ```
 
-Full runs need substantial memory and disk space. The largest workload keeps two stores with one million child rows each plus parents and indexes. It builds and checks the five domains in sequence. Use the smoke workload to check a change on a laptop. Only the benchmark programs can disable selected VDL checks for timing controls.
+Full runs need substantial memory and disk space. The largest workload keeps two stores with one million child rows each plus parents and indexes. It builds and checks the five domains in sequence. Use the smoke workload to check a change on a laptop. Only the benchmark programs can disable selected VDL checks for timing controls. Synthetic caller claims are prepared before timing. All modes enforce role and input checks on each protected call, including the `off` control. Historical snapshots predate the [current permissions](../../docs/access.md).
 
 | Workload | Smoke | Full | Files under the output directory |
 | --- | --- | --- | --- |

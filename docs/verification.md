@@ -8,6 +8,25 @@ cargo test --locked --test vdl decisions::
 cargo test --locked --test vdl exhaustive::
 ```
 
+## Caller and role coverage
+
+Run `cargo test --locked --test vdl access::five_domain_access_matrix -- --nocapture`. The [Rust test](../crates/vdb-core/tests/vdl/access.rs) checks every declared role against every action in its own domain, including actions shared by roles. The expected grants are hand-written independently of the model. One well-typed argument set per action comes from the ordered histories.
+
+| Model | Actions | Role × action | Permitted | Denied | Static checks | Runtime checks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reservations | 5 | 10 | 5 | 5 | 23 | 12 |
+| HR | 5 | 15 | 5 | 10 | 24 | 9 |
+| Health | 5 | 10 | 6 | 4 | 24 | 8 |
+| Logistics | 5 | 15 | 5 | 10 | 20 | 11 |
+| SaaS | 6 | 12 | 7 | 5 | 23 | 11 |
+| Total | 26 | 62 | 28 | 34 | 114 | 51 |
+
+1. **Model compilation** checks complete action coverage, role names and typed host bindings. Of 165 business and range obligations, 114 are proved (69.1%), including 72 of 117 business obligations and 42 of 48 ranges. This includes conditional proofs whose named guards must run. The earlier models had 111 static and 50 runtime checks. HR adds three proved postconditions and one runtime ownership guard.
+2. **Call preflight** with known host claims classifies all 62 combinations before opening a database. The test then repeats each call with a stale revision. All 34 unauthorized calls must return `forbidden` before observing the revision. All 28 permitted calls reach `stale`. Permissions are separate from the 165 proof obligations.
+3. **Execution** rechecks claims and arguments on each call. The 51 residual checks use live inputs or rows. Standard checks such as authentication by the host, key existence, references and revision conflicts are outside the proof count. A permitted role alone cannot guarantee a commit.
+
+Additional tests remove HR guards, supply a different applicant, spoof JSON Lines claims and run eight simultaneous restock requests with only one authorized receiver. Each storage policy must produce one commit, preserve the resulting stock after reopen and deny a subsequent unauthorized call. See the [access policy and trust boundary](access.md).
+
 ## Replay real workflows
 
 [Ordered histories](../crates/vdb-core/tests/vdl/decisions.rs) use [fixed fixtures](../crates/vdb-core/tests/fixtures/decisions.json). They were checked against the [original hand-written cases](https://github.com/chuckgu/vdb/blob/pilot-archive/research/pilot/examples/domain_cases.py), the live pilot interpreter and the archived comparison before the pilot was retired. The expected rows after a successful action were captured from the reference interpreter. No test regenerates its expectation from the implementation under test.
@@ -21,7 +40,7 @@ cargo test --locked --test vdl exhaustive::
 | SaaS | 8 | 8 | 2 |
 | Total | 36 | 36 | 10 |
 
-Each history starts from its [checked-in seed](../examples/domains). The test runs the same 72 requests under automatic, all and adaptive proof storage. It checks expected revisions, visible rows, errors and named conditions. A rejected write must preserve the previous audit. The final audit and visible rows for each actor must survive reopening. The ten separate model mutations cover nine unsafe actions with counterexamples and one unit mismatch. Multiple policies exercise the same cases.
+Each history starts from its [checked-in seed](../examples/domains). The fixtures now supply trusted callers separately, moving the HR applicant and reviewer IDs out of request arguments. The original outcomes and snapshots are unchanged. The test runs all 72 cases under automatic, all and adaptive proof storage. It checks expected revisions, visible rows, errors and named conditions. A rejected write must preserve the previous audit. The final audit and visible rows for each actor must survive reopening. The ten separate model mutations cover nine unsafe actions with counterexamples and one unit mismatch. Multiple policies exercise the same cases.
 
 When changing a rule, inspect the expected state by hand, record why any outcomes must change, and add a regression that fails without the fix. Keep the input, expected outcome and explanation together.
 

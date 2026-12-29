@@ -1,15 +1,15 @@
 //! Test-only matched controls. No user-facing option to disable verification.
+use super::proof_bench::{Request, request};
 use super::*;
-use crate::Row;
 use serde_json::json;
 use std::{fs, path::Path, time::Instant};
 
 const BLOCK: i64 = 64;
 const COUNT: usize = 768;
 const DOMAINS: [&str; 5] = ["reservation", "hr", "health", "logistics", "saas"];
-fn workload(domain: &str) -> Vec<(&'static str, Row)> {
+fn workload(domain: &str) -> Vec<Request> {
     let mut requests = Vec::new();
-    let mut add = |name, args| requests.push((name, serde_json::from_value(args).unwrap()));
+    let mut add = |name, args| requests.push(request(domain, name, args, 1, 2));
     for offset in (0..COUNT as i64).step_by(BLOCK as usize) {
         for i in 1..=BLOCK {
             let k = offset + i;
@@ -18,7 +18,7 @@ fn workload(domain: &str) -> Vec<(&'static str, Row)> {
                     "reserve",
                     json!({"key":k,"room":1,"guest":i,"party":2,"start":i*10,"end":i*10+5}),
                 ),
-                "hr" => add("submit", json!({"key":k,"employee":1,"start":i,"end":i+1})),
+                "hr" => add("submit", json!({"key":k,"start":i,"end":i+1})),
                 "health" => add(
                     "prescribe",
                     json!({"key":k,"visit":10,"drug":k,"start":10,"end":12}),
@@ -40,7 +40,7 @@ fn workload(domain: &str) -> Vec<(&'static str, Row)> {
                     add("purge", json!({"key":k}));
                 }
                 "hr" => {
-                    add("approve", json!({"key":k,"reviewer":2}));
+                    add("approve", json!({"key":k}));
                     add("withdraw", json!({"key":k}));
                     add("purge", json!({"key":k}));
                 }
@@ -113,7 +113,6 @@ fn bench_vdl() {
             |ext: &str| fs::read_to_string(root.join(format!("{domain}{ext}.json"))).unwrap();
         let source = read("");
         let seed: Seed = parse(&read(".seed")).unwrap();
-        let actor = (domain == "saas").then_some(1);
         let mut requests = workload(domain);
         if !run.full {
             requests.truncate(256);
@@ -138,8 +137,8 @@ fn bench_vdl() {
                 for i in orders[(round + block) % orders.len()] {
                     let db = &databases[i].2;
                     let start = Instant::now();
-                    for (name, args) in chunk {
-                        db.run(name, args, actor, None).unwrap();
+                    for (name, args, caller) in chunk {
+                        db.run_as(name, args, caller, None).unwrap();
                     }
                     nanos[i] += start.elapsed().as_nanos() as u64;
                 }

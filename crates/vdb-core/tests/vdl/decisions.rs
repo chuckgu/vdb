@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 #[serde(deny_unknown_fields)]
 struct Case {
     action: String,
-    actor: Option<i64>,
+    caller: Caller,
     args: Row,
     code: String,
     result: String,
@@ -80,7 +80,12 @@ fn ordered_transactions() {
             let mut before = store.audit().unwrap();
             for (index, case) in suite.cases.iter().enumerate() {
                 let context = format!("{domain} {policy:?} #{} {}", index + 1, case.action);
-                let result = store.run(&case.action, &case.args, case.actor, Some(before.revision));
+                let result = store.run_as(
+                    &case.action,
+                    &case.args,
+                    &case.caller,
+                    Some(before.revision),
+                );
                 let after = store.audit().unwrap();
                 assert_eq!(after.revision, case.revision, "{context}");
                 if case.code == "ok" {
@@ -89,8 +94,8 @@ fn ordered_transactions() {
                     assert_eq!(receipt.revision, before.revision + 1, "{context}");
                     assert_eq!(receipt.revision, after.revision, "{context}");
                     let visible = case.visible.as_ref().expect("missing reference snapshot");
-                    assert_visible(&store, case.actor, visible, &context);
-                    latest.insert(case.actor, visible);
+                    assert_visible(&store, case.caller.tenant, visible, &context);
+                    latest.insert(case.caller.tenant, visible);
                     accepted += 1;
                 } else {
                     let error = result.expect_err(&context);

@@ -57,8 +57,17 @@
       "assert": "a.guest != b.guest or a.active == 0 or b.active == 0 or a.end <= b.start or b.end <= a.start"
     }
   },
+  "access": {
+    "roles": [
+      "bookingAgent",
+      "venueAdmin"
+    ]
+  },
   "actions": {
     "reserve": {
+      "allow": [
+        "bookingAgent"
+      ],
       "params": {
         "key": "@Booking",
         "room": "@Room",
@@ -88,6 +97,9 @@
       }
     },
     "reschedule": {
+      "allow": [
+        "bookingAgent"
+      ],
       "params": {
         "key": "@Booking",
         "start": "Slot"
@@ -111,6 +123,9 @@
       }
     },
     "cancel": {
+      "allow": [
+        "bookingAgent"
+      ],
       "params": {
         "key": "@Booking"
       },
@@ -132,6 +147,9 @@
       }
     },
     "resize": {
+      "allow": [
+        "venueAdmin"
+      ],
       "params": {
         "key": "@Room",
         "seats": "Party"
@@ -148,6 +166,9 @@
       }
     },
     "purge": {
+      "allow": [
+        "venueAdmin"
+      ],
       "params": {
         "key": "@Booking"
       },

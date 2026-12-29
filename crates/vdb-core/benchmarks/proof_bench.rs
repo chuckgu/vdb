@@ -91,14 +91,45 @@ fn opening(domain: &str, groups: i64, per: i64) -> Seed {
     }
     seed
 }
-type Request = (&'static str, Row, Option<i64>);
+pub(super) type Request = (&'static str, Row, Caller);
+
+// Build synthetic host sessions before starting the timed work. Permissions are
+// enforced on every request, including the comparison and crash-replay paths.
+pub(super) fn request(
+    domain: &str,
+    action: &'static str,
+    args: Value,
+    group: i64,
+    reviewer: i64,
+) -> Request {
+    let role = match (domain, action) {
+        ("reservation", "reserve" | "reschedule" | "cancel") => "bookingAgent",
+        ("reservation", "purge") => "venueAdmin",
+        ("hr", "submit" | "withdraw") => "employee",
+        ("hr", "approve") => "manager",
+        ("hr", "purge") => "hrAdmin",
+        ("health", "prescribe" | "extend" | "stop") => "clinician",
+        ("health", "correctDate") => "registrar",
+        ("logistics", "ship" | "returnGoods") => "shipping",
+        ("logistics", "purge" | "resize") => "warehouseAdmin",
+        ("saas", "upload" | "rename" | "deleteFile") => "editor",
+        ("saas", "resizePlan") => "tenantAdmin",
+        _ => panic!("unexpected benchmark action {domain}.{action}"),
+    };
+    let caller = Caller {
+        id: if action == "approve" { reviewer } else { group },
+        role: role.into(),
+        tenant: (domain == "saas").then_some(group),
+    };
+    (action, row(args), caller)
+}
+
 fn workload(domain: &str, agent: i64, groups: i64, start: i64) -> Vec<Request> {
     let mut ops = vec![];
     for j in 0..32 {
         let g = (agent + j * AGENTS) % groups + 1;
         let k = start + agent * 100 + j;
-        let actor = (domain == "saas").then_some(g);
-        let mut add = |a, v| ops.push((a, row(v), actor));
+        let mut add = |a, v| ops.push(request(domain, a, v, g, g % groups + 1));
         match domain {
             "reservation" => {
                 add(
@@ -110,11 +141,8 @@ fn workload(domain: &str, agent: i64, groups: i64, start: i64) -> Vec<Request> {
                 add("purge", json!({"key":k}));
             }
             "hr" => {
-                add(
-                    "submit",
-                    json!({"key":k,"employee":g,"start":100,"end":102}),
-                );
-                add("approve", json!({"key":k,"reviewer":g%groups+1}));
+                add("submit", json!({"key":k,"start":100,"end":102}));
+                add("approve", json!({"key":k}));
                 add("withdraw", json!({"key":k}));
                 add("purge", json!({"key":k}));
             }
@@ -167,8 +195,10 @@ fn concurrent(db: &Store, domain: &str, groups: i64) -> Value {
                 scope.spawn(move || {
                     barrier.wait();
                     let mut results = Vec::with_capacity(requests.len());
-                    for (name, args, actor) in requests {
-                        let (_, stats, ns) = db.run_profiled(name, args, *actor, None).unwrap();
+                    for (name, args, caller) in requests {
+                        let (_, stats, ns) = db
+                            .run_profiled(name, args, Context::Authenticated(caller), None)
+                            .unwrap();
                         results.push((stats, ns))
                     }
                     results
@@ -229,12 +259,12 @@ fn worker_entry() {
         thread::scope(|scope| {
             for i in 0..AGENTS {
                 let (db, barrier) = (&db, &barrier);
-                let (a, args, actor) = workload(&domain, i, 64, 50000).remove(0);
+                let (a, args, caller) = workload(&domain, i, 64, 50000).remove(0);
                 thread::Builder::new()
                     .name(i.to_string())
                     .spawn_scoped(scope, move || {
                         barrier.wait();
-                        db.run(a, &args, actor, None).unwrap();
+                        db.run_as(a, &args, &caller, None).unwrap();
                     })
                     .unwrap();
             }
@@ -294,8 +324,8 @@ fn crash(path: &Path, domain: &str, phase: u8) -> Value {
     fs::copy(path, &expected).unwrap();
     let oracle = Store::open_mode(&expected, false).unwrap();
     if phase == 2 {
-        let (name, args, actor) = workload(domain, agent, 64, 50000).remove(0);
-        oracle.run(name, &args, actor, None).unwrap();
+        let (name, args, caller) = workload(domain, agent, 64, 50000).remove(0);
+        oracle.run_as(name, &args, &caller, None).unwrap();
     }
     assert_eq!(audit, oracle.audit().unwrap());
     drop(oracle);
@@ -393,9 +423,10 @@ fn matched(dbs: &[Store], domain: &str, groups: i64, round: usize) -> Vec<Value>
                         scope.spawn(move || {
                             let mut local = Vec::with_capacity(8);
                             gate.wait();
-                            for (name, args, actor) in &requests[start..start + 8] {
-                                let (_, stats, ns) =
-                                    db.run_profiled(name, args, *actor, None).unwrap();
+                            for (name, args, caller) in &requests[start..start + 8] {
+                                let (_, stats, ns) = db
+                                    .run_profiled(name, args, Context::Authenticated(caller), None)
+                                    .unwrap();
                                 local.push((stats, ns))
                             }
                             local

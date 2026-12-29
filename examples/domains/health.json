@@ -50,8 +50,18 @@
       "assert": "a.patient != b.patient or a.drug != b.drug or a.active == 0 or b.active == 0 or a.end <= b.start or b.end <= a.start"
     }
   },
+  "access": {
+    "roles": [
+      "registrar",
+      "clinician"
+    ]
+  },
   "actions": {
     "record": {
+      "allow": [
+        "registrar",
+        "clinician"
+      ],
       "params": {
         "key": "@Visit",
         "patient": "@Patient",
@@ -70,6 +80,9 @@
       }
     },
     "prescribe": {
+      "allow": [
+        "clinician"
+      ],
       "params": {
         "key": "@Prescription",
         "visit": "@Visit",
@@ -98,6 +111,9 @@
       }
     },
     "extend": {
+      "allow": [
+        "clinician"
+      ],
       "params": {
         "key": "@Prescription",
         "end": "Day"
@@ -121,6 +137,9 @@
       }
     },
     "stop": {
+      "allow": [
+        "clinician"
+      ],
       "params": {
         "key": "@Prescription"
       },
@@ -139,6 +158,9 @@
       }
     },
     "correctDate": {
+      "allow": [
+        "registrar"
+      ],
       "params": {
         "key": "@Visit",
         "day": "Day"

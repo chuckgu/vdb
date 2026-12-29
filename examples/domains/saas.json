@@ -53,8 +53,18 @@
       "assert": "a.folder != b.folder or a.title != b.title"
     }
   },
+  "access": {
+    "roles": [
+      "editor",
+      "tenantAdmin"
+    ]
+  },
   "actions": {
     "createFolder": {
+      "allow": [
+        "editor",
+        "tenantAdmin"
+      ],
       "params": {
         "key": "@Folder"
       },
@@ -70,6 +80,9 @@
       }
     },
     "upload": {
+      "allow": [
+        "editor"
+      ],
       "params": {
         "key": "@Document",
         "folder": "@Folder",
@@ -92,6 +105,9 @@
       }
     },
     "move": {
+      "allow": [
+        "editor"
+      ],
       "params": {
         "key": "@Document",
         "folder": "@Folder"
@@ -112,6 +128,9 @@
       }
     },
     "rename": {
+      "allow": [
+        "editor"
+      ],
       "params": {
         "key": "@Document",
         "title": "Title"
@@ -128,6 +147,9 @@
       }
     },
     "deleteFile": {
+      "allow": [
+        "editor"
+      ],
       "params": {
         "key": "@Document"
       },
@@ -141,6 +163,9 @@
       }
     },
     "resizePlan": {
+      "allow": [
+        "tenantAdmin"
+      ],
       "params": {
         "key": "@Tenant",
         "quota": "Bytes"

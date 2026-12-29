@@ -1,4 +1,7 @@
 //! VDL 1. Compile closed, unit-typed declarations to verified redb operations.
+mod access;
+use access::{Access, Context, present};
+pub use access::{Binding, Caller, Permission};
 mod compiler;
 mod expr;
 mod graph;
@@ -28,11 +31,17 @@ struct Source {
     types: Named<(String, i64, i64)>,
     entities: Named<Names>,
     rules: Named<RuleSpec>,
+    #[serde(default, deserialize_with = "present")]
+    access: Option<Access>,
     actions: Named<Action>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Action {
+    #[serde(default, deserialize_with = "present")]
+    allow: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "present")]
+    bind: Option<String>,
     params: Names,
     rows: Names,
     write: Named<Edit>,
@@ -124,6 +133,7 @@ impl Rule {
     }
 }
 struct Catalog {
+    access: Option<Access>,
     types: Named<TypeSpec>,
     fields: Named<Names>,
     rules: Named<Rule>,
@@ -331,6 +341,7 @@ impl Model {
             return Err(schema("empty actions"));
         }
         let mut c = Catalog {
+            access: src.access,
             types: Named::new(),
             fields: Named::new(),
             rules: Named::new(),
@@ -380,6 +391,9 @@ impl Model {
             cols.extend(plain);
             cols.extend(refs);
             c.fields.insert(table, cols);
+        }
+        if let Some(access) = &c.access {
+            access.validate(&c)?;
         }
         let schema = c.physical()?;
         let mut s = Solver::new(replay)?;

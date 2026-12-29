@@ -102,8 +102,12 @@ def smoke(directory, work):
         "available": 6, "revision": 2, "reopened": True,
     }}, demo)
     request = '{"op":"run","action":"returnGoods","args":{"key":1,"sku":1}}\n'
-    replies = run("vdb", "vdl-open", "shop.redb", stdin=request * 2 + '{"op":"read","table":"Stock"}\n')
-    success, duplicate, stock = map(json.loads, replies.splitlines())
+    (work / "caller.json").write_text('{"id":1,"role":"shipping"}', encoding="utf-8")
+    restock = '{"op":"run","action":"restock","args":{"sku":1,"qty":1}}\n'
+    replies = run("vdb", "vdl-open", "shop.redb", "--caller-file", "caller.json",
+                  stdin=restock + request * 2 + '{"op":"read","table":"Stock"}\n')
+    denied, success, duplicate, stock = map(json.loads, replies.splitlines())
+    require(not denied["ok"] and denied["error"]["code"] == "forbidden", denied)
     require(success["value"]["revision"] == 3, success)
     require(not duplicate["ok"] and duplicate["error"]["condition"] == "onlyOnce", duplicate)
     require(stock["value"][0]["available"] == 10, stock)

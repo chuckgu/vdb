@@ -516,17 +516,15 @@ impl Store {
             .count();
         Ok(report)
     }
-    fn context(&self, actor: Option<i64>) -> Result<()> {
-        if !matches!(
-            (&self.model.catalog.scope, actor),
-            (None, None) | (Some(_), Some(1..))
-        ) {
-            return Err(Error::new("scope", "invalid host context"));
-        }
-        Ok(())
+    /// Check the host claims and apply the tenant filter. Action grants govern
+    /// writes only. The host is responsible for table-level read permissions.
+    pub fn read_as(&self, table: &str, caller: &Caller) -> Result<Vec<Row>> {
+        self.model.check_caller(caller)?;
+        self.read(table, caller.tenant)
     }
+    /// Trusted host scan. Apply any application-specific read permissions before calling.
     pub fn read(&self, table: &str, actor: Option<i64>) -> Result<Vec<Row>> {
-        self.context(actor)?;
+        self.model.scope(actor)?;
         let c = &self.model.catalog;
         c.columns(table)?;
         let mut rows = self.core.snapshot()?.scan(table, 1, i64::MAX, usize::MAX)?;
@@ -535,6 +533,7 @@ impl Store {
         }
         Ok(rows)
     }
+    /// Run an action on a legacy model without an access policy.
     pub fn run(
         &self,
         action: &str,
@@ -542,39 +541,41 @@ impl Store {
         actor: Option<i64>,
         expected: Option<u64>,
     ) -> Result<Receipt> {
-        self.run_profiled(action, args, actor, expected)
+        self.run_profiled(action, args, Context::Legacy(actor), expected)
+            .map(|x| x.0)
+    }
+    /// Run a protected action using the authenticated host's session claims.
+    pub fn run_as(
+        &self,
+        action: &str,
+        args: &Row,
+        caller: &Caller,
+        expected: Option<u64>,
+    ) -> Result<Receipt> {
+        self.run_profiled(action, args, Context::Authenticated(caller), expected)
             .map(|x| x.0)
     }
     pub(super) fn run_profiled(
         &self,
         action: &str,
         args: &Row,
-        actor: Option<i64>,
+        context: Context<'_>,
         expected: Option<u64>,
     ) -> Result<(Receipt, ProofStats, u64)> {
-        self.context(actor)?;
+        let plan = self.model.prepare(action, args, context)?;
         let c = &self.model.catalog;
-        let plan = self
-            .model
-            .plans
-            .get(action)
-            .ok_or_else(|| Error::new("source", action))?;
+        let actor = context.tenant();
+        let binding = plan.report.access.as_ref().and_then(|p| p.binding.as_ref());
+        let arg = |key: &str| match (binding, context) {
+            (Some(b), Context::Authenticated(caller)) if b.name == key => caller.id,
+            _ => args[key],
+        };
         // Acquire redb's single writer BEFORE snapshotting the rows and checking guards.
         let mut tx = self.core.begin(expected)?;
         let view = self.core.snapshot()?;
-        if args.len() != plan.params.len() {
-            return Err(Error::new("shape", action));
-        }
-        for (k, typ) in &plan.params {
-            let v = args.get(k).ok_or_else(|| Error::new("shape", k))?;
-            let d = &c.types[typ];
-            if !(d.min..=d.max).contains(v) {
-                return Err(Error::new("input", k));
-            }
-        }
         let mut old = Named::new();
         for (t, k) in &plan.rows {
-            match (view.get(t, args[k])?, plan.report.operations[t]) {
+            match (view.get(t, arg(k))?, plan.report.operations[t]) {
                 (None, "insert") => (),
                 (Some(_), "insert") => return Err(Error::new("duplicate", t)),
                 (None, _) => return Err(Error::new("missing", t)),
@@ -586,7 +587,7 @@ impl Store {
         let get = |name: &str| match name.split_once('.') {
             Some((t, k)) => old[t][k],
             None if name == "actor" => actor.unwrap(),
-            None => args[name],
+            None => arg(name),
         };
         for (key, expr) in &plan.pre {
             if expr.eval(&get) == 0 {
@@ -602,7 +603,7 @@ impl Store {
         }
         let mut edits = Edits::new();
         for (t, patch) in &plan.edits {
-            let key = args[&plan.rows[t]];
+            let key = arg(&plan.rows[t]);
             let mode = plan.report.operations[t];
             let next = if mode == "delete" {
                 None
