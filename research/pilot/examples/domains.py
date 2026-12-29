@@ -5,7 +5,7 @@ from pathlib import Path
 from vdb.engine import decode
 from vdl import Model, Store
 
-ROOT = Path(__file__).with_name("domains")
+ROOT = Path(__file__).resolve().parents[3] / "examples/domains"
 DOMAINS = ("reservation", "hr", "health", "logistics", "saas")
 
 

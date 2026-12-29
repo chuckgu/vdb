@@ -16,8 +16,8 @@ from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
 ROOT = Path(__file__).resolve().parent
-BIN = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")) / "release" / "vdb"
-SCHEMA = ROOT / "examples/schema.json"
+BIN = Path(os.environ.get("CARGO_TARGET_DIR", ROOT.parents[1] / "target")) / "release" / "vdb"
+SCHEMA = ROOT.parent / "pilot/examples/schema.json"
 OUTPUT = ROOT / "results/core.json"
 # (input size, requests, records per request)
 CASES = {
@@ -61,7 +61,7 @@ def ask(child, op, **args):
 
 @contextmanager
 def process(command):
-    child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=ROOT)
+    child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=ROOT.parent / "pilot")
     try:
         yield child
         child.stdin.close()

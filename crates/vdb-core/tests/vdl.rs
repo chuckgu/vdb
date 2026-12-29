@@ -1036,3 +1036,30 @@ fn incomplete_sparse_facts_rebuild_from_data_and_concurrent_writers_obey_quota()
         .is_err()
     );
 }
+
+#[test]
+fn installed_demo_needs_no_checkout_and_never_overwrites_the_database() {
+    let t = Temp::new();
+    let run = || {
+        std::process::Command::new(env!("CARGO_BIN_EXE_vdb"))
+            .current_dir(t.0.parent().unwrap())
+            .arg("demo")
+            .arg(&t.0)
+            .output()
+            .unwrap()
+    };
+    let ran = run();
+    assert!(
+        ran.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ran.stderr)
+    );
+    let result: Value = serde_json::from_slice(&ran.stdout).unwrap();
+    assert_eq!(
+        result["value"],
+        json!({"file":t.0,"shipped":4,"rejected":7,"condition":"inStock","available":6,"revision":2,"reopened":true})
+    );
+    let audit = Store::open(&t.0).unwrap().audit().unwrap();
+    assert!(!run().status.success());
+    assert_eq!(Store::open(&t.0).unwrap().audit().unwrap(), audit);
+}

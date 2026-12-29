@@ -1,0 +1,56 @@
+# VDB
+
+**에이전트가 실행할 수 있는 변경을 업무 규칙으로 정의하고 검증하는 임베디드 데이터베이스입니다.**
+
+[English](../README.md) · [설치](install.md) · [모델 작성](model.md) · [CLI](cli.md) · [기여 방법](../CONTRIBUTING.md) · [MIT](../LICENSE)
+
+재고가 여섯 개인데 에이전트가 일곱 개를 출고하려 합니다. 다른 에이전트도 같은 재고를 변경할 수 있다면, 어느 시점의 수량을 믿어야 할까요?
+
+VDB에서는 데이터와 함께 `ship`이라는 출고 연산을 정의합니다. 모델을 컴파일할 때 재고 총량이 보존되고 출고 기록만큼만 차감되는지 증명합니다. 실제 요청이 들어오면 쓰기 권한을 확보한 뒤 현재 재고를 확인합니다. 수량이 부족하면 재고와 출고 기록 모두 바뀌지 않습니다.
+
+Rust 라이브러리 또는 JSON Lines CLI로 실행할 수 있습니다. 모델, 데이터, 재사용할 검증 결과는 하나의 redb 파일에 저장됩니다.
+
+## 직접 실행하기
+
+[Rust 1.90 이상](https://rustup.rs/)과 [Z3](install.md)를 설치한 뒤 새 파일을 만들 수 있는 디렉터리에서 실행합니다.
+
+```sh
+cargo install --locked --git https://github.com/chuckgu/vdb.git vdb-core
+vdb demo shop.redb
+```
+
+데모는 재고 10개 중 4개를 출고합니다. 이어서 7개를 더 요청하면 `inStock` 조건에 걸려 거절됩니다. DB를 닫았다가 다시 열고 감사한 결과입니다.
+
+```json
+{"ok":true,"value":{"file":"shop.redb","shipped":4,"rejected":7,"condition":"inStock","available":6,"revision":2,"reopened":true}}
+```
+
+같은 DB에서 출고를 취소하고 한 번 더 취소해 봅니다.
+
+```sh
+vdb vdl-open shop.redb <<'JSONL'
+{"op":"run","action":"returnGoods","args":{"key":1,"sku":1}}
+{"op":"run","action":"returnGoods","args":{"key":1,"sku":1}}
+{"op":"read","table":"Stock"}
+JSONL
+```
+
+첫 번째 요청으로 재고가 10개로 돌아옵니다. 두 번째 요청은 `onlyOnce` 조건에서 거절됩니다. 마지막 조회에서 실제 저장된 재고를 확인할 수 있습니다. 데모를 다시 실행할 때는 새 파일명을 사용합니다.
+
+## 어디까지 증명할 수 있나요?
+
+[물류 모델](../examples/domains/logistics.json)의 `conserved`는 모든 품목에 대해 `initial == available + outbound`를 선언합니다. 저장소에서 `vdb compile examples/domains/logistics.json`을 실행하면 각 조건을 어디에서 확인하는지 볼 수 있습니다.
+
+| 조건 | 검증 방법 |
+| --- | --- |
+| 출고량과 재고 차감량이 같다 | 모델 컴파일 시 증명 |
+| 가용 재고가 음수가 되지 않는다 | `inStock`을 만족한다는 전제로 증명 |
+| 이 품목의 현재 재고가 충분하다 | 거래를 실행할 때 검사 |
+
+[예약](../examples/domains/reservation.json), [인사](../examples/domains/hr.json), [의료 기록](../examples/domains/health.json), [물류](../examples/domains/logistics.json), [멀티테넌트 SaaS](../examples/domains/saas.json) 예제를 제공합니다. [모델 작성 가이드](model.md)와 [Rust 연동 예제](embedding.md)에서 시작할 수 있습니다.
+
+## 현재 범위와 참여 방법
+
+개발자 프리뷰 단계입니다. 정수, 참조, 그룹별 합계, 이름이 있는 트랜잭션을 지원합니다. 여러 스레드가 하나의 Store를 공유하며 redb는 쓰기를 직렬화합니다. 사용자 인증과 파일 접근 제어는 호스트가 담당합니다. SQL 서버와 자동 스키마 마이그레이션은 제공하지 않습니다. 선언한 규칙이 사용자 의도를 충분히 표현하는지는 모델 작성자가 확인해야 합니다.
+
+재현 가능한 업무 규칙이나 반례, 오류 메시지 개선을 환영합니다. [기여 가이드](../CONTRIBUTING.md)와 [연구 기록](../research/README.md)을 참고하세요.

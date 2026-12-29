@@ -1,0 +1,54 @@
+# CLI reference
+
+Run `vdb --help` for the command list. Examples use a POSIX shell and the repository root. [Install the CLI](install.md) first. The embedded demo runs from any writable directory.
+
+## Create a verified database
+
+```sh
+vdb demo demo.redb
+vdb compile examples/domains/reservation.json
+vdb vdl-init rooms.redb examples/domains/reservation.json examples/domains/reservation.seed.json
+```
+
+`demo [FILE]` defaults to `vdb-demo.redb`. It creates and audits an inventory example. `compile` emits a JSON plan keyed by action name. `vdl-init FILE MODEL SEED` compiles the model, validates the complete seed and creates a new file at revision 1. A seed is a JSON object mapping every entity name to an array of rows, including empty arrays.
+
+| Creation option | What gets persisted |
+| --- | --- |
+| Default | The compiler selects entire rules and periodically reconsiders the selection |
+| `--adaptive-proofs` | Individual rows or groups selected from actual transaction accesses |
+| `--all-proofs` | All available row and group certificates |
+
+The choice stays with the file. All three modes enforce the same declared rules. [Review the memory, disk and restart trade-offs](../research/benchmarks/KEYS.md).
+
+## Send requests
+
+```sh
+vdb vdl-open demo.redb <<'JSONL'
+{"op":"run","action":"returnGoods","args":{"key":1,"sku":1},"expected_revision":2}
+{"op":"read","table":"Stock"}
+{"op":"explain"}
+JSONL
+```
+
+Each line receives one flushed JSON response. A request can fail while the session continues, so always inspect `ok`. Setup failures print a JSON error on stderr and exit with a nonzero status. Close stdin to end the session.
+
+- `run` executes one named action atomically. An optional `expected_revision` prevents a write based on stale state. When you get `stale`, re-read the relevant state and decide whether the action is still appropriate.
+- `read` returns the visible rows of a table. The current verified interface reads the full visible table, so avoid unbounded reads on large datasets.
+- `explain` returns the model's compiled checks, including assumptions for conditional proofs.
+- Use `vdb vdl-open FILE --actor 1` for a scoped model such as [SaaS](../examples/domains/saas.json). The host authenticates and binds the actor. Never let an untrusted client set that flag.
+
+## Inspect a database
+
+Close any existing session for this file first. These commands expose global information and belong on the trusted host.
+
+```sh
+vdb vdl-audit demo.redb
+vdb vdl-proofs demo.redb
+vdb vdl-proofs demo.redb dispatched 1
+```
+
+An audit recomputes rule validity and checks persisted facts, row counts, references and the data digest. A proof report includes the policy, revision, rule dependencies and last commit statistics. `sample_keys` shows up to 16 stored IDs per rule. A group ID means the row key for `each`, parent key for `sum` and `link`, or partition key for `pairs` (0 for an unsplit relation). For one key, inspect `persisted`, `established_at` and `input_rows`. An unstored fact is reconstructed on request. Sum values are strings to preserve 128-bit precision.
+
+## Storage-only files
+
+The separate `init FILE SCHEMA`, `open FILE` and `audit FILE` commands provide low-level storage with range, reference and aggregate checks. This interface cannot open a VDL file. The [inventory schema](../examples/core/inventory.json) and [JSON Lines session](../examples/core/inventory.jsonl) illustrate transactions. EOF rolls back uncommitted staged writes.

@@ -1,6 +1,6 @@
 # Rust 코어의 증명 저장 자동 선택
 
-[오프라인 비교 보고서](results/rust_retention.html) · [회차별 원자료](results/rust_retention.json) · [비용 모델](crates/vdb-core/src/vdl/retention.rs) · [의존성 그래프](crates/vdb-core/src/vdl/graph.rs) · [실행기](crates/vdb-core/src/vdl/runtime.rs) · [동시성 실험](crates/vdb-core/src/vdl/proof_bench.rs)
+[오프라인 비교 보고서](results/rust_retention.html) · [회차별 원자료](results/rust_retention.json) · [비용 모델](../../crates/vdb-core/src/vdl/retention.rs) · [의존성 그래프](../../crates/vdb-core/src/vdl/graph.rs) · [실행기](../../crates/vdb-core/src/vdl/runtime.rs) · [동시성 실험](rust/proof_bench.rs)
 
 새 VDL 파일은 기본적으로 자동 선택을 사용한다. 컴파일러가 규칙별로 재계산과 저장의 예상 비용을 비교한다. 실행기는 최근 커밋의 통계를 같은 파일에 기록하고 선택을 갱신한다. 선택 단위는 이름이 있는 VDL 규칙이다. 하나의 규칙에 속한 모든 행·그룹 증명이 같은 결정을 따른다. 특정 고객이나 개별 그룹에만 증명을 남기는 기능은 없다.
 
@@ -99,8 +99,8 @@ redb의 쓰기 권한을 얻은 뒤 직전 커밋의 스냅샷으로 판단한�
 
 ```bash
 cargo test --release --locked
-python bench_retention.py
-python report_retention.py
+python research/benchmarks/bench_retention.py
+python research/benchmarks/report_retention.py
 ```
 
-[Python 의존성 설치](README.md) 후 같은 환경에서 실행한다. 첫 스크립트가 Python과 Rust 판정을 대조하고 Rust 실험을 수행해 JSON을 만든다. `--measured results/rust_retention.json`을 주면 기존 측정값을 다시 집계한다. 두 번째 스크립트는 오프라인 HTML을 생성한다.
+[Python 의존성 설치](../pilot/README.md) 후 같은 환경에서 실행한다. 첫 스크립트가 Python과 Rust 판정을 대조하고 Rust 실험을 수행해 JSON을 만든다. `--measured research/benchmarks/results/rust_retention.json`을 주면 기존 측정값을 다시 집계한다. 두 번째 스크립트는 오프라인 HTML을 생성한다.

@@ -5,3 +5,9 @@
 
 /.bench-*/
 /.recovery-*/
+/.venv/
+**/.ruff_cache/
+**/.pytest_cache/
+**/.bench-*/
+**/.recovery-*/
+/dist/

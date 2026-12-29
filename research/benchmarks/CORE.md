@@ -1,8 +1,8 @@
 # VDB Core 0.1 · Rust와 redb로 만든 독립 실행형 DB
 
-[측정 결과와 복구 내역](results/core.html) · [Rust 코어](crates/vdb-core/src/lib.rs) · [저장 엔진 연결부](crates/vdb-core/src/store.rs) · [물류 스키마](examples/core/inventory.json) · [실행 예제](examples/core/inventory.jsonl) · [테스트](crates/vdb-core/tests/core.rs)
+[측정 결과와 복구 내역](results/core.html) · [Rust 코어](../../crates/vdb-core/src/lib.rs) · [저장 엔진 연결부](../../crates/vdb-core/src/store.rs) · [물류 스키마](../../examples/core/inventory.json) · [실행 예제](../../examples/core/inventory.jsonl) · [테스트](../../crates/vdb-core/tests/core.rs)
 
-Rust 라이브러리와 단일 실행 파일 `vdb`를 추가했다. 프로세스가 redb 파일을 직접 소유한다. Python이나 별도 DB 서버 없이 데이터베이스를 만들고, 표준 입출력으로 JSONL 요청을 받아 저장·조회·갱신·삭제할 수 있다. [기존 Python 구현](vdb/engine.py)과 [VDL](vdl/__init__.py)은 그대로 참조용으로 유지했다.
+Rust 라이브러리와 단일 실행 파일 `vdb`를 추가했다. 프로세스가 redb 파일을 직접 소유한다. Python이나 별도 DB 서버 없이 데이터베이스를 만들고, 표준 입출력으로 JSONL 요청을 받아 저장·조회·갱신·삭제할 수 있다. [기존 Python 구현](../pilot/vdb/engine.py)과 [VDL](../pilot/vdl/__init__.py)은 그대로 참조용으로 유지했다.
 
 이 문서는 정수 테이블, 키, 행 조건, 외래 키, 품목별 합계 등식과 원자적 커밋을 다룬다. 이후 추가된 [Rust VDL 검증 컴파일러](RUST_VDL.md)는 전용 파일 형식과 명령을 사용한다. [증명 저장과 의존성 그래프](RUST_PROOFS.md)는 VDL 모드에서 제공한다. 자연어 목적 검증, 범용 SQL과 네트워크 리스너는 아직 Rust 코어에 포함되지 않는다.
 
@@ -63,7 +63,7 @@ JSON
 
 ## 2. 저장과 무결성
 
-[스키마 컴파일러](crates/vdb-core/src/schema.rs)가 기존 [계좌 스키마](examples/schema.json)의 `types`, `fields`, `key`, `checks`를 지원한다. 이름과 단위, 부호 있는 64비트 정수 범위, 필드 참조, 덧셈·뺄셈·괄호를 쓴 비교식을 검사한다. 타입별 범위와 행 조건은 각 변경에서 검사한다. 덧셈 갱신은 오버플로를 거절하고, 조건의 중간 계산은 128비트 정수를 사용한다. 스키마의 모든 조건이 동시에 만족 가능한지 증명하는 기능은 없다.
+[스키마 컴파일러](../../crates/vdb-core/src/schema.rs)가 기존 [계좌 스키마](../pilot/examples/schema.json)의 `types`, `fields`, `key`, `checks`를 지원한다. 이름과 단위, 부호 있는 64비트 정수 범위, 필드 참조, 덧셈·뺄셈·괄호를 쓴 비교식을 검사한다. 타입별 범위와 행 조건은 각 변경에서 검사한다. 덧셈 갱신은 오버플로를 거절하고, 조건의 중간 계산은 128비트 정수를 사용한다. 스키마의 모든 조건이 동시에 만족 가능한지 증명하는 기능은 없다.
 
 추가된 `references`는 참조 필드의 타입과 대상 키의 타입이 같은지 확인한다. `sums`는 자식의 외래 키별 합계가 대응하는 부모의 값과 같은지 검사한다. 합계가 없는 그룹의 값은 0이다. 예제는 다음 두 규칙을 함께 유지한다.
 
@@ -126,17 +126,17 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --release --locked
 cargo build --release --locked
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python check_recovery.py --check
-.venv/bin/python bench_core.py --check
+.venv/bin/python -m pip install -r research/pilot/requirements.txt
+.venv/bin/python research/benchmarks/check_recovery.py --check
+.venv/bin/python research/benchmarks/bench_core.py --check
 ```
 
 `--check`는 저장한 결과와 재실행한 논리적 결과를 비교한다. 시간과 종료 경합의 실제 승패는 일치할 필요가 없다. 새 샘플 파일과 성능 보고서를 생성하려면 다음을 실행한다.
 
 ```bash
-.venv/bin/python check_recovery.py --sample inventory.redb
-.venv/bin/python bench_core.py --repeats 5
-.venv/bin/python report_core.py
+.venv/bin/python research/benchmarks/check_recovery.py --sample inventory.redb
+.venv/bin/python research/benchmarks/bench_core.py --repeats 5
+.venv/bin/python research/benchmarks/report_core.py
 ```
 
-Rust [통합 테스트](crates/vdb-core/tests/core.rs)는 롤백, 잘못된 입력과 오버플로, 부분 반영 방지, 잘못된 그룹, 동시 변경, 스냅샷 읽기, 손상된 논리 상태의 개방 거절, 세션 오류와 EOF를 다룬다. 기존 Python 파일과 새 redb 파일은 서로 다른 저장 형식이다. 원본 파일을 새 코어로 직접 열거나 자동 변환하지 않는다.
+Rust [통합 테스트](../../crates/vdb-core/tests/core.rs)는 롤백, 잘못된 입력과 오버플로, 부분 반영 방지, 잘못된 그룹, 동시 변경, 스냅샷 읽기, 손상된 논리 상태의 개방 거절, 세션 오류와 EOF를 다룬다. 기존 Python 파일과 새 redb 파일은 서로 다른 저장 형식이다. 원본 파일을 새 코어로 직접 열거나 자동 변환하지 않는다.

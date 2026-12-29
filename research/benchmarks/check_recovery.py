@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 from bench_core import BIN, ROOT, ask, check, encode
 
-SCHEMA = ROOT / "examples/core/inventory.json"
+SCHEMA = ROOT.parents[1] / "examples/core/inventory.json"
 OUTPUT = ROOT / "results/core_recovery.json"
 
 

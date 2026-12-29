@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import subprocess
 import sys
 import unittest
@@ -287,7 +288,7 @@ class DeclarativeTests(unittest.TestCase):
                 "--actor",
                 "1",
             ],
-            cwd=ROOT.parents[1],
+            cwd=Path(__file__).resolve().parents[1],
             text=True,
             input="\n".join(requests),
         )

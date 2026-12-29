@@ -1,6 +1,6 @@
 # 다섯 업무에 같은 검증 컴파일러 적용하기
 
-[판정별 결과 탐색](results/domains.html) · [원자료](results/domains.json) · [요구 목록](examples/domains/catalog.json) · [검증 컴파일러](vdl/compiler.py) · [실행기](vdl/store.py) · [실험](bench_domains.py) · [테스트](tests/test_domains.py)
+[판정별 결과 탐색](results/domains.html) · [원자료](results/domains.json) · [요구 목록](../../examples/domains/catalog.json) · [검증 컴파일러](vdl/compiler.py) · [실행기](vdl/store.py) · [실험](bench_domains.py) · [테스트](tests/test_domains.py)
 
 **VDL 1은 JSON에 타입, 개체, 관계, 무결성 조건, 허용할 연산을 선언하는 작은 언어다.** 공통 패키지 [vdl](vdl/__init__.py)을 추가했다. 직전 버전의 [VDB 엔진](vdb/engine.py)은 그대로 사용한다. 다섯 모델은 각각 JSON 파일 하나로 컴파일한다. 도메인별 분기나 사용자 콜백은 없다. Python 예제와 시나리오는 모델을 읽고 결과를 검사하는 용도다.
 
@@ -12,11 +12,11 @@
 
 | 도메인 | 연산 | 기본 증명 | 조건부 증명 | 실행 검사 | 컴파일에서 증명 |
 |---|---:|---:|---:|---:|---:|
-| [예약](examples/domains/reservation.json) | 5 | 13 | 1 | 11 | 14/25 · 56.0% |
-| [인사](examples/domains/hr.json) | 5 | 13 | 1 | 7 | 14/21 · 66.7% |
-| [의료](examples/domains/health.json) | 5 | 12 | 1 | 8 | 13/21 · 61.9% |
-| [물류](examples/domains/logistics.json) | 5 | 11 | 2 | 7 | 13/20 · 65.0% |
-| [멀티테넌트 SaaS](examples/domains/saas.json) | 6 | 10 | 5 | 11 | 15/26 · 57.7% |
+| [예약](../../examples/domains/reservation.json) | 5 | 13 | 1 | 11 | 14/25 · 56.0% |
+| [인사](../../examples/domains/hr.json) | 5 | 13 | 1 | 7 | 14/21 · 66.7% |
+| [의료](../../examples/domains/health.json) | 5 | 12 | 1 | 8 | 13/21 · 61.9% |
+| [물류](../../examples/domains/logistics.json) | 5 | 11 | 2 | 7 | 13/20 · 65.0% |
+| [멀티테넌트 SaaS](../../examples/domains/saas.json) | 6 | 10 | 5 | 11 | 15/26 · 57.7% |
 | **합계** | **26** | **59** | **10** | **44** | **69/113 · 61.1%** |
 
 - **기본 증명 59건**은 입력 타입, 키의 의미와 기존 불변조건만 있으면 성립한다. 컴파일러가 실제 업무 행을 읽지 않는다.

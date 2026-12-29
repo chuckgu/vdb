@@ -1,0 +1,3 @@
+# Keep historical pilot and generated reports out of the product language mix.
+research/** linguist-vendored
+research/**/results/** linguist-generated

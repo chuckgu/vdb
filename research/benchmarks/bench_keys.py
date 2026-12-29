@@ -142,7 +142,7 @@ def run_test(name, root):
             "--exact",
             "--nocapture",
         ],
-        cwd=BASE,
+        cwd=BASE.parents[1],
         env=env,
         check=True,
     )
@@ -155,7 +155,7 @@ def main():
     )
     args = arg.parse_args()
     subprocess.run(
-        ["cargo", "build", "--locked", "--release", "--bin", "vdb"], cwd=BASE, check=True
+        ["cargo", "build", "--locked", "--release", "--bin", "vdb"], cwd=BASE.parents[1], check=True
     )
     control = json.loads((BASE / "results/rust_vdl.json").read_text())
     with tempfile.TemporaryDirectory(dir=BASE) as t:

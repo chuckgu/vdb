@@ -7,12 +7,29 @@ use std::io::{self, BufRead, Write};
 use vdb_core::vdl::{Model, ProofPolicy, Store};
 use vdb_core::{Core, Error, Mutation, Result, Row, Transaction, parse};
 
-const USAGE: &str = "vdb init FILE SCHEMA.json | vdb open FILE | vdb audit FILE
-vdb compile MODEL.json | vdb vdl-init FILE MODEL.json SEED.json [--all-proofs | --adaptive-proofs]
-vdb vdl-open FILE [--actor ID] | vdb vdl-audit FILE | vdb vdl-proofs FILE [RULE GROUP]
-vdl-open accepts JSON Lines with op = run, read, or explain.
-open accepts JSON Lines on stdin. Commands: describe, get, records, scan, ingest,
-txn, begin, stage, commit, rollback, audit. EOF abandons any uncommitted writes.";
+const USAGE: &str = "VDB — an embedded database with verified write actions
+
+Get started
+  vdb demo [FILE]                  Create, exercise and reopen an inventory DB
+                                   (default: vdb-demo.redb, never overwritten)
+  vdb --version
+
+Verified databases
+  vdb compile MODEL.json           Show static checks and runtime obligations
+  vdb vdl-init FILE MODEL.json SEED.json [--adaptive-proofs | --all-proofs]
+  vdb vdl-open FILE [--actor ID]   Read JSON Lines from stdin (run, read, explain)
+  vdb vdl-audit FILE               Check all rows, references, rules and proofs
+  vdb vdl-proofs FILE [RULE GROUP] Inspect the plan or one row/group certificate
+
+Storage core (separate file format)
+  vdb init FILE SCHEMA.json
+  vdb open FILE                    Read JSON Lines from stdin (describe, get,
+                                   records, scan, ingest, txn, begin, stage,
+                                   commit, rollback, audit)
+  vdb audit FILE
+
+Model compilation needs Z3 on PATH, beside vdb, or at VDB_Z3.
+Documentation: https://github.com/chuckgu/vdb";
 
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
@@ -202,9 +219,54 @@ fn input(path: &str) -> Result<String> {
     std::fs::read_to_string(path).map_err(|e| Error::new("input", e))
 }
 
+// Use the distributed model verbatim, including in a standalone installation.
+fn demo(file: &str) -> Result<()> {
+    let model = Model::compile(include_str!("../../../examples/domains/logistics.json"))?;
+    let seed = parse(include_str!(
+        "../../../examples/domains/logistics.seed.json"
+    ))?;
+    let db = Store::create(file, model, seed)?;
+    let ship = |key, qty| {
+        let args = Row::from([("key".into(), key), ("sku".into(), 1), ("qty".into(), qty)]);
+        db.run("ship", &args, None, None)
+    };
+    let receipt = ship(1, 4)?;
+    let rejection = match ship(2, 7) {
+        Err(e) if e.condition.as_deref() == Some("inStock") => e,
+        Err(e) => return Err(e),
+        Ok(_) => return Err(Error::new("integrity", "oversell was accepted")),
+    };
+    drop(db);
+    let reopened = Store::open(file)?;
+    let audit = reopened.audit()?;
+    let stock = reopened
+        .read("Stock", None)?
+        .into_iter()
+        .find(|r| r["id"] == 1)
+        .ok_or_else(|| Error::new("integrity", "missing stock row"))?;
+    if audit.revision != receipt.revision || stock["available"] != 6 || audit.rows["Shipment"] != 1
+    {
+        return Err(Error::new(
+            "integrity",
+            "unexpected inventory after reopening",
+        ));
+    }
+    println!(
+        "{}",
+        json!({"ok":true,"value":{
+            "file":file,"shipped":stock["outbound"],"rejected":7,
+            "condition":rejection.condition,"available":stock["available"],
+            "revision":audit.revision,"reopened":true
+        }})
+    );
+    Ok(())
+}
+
 fn run() -> Result<()> {
     let args: Vec<_> = env::args().skip(1).collect();
     match args.as_slice() {
+        [cmd] if cmd == "demo" => demo("vdb-demo.redb")?,
+        [cmd, file] if cmd == "demo" => demo(file)?,
         [cmd, file, path] if cmd == "init" => {
             let text = std::fs::read_to_string(path).map_err(|e| Error::new("input", e))?;
             let db = Core::create(file, parse(&text)?)?;

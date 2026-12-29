@@ -6,16 +6,21 @@ import os
 import platform
 import statistics
 import subprocess
+import sys
 import tempfile
 from itertools import groupby
 from pathlib import Path
 
+# The Python oracle is isolated from all Rust builds and installs.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pilot"))
+
 from examples.domain_cases import MUTATIONS, mutate, scenarios
-from examples.domains import DOMAINS, ROOT, load
 from vdl import DBError, Model, Store
 
+from examples.domains import DOMAINS, ROOT, load
+
 BASE = Path(__file__).resolve().parent
-BIN = (Path(os.environ.get("CARGO_TARGET_DIR", BASE / "target")) / "release/vdb").resolve()
+BIN = (Path(os.environ.get("CARGO_TARGET_DIR", BASE.parents[1] / "target")) / "release/vdb").resolve()
 MODES = ("off", "verified", "recheck")
 
 
@@ -196,7 +201,7 @@ def summarize(samples):
 
 def main():
     subprocess.run(
-        ["cargo", "build", "--locked", "--release", "--bin", "vdb"], cwd=BASE, check=True
+        ["cargo", "build", "--locked", "--release", "--bin", "vdb"], cwd=BASE.parents[1], check=True
     )
     with tempfile.TemporaryDirectory(dir=BASE) as folder:
         tmp = Path(folder)
@@ -218,7 +223,7 @@ def main():
                 "--exact",
                 "--nocapture",
             ],
-            cwd=BASE,
+            cwd=BASE.parents[1],
             env={**os.environ, "VDB_MEASURE_DIR": folder},
             check=True,
         )

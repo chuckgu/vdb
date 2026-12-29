@@ -488,5 +488,5 @@ fn retention() {
     }
 }
 
-#[cfg(test)]
+#[path = "keys.rs"]
 mod keys;

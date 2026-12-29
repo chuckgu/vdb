@@ -8,7 +8,7 @@ use std::thread;
 use vdb_core::{Core, Mutation, Schema, parse};
 
 const STOCK: &str = include_str!("../../../examples/core/inventory.json");
-const ACCOUNTS: &str = include_str!("../../../examples/schema.json");
+const ACCOUNTS: &str = include_str!("fixtures/accounts.json");
 
 struct Temp(PathBuf);
 impl Temp {
