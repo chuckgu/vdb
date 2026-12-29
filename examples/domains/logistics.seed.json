@@ -1,0 +1,19 @@
+{
+  "Stock": [
+    {
+      "id": 1,
+      "initial": 10,
+      "available": 10,
+      "outbound": 0,
+      "capacity": 12
+    },
+    {
+      "id": 2,
+      "initial": 2,
+      "available": 2,
+      "outbound": 0,
+      "capacity": 5
+    }
+  ],
+  "Shipment": []
+}

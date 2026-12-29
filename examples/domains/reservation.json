@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "types": {
+    "Slot": [
+      "Minute",
+      0,
+      1440
+    ],
+    "Party": [
+      "Person",
+      1,
+      500
+    ],
+    "Active": [
+      "State",
+      0,
+      1
+    ],
+    "Guest": [
+      "GuestCode",
+      1,
+      999999
+    ]
+  },
+  "entities": {
+    "Room": {
+      "seats": "Party"
+    },
+    "Booking": {
+      "room": "@Room",
+      "guest": "Guest",
+      "start": "Slot",
+      "end": "Slot",
+      "party": "Party",
+      "active": "Active"
+    }
+  },
+  "rules": {
+    "chronology": {
+      "each": "Booking",
+      "assert": "start < end"
+    },
+    "maxDuration": {
+      "each": "Booking",
+      "assert": "end - start <= 240"
+    },
+    "capacity": {
+      "link": "Booking.room",
+      "assert": "a.active == 0 or a.party <= b.seats"
+    },
+    "noDoubleBooking": {
+      "pairs": "Booking",
+      "assert": "a.room != b.room or a.active == 0 or b.active == 0 or a.end <= b.start or b.end <= a.start"
+    },
+    "guestAvailable": {
+      "pairs": "Booking",
+      "assert": "a.guest != b.guest or a.active == 0 or b.active == 0 or a.end <= b.start or b.end <= a.start"
+    }
+  },
+  "actions": {
+    "reserve": {
+      "params": {
+        "key": "@Booking",
+        "room": "@Room",
+        "guest": "Guest",
+        "start": "Slot",
+        "end": "Slot",
+        "party": "Party"
+      },
+      "rows": {
+        "Booking": "key",
+        "Room": "room"
+      },
+      "require": {
+        "fitsRoom": "party <= Room.seats"
+      },
+      "write": {
+        "Booking": {
+          "insert": {
+            "room": "room",
+            "guest": "guest",
+            "start": "start",
+            "end": "end",
+            "party": "party",
+            "active": "1"
+          }
+        }
+      }
+    },
+    "reschedule": {
+      "params": {
+        "key": "@Booking",
+        "start": "Slot"
+      },
+      "rows": {
+        "Booking": "key"
+      },
+      "require": {
+        "activeOnly": "Booking.active == 1"
+      },
+      "write": {
+        "Booking": {
+          "update": {
+            "start": "start",
+            "end": "start + Booking.end - Booking.start"
+          }
+        }
+      },
+      "ensure": {
+        "sameDuration": "new.Booking.end - new.Booking.start == Booking.end - Booking.start"
+      }
+    },
+    "cancel": {
+      "params": {
+        "key": "@Booking"
+      },
+      "rows": {
+        "Booking": "key"
+      },
+      "require": {
+        "once": "Booking.active == 1"
+      },
+      "write": {
+        "Booking": {
+          "update": {
+            "active": "0"
+          }
+        }
+      },
+      "ensure": {
+        "closed": "new.Booking.active == 0"
+      }
+    },
+    "resize": {
+      "params": {
+        "key": "@Room",
+        "seats": "Party"
+      },
+      "rows": {
+        "Room": "key"
+      },
+      "write": {
+        "Room": {
+          "update": {
+            "seats": "seats"
+          }
+        }
+      }
+    },
+    "purge": {
+      "params": {
+        "key": "@Booking"
+      },
+      "rows": {
+        "Booking": "key"
+      },
+      "require": {
+        "cancelledOnly": "Booking.active == 0"
+      },
+      "write": {
+        "Booking": {
+          "delete": true
+        }
+      }
+    }
+  }
+}

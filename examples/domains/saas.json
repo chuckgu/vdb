@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "types": {
+    "Bytes": [
+      "Byte",
+      0,
+      1000000
+    ],
+    "FileSize": [
+      "Byte",
+      1,
+      1000000
+    ],
+    "Title": [
+      "TitleId",
+      1,
+      100000
+    ]
+  },
+  "entities": {
+    "Tenant": {
+      "quota": "Bytes"
+    },
+    "Folder": {
+      "tenant": "@Tenant"
+    },
+    "Document": {
+      "tenant": "@Tenant",
+      "folder": "@Folder",
+      "title": "Title",
+      "size": "FileSize"
+    }
+  },
+  "rules": {
+    "isolation": {
+      "scope": {
+        "Tenant": "id",
+        "Folder": "tenant",
+        "Document": "tenant"
+      }
+    },
+    "sameOwner": {
+      "link": "Document.folder",
+      "assert": "a.tenant == b.tenant"
+    },
+    "storageQuota": {
+      "sum": "Document.size",
+      "by": "tenant",
+      "limit": "Tenant.quota"
+    },
+    "uniqueTitle": {
+      "pairs": "Document",
+      "assert": "a.folder != b.folder or a.title != b.title"
+    }
+  },
+  "actions": {
+    "createFolder": {
+      "params": {
+        "key": "@Folder"
+      },
+      "rows": {
+        "Folder": "key"
+      },
+      "write": {
+        "Folder": {
+          "insert": {
+            "tenant": "actor"
+          }
+        }
+      }
+    },
+    "upload": {
+      "params": {
+        "key": "@Document",
+        "folder": "@Folder",
+        "title": "Title",
+        "size": "FileSize"
+      },
+      "rows": {
+        "Folder": "folder",
+        "Document": "key"
+      },
+      "write": {
+        "Document": {
+          "insert": {
+            "tenant": "actor",
+            "folder": "folder",
+            "title": "title",
+            "size": "size"
+          }
+        }
+      }
+    },
+    "move": {
+      "params": {
+        "key": "@Document",
+        "folder": "@Folder"
+      },
+      "rows": {
+        "Document": "key",
+        "Folder": "folder"
+      },
+      "write": {
+        "Document": {
+          "update": {
+            "folder": "folder"
+          }
+        }
+      },
+      "ensure": {
+        "samePayload": "new.Document.size == Document.size"
+      }
+    },
+    "rename": {
+      "params": {
+        "key": "@Document",
+        "title": "Title"
+      },
+      "rows": {
+        "Document": "key"
+      },
+      "write": {
+        "Document": {
+          "update": {
+            "title": "title"
+          }
+        }
+      }
+    },
+    "deleteFile": {
+      "params": {
+        "key": "@Document"
+      },
+      "rows": {
+        "Document": "key"
+      },
+      "write": {
+        "Document": {
+          "delete": true
+        }
+      }
+    },
+    "resizePlan": {
+      "params": {
+        "key": "@Tenant",
+        "quota": "Bytes"
+      },
+      "rows": {
+        "Tenant": "key"
+      },
+      "write": {
+        "Tenant": {
+          "update": {
+            "quota": "quota"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "types": {
+    "Day": [
+      "Day",
+      1,
+      36500
+    ],
+    "Drug": [
+      "Code",
+      1,
+      999999
+    ],
+    "Active": [
+      "State",
+      0,
+      1
+    ]
+  },
+  "entities": {
+    "Patient": {},
+    "Visit": {
+      "patient": "@Patient",
+      "day": "Day"
+    },
+    "Prescription": {
+      "patient": "@Patient",
+      "visit": "@Visit",
+      "drug": "Drug",
+      "start": "Day",
+      "end": "Day",
+      "active": "Active"
+    }
+  },
+  "rules": {
+    "treatmentPeriod": {
+      "each": "Prescription",
+      "assert": "start < end"
+    },
+    "samePatient": {
+      "link": "Prescription.visit",
+      "assert": "a.patient == b.patient"
+    },
+    "afterVisit": {
+      "link": "Prescription.visit",
+      "assert": "a.start >= b.day"
+    },
+    "noDuplicate": {
+      "pairs": "Prescription",
+      "assert": "a.patient != b.patient or a.drug != b.drug or a.active == 0 or b.active == 0 or a.end <= b.start or b.end <= a.start"
+    }
+  },
+  "actions": {
+    "record": {
+      "params": {
+        "key": "@Visit",
+        "patient": "@Patient",
+        "day": "Day"
+      },
+      "rows": {
+        "Visit": "key"
+      },
+      "write": {
+        "Visit": {
+          "insert": {
+            "patient": "patient",
+            "day": "day"
+          }
+        }
+      }
+    },
+    "prescribe": {
+      "params": {
+        "key": "@Prescription",
+        "visit": "@Visit",
+        "drug": "Drug",
+        "start": "Day",
+        "end": "Day"
+      },
+      "rows": {
+        "Visit": "visit",
+        "Prescription": "key"
+      },
+      "write": {
+        "Prescription": {
+          "insert": {
+            "patient": "Visit.patient",
+            "visit": "visit",
+            "drug": "drug",
+            "start": "start",
+            "end": "end",
+            "active": "1"
+          }
+        }
+      },
+      "ensure": {
+        "identified": "new.Prescription.patient == Visit.patient"
+      }
+    },
+    "extend": {
+      "params": {
+        "key": "@Prescription",
+        "end": "Day"
+      },
+      "rows": {
+        "Prescription": "key"
+      },
+      "require": {
+        "activeOnly": "Prescription.active == 1",
+        "onlyLonger": "end > Prescription.end"
+      },
+      "write": {
+        "Prescription": {
+          "update": {
+            "end": "end"
+          }
+        }
+      },
+      "ensure": {
+        "sameDrug": "new.Prescription.drug == Prescription.drug"
+      }
+    },
+    "stop": {
+      "params": {
+        "key": "@Prescription"
+      },
+      "rows": {
+        "Prescription": "key"
+      },
+      "require": {
+        "once": "Prescription.active == 1"
+      },
+      "write": {
+        "Prescription": {
+          "update": {
+            "active": "0"
+          }
+        }
+      }
+    },
+    "correctDate": {
+      "params": {
+        "key": "@Visit",
+        "day": "Day"
+      },
+      "rows": {
+        "Visit": "key"
+      },
+      "write": {
+        "Visit": {
+          "update": {
+            "day": "day"
+          }
+        }
+      }
+    }
+  }
+}

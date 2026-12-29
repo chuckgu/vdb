@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "types": {
+    "Day": [
+      "Day",
+      1,
+      36500
+    ],
+    "Quota": [
+      "Day",
+      0,
+      365
+    ],
+    "Length": [
+      "Day",
+      1,
+      365
+    ],
+    "Status": [
+      "State",
+      0,
+      2
+    ]
+  },
+  "entities": {
+    "Employee": {
+      "quota": "Quota"
+    },
+    "Leave": {
+      "employee": "@Employee",
+      "start": "Day",
+      "end": "Day",
+      "days": "Length",
+      "status": "Status"
+    }
+  },
+  "rules": {
+    "inOrder": {
+      "each": "Leave",
+      "assert": "start < end"
+    },
+    "accurateDays": {
+      "each": "Leave",
+      "assert": "end - start == days"
+    },
+    "withinQuota": {
+      "sum": "Leave.days",
+      "by": "employee",
+      "limit": "Employee.quota",
+      "when": "status == 1"
+    },
+    "noOverlap": {
+      "pairs": "Leave",
+      "assert": "a.employee != b.employee or a.status != 1 or b.status != 1 or a.end <= b.start or b.end <= a.start"
+    }
+  },
+  "actions": {
+    "submit": {
+      "params": {
+        "key": "@Leave",
+        "employee": "@Employee",
+        "start": "Day",
+        "end": "Day"
+      },
+      "rows": {
+        "Leave": "key"
+      },
+      "write": {
+        "Leave": {
+          "insert": {
+            "employee": "employee",
+            "start": "start",
+            "end": "end",
+            "days": "end - start",
+            "status": "0"
+          }
+        }
+      },
+      "ensure": {
+        "pending": "new.Leave.status == 0"
+      }
+    },
+    "approve": {
+      "params": {
+        "key": "@Leave",
+        "reviewer": "@Employee"
+      },
+      "rows": {
+        "Leave": "key",
+        "Employee": "reviewer"
+      },
+      "require": {
+        "onlyPending": "Leave.status == 0",
+        "independentReview": "reviewer != Leave.employee"
+      },
+      "write": {
+        "Leave": {
+          "update": {
+            "status": "1"
+          }
+        }
+      },
+      "ensure": {
+        "noExtension": "new.Leave.days == Leave.days"
+      }
+    },
+    "withdraw": {
+      "params": {
+        "key": "@Leave"
+      },
+      "rows": {
+        "Leave": "key"
+      },
+      "require": {
+        "openRequest": "Leave.status != 2"
+      },
+      "write": {
+        "Leave": {
+          "update": {
+            "status": "2"
+          }
+        }
+      }
+    },
+    "setQuota": {
+      "params": {
+        "key": "@Employee",
+        "days": "Quota"
+      },
+      "rows": {
+        "Employee": "key"
+      },
+      "write": {
+        "Employee": {
+          "update": {
+            "quota": "days"
+          }
+        }
+      }
+    },
+    "purge": {
+      "params": {
+        "key": "@Leave"
+      },
+      "rows": {
+        "Leave": "key"
+      },
+      "require": {
+        "withdrawnOnly": "Leave.status == 2"
+      },
+      "write": {
+        "Leave": {
+          "delete": true
+        }
+      }
+    }
+  }
+}

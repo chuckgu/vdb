@@ -1,0 +1,3978 @@
+{
+  "compiler": "d703d21c8ec4b60ac2365469b3dfce7a70fbfd45bd3cb2cb395918a831c65622",
+  "domains": {
+    "reservation": {
+      "name": "예약",
+      "rules": {
+        "chronology": "종료 시각은 시작 이후",
+        "maxDuration": "한 번에 최대 240분",
+        "capacity": "예약 인원은 회의실 정원 이내",
+        "noDoubleBooking": "같은 회의실의 활성 예약 중복 금지",
+        "guestAvailable": "한 이용자의 동시 예약 금지"
+      },
+      "outside": "시간대와 일광절약시간을 반영한 반복 예약 전개",
+      "summary": {
+        "actions": 5,
+        "business": 25,
+        "runtime": 11,
+        "range_static": 9,
+        "guarded": 1,
+        "static": 14,
+        "range_runtime": 1,
+        "invariants": 13,
+        "compile_rejections": 2,
+        "named": 11,
+        "catalog": 5,
+        "outside": 1,
+        "committed": 7,
+        "rejected": 8
+      },
+      "plans": {
+        "reserve": {
+          "action": "reserve",
+          "operations": {
+            "Booking": "insert",
+            "Room": "read"
+          },
+          "checks": [
+            {
+              "rule": "fitsRoom",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "room": 1,
+                "guest": 1,
+                "start": 0,
+                "end": 0,
+                "party": 2,
+                "Room.id": 1,
+                "Room.seats": 1
+              }
+            },
+            {
+              "rule": "Booking.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.end",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.guest",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.party",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.start",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Booking.room",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "chronology",
+              "kind": "each",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "room": 1,
+                "guest": 1,
+                "start": 0,
+                "end": 0,
+                "party": 1,
+                "Room.id": 1,
+                "Room.seats": 1
+              }
+            },
+            {
+              "rule": "maxDuration",
+              "kind": "each",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "room": 1,
+                "guest": 1,
+                "start": 0,
+                "end": 241,
+                "party": 1,
+                "Room.id": 1,
+                "Room.seats": 1
+              }
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "fitsRoom"
+              ]
+            },
+            {
+              "rule": "noDoubleBooking",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "room": 1,
+                "guest": 1,
+                "start": 0,
+                "end": 1,
+                "party": 1,
+                "Room.id": 1,
+                "Room.seats": 1,
+                "peer.id": 2,
+                "peer.active": 1,
+                "peer.end": 1,
+                "peer.guest": 1,
+                "peer.party": 1,
+                "peer.start": 0,
+                "peer.room": 1
+              }
+            },
+            {
+              "rule": "guestAvailable",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "room": 1,
+                "guest": 1,
+                "start": 0,
+                "end": 1,
+                "party": 1,
+                "Room.id": 1,
+                "Room.seats": 1,
+                "peer.id": 2,
+                "peer.active": 1,
+                "peer.end": 1,
+                "peer.guest": 1,
+                "peer.party": 1,
+                "peer.start": 0,
+                "peer.room": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "reschedule": {
+          "action": "reschedule",
+          "operations": {
+            "Booking": "update"
+          },
+          "checks": [
+            {
+              "rule": "activeOnly",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "start": 0,
+                "Booking.id": 1,
+                "Booking.active": 0,
+                "Booking.end": 1,
+                "Booking.guest": 1,
+                "Booking.party": 1,
+                "Booking.start": 0,
+                "Booking.room": 1
+              }
+            },
+            {
+              "rule": "Booking.end",
+              "kind": "range",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "start": 1440,
+                "Booking.id": 1,
+                "Booking.active": 1,
+                "Booking.end": 1,
+                "Booking.guest": 1,
+                "Booking.party": 1,
+                "Booking.start": 0,
+                "Booking.room": 1
+              }
+            },
+            {
+              "rule": "Booking.start",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameDuration",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "chronology",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "maxDuration",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDoubleBooking",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "start": 0,
+                "Booking.id": 2,
+                "Booking.active": 1,
+                "Booking.end": 2,
+                "Booking.guest": 1,
+                "Booking.party": 1,
+                "Booking.start": 1,
+                "Booking.room": 1,
+                "peer.id": 1,
+                "peer.active": 1,
+                "peer.end": 1,
+                "peer.guest": 1,
+                "peer.party": 1,
+                "peer.start": 0,
+                "peer.room": 1
+              }
+            },
+            {
+              "rule": "guestAvailable",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "start": 0,
+                "Booking.id": 2,
+                "Booking.active": 1,
+                "Booking.end": 2,
+                "Booking.guest": 1,
+                "Booking.party": 1,
+                "Booking.start": 1,
+                "Booking.room": 1,
+                "peer.id": 1,
+                "peer.active": 1,
+                "peer.end": 1,
+                "peer.guest": 1,
+                "peer.party": 1,
+                "peer.start": 0,
+                "peer.room": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "cancel": {
+          "action": "cancel",
+          "operations": {
+            "Booking": "update"
+          },
+          "checks": [
+            {
+              "rule": "once",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "Booking.id": 1,
+                "Booking.active": 0,
+                "Booking.end": 1,
+                "Booking.guest": 1,
+                "Booking.party": 1,
+                "Booking.start": 0,
+                "Booking.room": 1
+              }
+            },
+            {
+              "rule": "Booking.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "closed",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "chronology",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "maxDuration",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDoubleBooking",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "guestAvailable",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "resize": {
+          "action": "resize",
+          "operations": {
+            "Room": "update"
+          },
+          "checks": [
+            {
+              "rule": "Room.seats",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "seats": 1,
+                "Room.id": 1,
+                "Room.seats": 2,
+                "Booking.peer.id": 1,
+                "Booking.peer.active": 1,
+                "Booking.peer.end": 1,
+                "Booking.peer.guest": 1,
+                "Booking.peer.party": 2,
+                "Booking.peer.start": 0,
+                "Booking.peer.room": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "purge": {
+          "action": "purge",
+          "operations": {
+            "Booking": "delete"
+          },
+          "checks": [
+            {
+              "rule": "cancelledOnly",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "Booking.id": 1,
+                "Booking.active": 1,
+                "Booking.end": 1,
+                "Booking.guest": 1,
+                "Booking.party": 1,
+                "Booking.start": 0,
+                "Booking.room": 1
+              }
+            },
+            {
+              "rule": "capacity",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDoubleBooking",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "guestAvailable",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "mutants": [
+        {
+          "path": "reschedule.write.Booking.update.end",
+          "value": "start + 1",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "reschedule",
+            "condition": "sameDuration",
+            "counterexample": {
+              "key": 1,
+              "start": 0,
+              "Booking.id": 1,
+              "Booking.active": 1,
+              "Booking.end": 2,
+              "Booking.guest": 1,
+              "Booking.party": 1,
+              "Booking.start": 0,
+              "Booking.room": 1
+            }
+          }
+        },
+        {
+          "path": "reserve.write.Booking.insert.room",
+          "value": "guest",
+          "error": {
+            "code": "unit",
+            "message": "Incompatible result type",
+            "actual": "GuestCode",
+            "expected": "RoomId"
+          }
+        }
+      ],
+      "scenarios": [
+        {
+          "action": "reserve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 100,
+            "end": 160,
+            "room": 1,
+            "guest": 1,
+            "party": 2
+          }
+        },
+        {
+          "action": "reserve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "start": 160,
+            "end": 220,
+            "room": 1,
+            "guest": 2,
+            "party": 2
+          }
+        },
+        {
+          "action": "reserve",
+          "result": "noDoubleBooking",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 105,
+            "end": 140,
+            "room": 1,
+            "guest": 3,
+            "party": 2
+          }
+        },
+        {
+          "action": "reserve",
+          "result": "guestAvailable",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 120,
+            "end": 160,
+            "room": 2,
+            "guest": 1,
+            "party": 2
+          }
+        },
+        {
+          "action": "reserve",
+          "result": "chronology",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 100,
+            "end": 100,
+            "room": 1,
+            "guest": 1,
+            "party": 2
+          }
+        },
+        {
+          "action": "reserve",
+          "result": "maxDuration",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 220,
+            "end": 500,
+            "room": 1,
+            "guest": 1,
+            "party": 2
+          }
+        },
+        {
+          "action": "reserve",
+          "result": "fitsRoom",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 220,
+            "end": 250,
+            "room": 1,
+            "guest": 1,
+            "party": 5
+          }
+        },
+        {
+          "action": "resize",
+          "result": "capacity",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "seats": 1
+          }
+        },
+        {
+          "action": "reschedule",
+          "result": "noDoubleBooking",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 101
+          }
+        },
+        {
+          "action": "reschedule",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 40
+          }
+        },
+        {
+          "action": "cancel",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          }
+        },
+        {
+          "action": "cancel",
+          "result": "once",
+          "actor": null,
+          "args": {
+            "key": 1
+          }
+        },
+        {
+          "action": "reserve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 40,
+            "end": 100,
+            "room": 1,
+            "guest": 1,
+            "party": 2
+          }
+        },
+        {
+          "action": "purge",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          }
+        },
+        {
+          "action": "resize",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "seats": 2
+          }
+        }
+      ],
+      "final": {
+        "None": {
+          "Room": [
+            {
+              "id": 1,
+              "seats": 2
+            },
+            {
+              "id": 2,
+              "seats": 12
+            }
+          ],
+          "Booking": [
+            {
+              "id": 2,
+              "active": 1,
+              "end": 220,
+              "guest": 2,
+              "party": 2,
+              "start": 160,
+              "room": 1
+            },
+            {
+              "id": 3,
+              "active": 1,
+              "end": 100,
+              "guest": 1,
+              "party": 2,
+              "start": 40,
+              "room": 1
+            }
+          ]
+        }
+      },
+      "declaration": {
+        "version": 1,
+        "types": {
+          "Slot": [
+            "Minute",
+            0,
+            1440
+          ],
+          "Party": [
+            "Person",
+            1,
+            500
+          ],
+          "Active": [
+            "State",
+            0,
+            1
+          ],
+          "Guest": [
+            "GuestCode",
+            1,
+            999999
+          ]
+        },
+        "entities": {
+          "Room": {
+            "seats": "Party"
+          },
+          "Booking": {
+            "room": "@Room",
+            "guest": "Guest",
+            "start": "Slot",
+            "end": "Slot",
+            "party": "Party",
+            "active": "Active"
+          }
+        },
+        "rules": {
+          "chronology": {
+            "each": "Booking",
+            "assert": "start < end"
+          },
+          "maxDuration": {
+            "each": "Booking",
+            "assert": "end - start <= 240"
+          },
+          "capacity": {
+            "link": "Booking.room",
+            "assert": "a.active == 0 or a.party <= b.seats"
+          },
+          "noDoubleBooking": {
+            "pairs": "Booking",
+            "assert": "a.room != b.room or a.active == 0 or b.active == 0 or a.end <= b.start or b.end <= a.start"
+          },
+          "guestAvailable": {
+            "pairs": "Booking",
+            "assert": "a.guest != b.guest or a.active == 0 or b.active == 0 or a.end <= b.start or b.end <= a.start"
+          }
+        },
+        "actions": {
+          "reserve": {
+            "params": {
+              "key": "@Booking",
+              "room": "@Room",
+              "guest": "Guest",
+              "start": "Slot",
+              "end": "Slot",
+              "party": "Party"
+            },
+            "rows": {
+              "Booking": "key",
+              "Room": "room"
+            },
+            "require": {
+              "fitsRoom": "party <= Room.seats"
+            },
+            "write": {
+              "Booking": {
+                "insert": {
+                  "room": "room",
+                  "guest": "guest",
+                  "start": "start",
+                  "end": "end",
+                  "party": "party",
+                  "active": "1"
+                }
+              }
+            }
+          },
+          "reschedule": {
+            "params": {
+              "key": "@Booking",
+              "start": "Slot"
+            },
+            "rows": {
+              "Booking": "key"
+            },
+            "require": {
+              "activeOnly": "Booking.active == 1"
+            },
+            "write": {
+              "Booking": {
+                "update": {
+                  "start": "start",
+                  "end": "start + Booking.end - Booking.start"
+                }
+              }
+            },
+            "ensure": {
+              "sameDuration": "new.Booking.end - new.Booking.start == Booking.end - Booking.start"
+            }
+          },
+          "cancel": {
+            "params": {
+              "key": "@Booking"
+            },
+            "rows": {
+              "Booking": "key"
+            },
+            "require": {
+              "once": "Booking.active == 1"
+            },
+            "write": {
+              "Booking": {
+                "update": {
+                  "active": "0"
+                }
+              }
+            },
+            "ensure": {
+              "closed": "new.Booking.active == 0"
+            }
+          },
+          "resize": {
+            "params": {
+              "key": "@Room",
+              "seats": "Party"
+            },
+            "rows": {
+              "Room": "key"
+            },
+            "write": {
+              "Room": {
+                "update": {
+                  "seats": "seats"
+                }
+              }
+            }
+          },
+          "purge": {
+            "params": {
+              "key": "@Booking"
+            },
+            "rows": {
+              "Booking": "key"
+            },
+            "require": {
+              "cancelledOnly": "Booking.active == 0"
+            },
+            "write": {
+              "Booking": {
+                "delete": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "hr": {
+      "name": "인사",
+      "rules": {
+        "inOrder": "휴가 종료일은 시작일 이후",
+        "accurateDays": "사용 일수와 신청 기간 일치",
+        "withinQuota": "승인된 휴가 일수 합계는 개인 한도 이내",
+        "noOverlap": "승인 기간 중복 금지",
+        "approve.independentReview": "신청자와 승인자 분리"
+      },
+      "outside": "깊이 제한 없는 조직도에서 상위 결재권자 판정",
+      "summary": {
+        "actions": 5,
+        "range_runtime": 1,
+        "range_static": 7,
+        "business": 21,
+        "invariants": 13,
+        "static": 14,
+        "guarded": 1,
+        "runtime": 7,
+        "compile_rejections": 2,
+        "named": 10,
+        "catalog": 5,
+        "outside": 1,
+        "committed": 8,
+        "rejected": 6
+      },
+      "plans": {
+        "submit": {
+          "action": "submit",
+          "operations": {
+            "Leave": "insert"
+          },
+          "checks": [
+            {
+              "rule": "Leave.days",
+              "kind": "range",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "employee": 1,
+                "start": 1,
+                "end": 367
+              }
+            },
+            {
+              "rule": "Leave.end",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Leave.start",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Leave.status",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Leave.employee",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "pending",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "inOrder",
+              "kind": "each",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "Leave.days"
+              ]
+            },
+            {
+              "rule": "accurateDays",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noOverlap",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "approve": {
+          "action": "approve",
+          "operations": {
+            "Leave": "update",
+            "Employee": "read"
+          },
+          "checks": [
+            {
+              "rule": "onlyPending",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "reviewer": 1,
+                "Leave.id": 1,
+                "Leave.days": 1,
+                "Leave.end": 2,
+                "Leave.start": 1,
+                "Leave.status": 1,
+                "Leave.employee": 1,
+                "Employee.id": 1,
+                "Employee.quota": 0
+              }
+            },
+            {
+              "rule": "independentReview",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "reviewer": 1,
+                "Leave.id": 1,
+                "Leave.days": 1,
+                "Leave.end": 2,
+                "Leave.start": 1,
+                "Leave.status": 0,
+                "Leave.employee": 1,
+                "Employee.id": 1,
+                "Employee.quota": 0
+              }
+            },
+            {
+              "rule": "Leave.status",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noExtension",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "inOrder",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "accurateDays",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "reviewer": 2,
+                "Leave.id": 1,
+                "Leave.days": 1,
+                "Leave.end": 2,
+                "Leave.start": 1,
+                "Leave.status": 0,
+                "Leave.employee": 1,
+                "Employee.id": 2,
+                "Employee.quota": 0,
+                "group": 1
+              }
+            },
+            {
+              "rule": "noOverlap",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "reviewer": 1,
+                "Leave.id": 2,
+                "Leave.days": 1,
+                "Leave.end": 2,
+                "Leave.start": 1,
+                "Leave.status": 0,
+                "Leave.employee": 2,
+                "Employee.id": 1,
+                "Employee.quota": 0,
+                "peer.id": 1,
+                "peer.days": 1,
+                "peer.end": 2,
+                "peer.start": 1,
+                "peer.status": 1,
+                "peer.employee": 2
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "withdraw": {
+          "action": "withdraw",
+          "operations": {
+            "Leave": "update"
+          },
+          "checks": [
+            {
+              "rule": "openRequest",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "Leave.id": 1,
+                "Leave.days": 1,
+                "Leave.end": 2,
+                "Leave.start": 1,
+                "Leave.status": 2,
+                "Leave.employee": 1
+              }
+            },
+            {
+              "rule": "Leave.status",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "inOrder",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "accurateDays",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noOverlap",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "setQuota": {
+          "action": "setQuota",
+          "operations": {
+            "Employee": "update"
+          },
+          "checks": [
+            {
+              "rule": "Employee.quota",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "days": 0,
+                "Employee.id": 1,
+                "Employee.quota": 1,
+                "group": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "purge": {
+          "action": "purge",
+          "operations": {
+            "Leave": "delete"
+          },
+          "checks": [
+            {
+              "rule": "withdrawnOnly",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "Leave.id": 1,
+                "Leave.days": 1,
+                "Leave.end": 2,
+                "Leave.start": 1,
+                "Leave.status": 0,
+                "Leave.employee": 1
+              }
+            },
+            {
+              "rule": "withinQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noOverlap",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "mutants": [
+        {
+          "path": "approve.write.Leave.update.days",
+          "value": "1",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "approve",
+            "condition": "noExtension",
+            "counterexample": {
+              "key": 1,
+              "reviewer": 1,
+              "Leave.id": 1,
+              "Leave.days": 2,
+              "Leave.end": 3,
+              "Leave.start": 1,
+              "Leave.status": 0,
+              "Leave.employee": 2,
+              "Employee.id": 1,
+              "Employee.quota": 0
+            }
+          }
+        },
+        {
+          "path": "submit.write.Leave.insert.status",
+          "value": "1",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "submit",
+            "condition": "pending",
+            "counterexample": {
+              "key": 1,
+              "employee": 1,
+              "start": 1,
+              "end": 2
+            }
+          }
+        }
+      ],
+      "scenarios": [
+        {
+          "action": "submit",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 10,
+            "end": 16,
+            "employee": 1
+          }
+        },
+        {
+          "action": "approve",
+          "result": "independentReview",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "reviewer": 1
+          }
+        },
+        {
+          "action": "approve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "reviewer": 2
+          }
+        },
+        {
+          "action": "approve",
+          "result": "onlyPending",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "reviewer": 2
+          }
+        },
+        {
+          "action": "submit",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "start": 14,
+            "end": 17,
+            "employee": 1
+          }
+        },
+        {
+          "action": "approve",
+          "result": "noOverlap",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "reviewer": 2
+          }
+        },
+        {
+          "action": "submit",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 20,
+            "end": 25,
+            "employee": 1
+          }
+        },
+        {
+          "action": "approve",
+          "result": "withinQuota",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "reviewer": 2
+          }
+        },
+        {
+          "action": "setQuota",
+          "result": "withinQuota",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "days": 5
+          }
+        },
+        {
+          "action": "withdraw",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          }
+        },
+        {
+          "action": "approve",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "reviewer": 2
+          }
+        },
+        {
+          "action": "purge",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          }
+        },
+        {
+          "action": "setQuota",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "days": 5
+          }
+        },
+        {
+          "action": "submit",
+          "result": "Leave.days",
+          "actor": null,
+          "args": {
+            "key": 4,
+            "employee": 1,
+            "start": 20,
+            "end": 10
+          }
+        }
+      ],
+      "final": {
+        "None": {
+          "Employee": [
+            {
+              "id": 1,
+              "quota": 5
+            },
+            {
+              "id": 2,
+              "quota": 20
+            }
+          ],
+          "Leave": [
+            {
+              "id": 2,
+              "days": 3,
+              "end": 17,
+              "start": 14,
+              "status": 0,
+              "employee": 1
+            },
+            {
+              "id": 3,
+              "days": 5,
+              "end": 25,
+              "start": 20,
+              "status": 1,
+              "employee": 1
+            }
+          ]
+        }
+      },
+      "declaration": {
+        "version": 1,
+        "types": {
+          "Day": [
+            "Day",
+            1,
+            36500
+          ],
+          "Quota": [
+            "Day",
+            0,
+            365
+          ],
+          "Length": [
+            "Day",
+            1,
+            365
+          ],
+          "Status": [
+            "State",
+            0,
+            2
+          ]
+        },
+        "entities": {
+          "Employee": {
+            "quota": "Quota"
+          },
+          "Leave": {
+            "employee": "@Employee",
+            "start": "Day",
+            "end": "Day",
+            "days": "Length",
+            "status": "Status"
+          }
+        },
+        "rules": {
+          "inOrder": {
+            "each": "Leave",
+            "assert": "start < end"
+          },
+          "accurateDays": {
+            "each": "Leave",
+            "assert": "end - start == days"
+          },
+          "withinQuota": {
+            "sum": "Leave.days",
+            "by": "employee",
+            "limit": "Employee.quota",
+            "when": "status == 1"
+          },
+          "noOverlap": {
+            "pairs": "Leave",
+            "assert": "a.employee != b.employee or a.status != 1 or b.status != 1 or a.end <= b.start or b.end <= a.start"
+          }
+        },
+        "actions": {
+          "submit": {
+            "params": {
+              "key": "@Leave",
+              "employee": "@Employee",
+              "start": "Day",
+              "end": "Day"
+            },
+            "rows": {
+              "Leave": "key"
+            },
+            "write": {
+              "Leave": {
+                "insert": {
+                  "employee": "employee",
+                  "start": "start",
+                  "end": "end",
+                  "days": "end - start",
+                  "status": "0"
+                }
+              }
+            },
+            "ensure": {
+              "pending": "new.Leave.status == 0"
+            }
+          },
+          "approve": {
+            "params": {
+              "key": "@Leave",
+              "reviewer": "@Employee"
+            },
+            "rows": {
+              "Leave": "key",
+              "Employee": "reviewer"
+            },
+            "require": {
+              "onlyPending": "Leave.status == 0",
+              "independentReview": "reviewer != Leave.employee"
+            },
+            "write": {
+              "Leave": {
+                "update": {
+                  "status": "1"
+                }
+              }
+            },
+            "ensure": {
+              "noExtension": "new.Leave.days == Leave.days"
+            }
+          },
+          "withdraw": {
+            "params": {
+              "key": "@Leave"
+            },
+            "rows": {
+              "Leave": "key"
+            },
+            "require": {
+              "openRequest": "Leave.status != 2"
+            },
+            "write": {
+              "Leave": {
+                "update": {
+                  "status": "2"
+                }
+              }
+            }
+          },
+          "setQuota": {
+            "params": {
+              "key": "@Employee",
+              "days": "Quota"
+            },
+            "rows": {
+              "Employee": "key"
+            },
+            "write": {
+              "Employee": {
+                "update": {
+                  "quota": "days"
+                }
+              }
+            }
+          },
+          "purge": {
+            "params": {
+              "key": "@Leave"
+            },
+            "rows": {
+              "Leave": "key"
+            },
+            "require": {
+              "withdrawnOnly": "Leave.status == 2"
+            },
+            "write": {
+              "Leave": {
+                "delete": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "health": {
+      "name": "의료",
+      "rules": {
+        "treatmentPeriod": "처방 기록의 유효 기간 검사",
+        "samePatient": "처방 기록과 방문 기록의 환자 일치",
+        "afterVisit": "시작일은 방문일 이후 또는 당일",
+        "noDuplicate": "동일 환자·코드의 활성 기간 중복 금지",
+        "extend.onlyLonger": "기간 연장 시 종료일 증가"
+      },
+      "outside": "외부 자격 등록기관에서 실시간 유효 상태 확인",
+      "summary": {
+        "actions": 5,
+        "without_residual": 1,
+        "range_static": 11,
+        "business": 21,
+        "invariants": 12,
+        "static": 13,
+        "runtime": 8,
+        "guarded": 1,
+        "compile_rejections": 2,
+        "named": 9,
+        "catalog": 5,
+        "outside": 1,
+        "committed": 7,
+        "rejected": 7
+      },
+      "plans": {
+        "record": {
+          "action": "record",
+          "operations": {
+            "Visit": "insert"
+          },
+          "checks": [
+            {
+              "rule": "Visit.day",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Visit.patient",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "prescribe": {
+          "action": "prescribe",
+          "operations": {
+            "Visit": "read",
+            "Prescription": "insert"
+          },
+          "checks": [
+            {
+              "rule": "Prescription.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.drug",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.end",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.start",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.patient",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Prescription.visit",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "identified",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "treatmentPeriod",
+              "kind": "each",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "visit": 1,
+                "drug": 1,
+                "start": 1,
+                "end": 1,
+                "Visit.id": 1,
+                "Visit.day": 1,
+                "Visit.patient": 1
+              }
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "visit": 1,
+                "drug": 1,
+                "start": 1,
+                "end": 2,
+                "Visit.id": 1,
+                "Visit.day": 2,
+                "Visit.patient": 1,
+                "Visit.peer.id": 1,
+                "Visit.peer.day": 2,
+                "Visit.peer.patient": 1
+              }
+            },
+            {
+              "rule": "noDuplicate",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "visit": 1,
+                "drug": 1,
+                "start": 1,
+                "end": 2,
+                "Visit.id": 1,
+                "Visit.day": 1,
+                "Visit.patient": 1,
+                "peer.id": 1,
+                "peer.active": 1,
+                "peer.drug": 1,
+                "peer.end": 2,
+                "peer.start": 1,
+                "peer.patient": 1,
+                "peer.visit": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "extend": {
+          "action": "extend",
+          "operations": {
+            "Prescription": "update"
+          },
+          "checks": [
+            {
+              "rule": "activeOnly",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "end": 1,
+                "Prescription.id": 1,
+                "Prescription.active": 0,
+                "Prescription.drug": 1,
+                "Prescription.end": 2,
+                "Prescription.start": 1,
+                "Prescription.patient": 1,
+                "Prescription.visit": 1
+              }
+            },
+            {
+              "rule": "onlyLonger",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "end": 1,
+                "Prescription.id": 1,
+                "Prescription.active": 1,
+                "Prescription.drug": 1,
+                "Prescription.end": 2,
+                "Prescription.start": 1,
+                "Prescription.patient": 1,
+                "Prescription.visit": 1
+              }
+            },
+            {
+              "rule": "Prescription.end",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameDrug",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "treatmentPeriod",
+              "kind": "each",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "onlyLonger"
+              ]
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDuplicate",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "end": 3,
+                "Prescription.id": 2,
+                "Prescription.active": 1,
+                "Prescription.drug": 1,
+                "Prescription.end": 2,
+                "Prescription.start": 1,
+                "Prescription.patient": 1,
+                "Prescription.visit": 1,
+                "peer.id": 1,
+                "peer.active": 1,
+                "peer.drug": 1,
+                "peer.end": 3,
+                "peer.start": 2,
+                "peer.patient": 1,
+                "peer.visit": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "stop": {
+          "action": "stop",
+          "operations": {
+            "Prescription": "update"
+          },
+          "checks": [
+            {
+              "rule": "once",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "Prescription.id": 1,
+                "Prescription.active": 0,
+                "Prescription.drug": 1,
+                "Prescription.end": 2,
+                "Prescription.start": 1,
+                "Prescription.patient": 1,
+                "Prescription.visit": 1
+              }
+            },
+            {
+              "rule": "Prescription.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "treatmentPeriod",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "noDuplicate",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "correctDate": {
+          "action": "correctDate",
+          "operations": {
+            "Visit": "update"
+          },
+          "checks": [
+            {
+              "rule": "Visit.day",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "samePatient",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "afterVisit",
+              "kind": "link",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "day": 2,
+                "Visit.id": 1,
+                "Visit.day": 1,
+                "Visit.patient": 1,
+                "Prescription.peer.id": 1,
+                "Prescription.peer.active": 0,
+                "Prescription.peer.drug": 1,
+                "Prescription.peer.end": 2,
+                "Prescription.peer.start": 1,
+                "Prescription.peer.patient": 1,
+                "Prescription.peer.visit": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "mutants": [
+        {
+          "path": "prescribe.write.Prescription.insert.patient",
+          "value": "1",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "prescribe",
+            "condition": "identified",
+            "counterexample": {
+              "key": 1,
+              "visit": 1,
+              "drug": 1,
+              "start": 1,
+              "end": 1,
+              "Visit.id": 1,
+              "Visit.day": 1,
+              "Visit.patient": 2
+            }
+          }
+        },
+        {
+          "path": "extend.write.Prescription.update.drug",
+          "value": "99",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "extend",
+            "condition": "sameDrug",
+            "counterexample": {
+              "key": 1,
+              "end": 3,
+              "Prescription.id": 1,
+              "Prescription.active": 1,
+              "Prescription.drug": 100,
+              "Prescription.end": 2,
+              "Prescription.start": 1,
+              "Prescription.patient": 1,
+              "Prescription.visit": 1
+            }
+          }
+        }
+      ],
+      "scenarios": [
+        {
+          "action": "record",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 30,
+            "patient": 2,
+            "day": 30
+          }
+        },
+        {
+          "action": "prescribe",
+          "result": "afterVisit",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 9,
+            "end": 12,
+            "drug": 7,
+            "visit": 10
+          }
+        },
+        {
+          "action": "prescribe",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "start": 10,
+            "end": 15,
+            "drug": 7,
+            "visit": 10
+          }
+        },
+        {
+          "action": "prescribe",
+          "result": "noDuplicate",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "start": 13,
+            "end": 15,
+            "drug": 7,
+            "visit": 10
+          }
+        },
+        {
+          "action": "prescribe",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 2,
+            "start": 15,
+            "end": 18,
+            "drug": 7,
+            "visit": 10
+          }
+        },
+        {
+          "action": "prescribe",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 3,
+            "start": 10,
+            "end": 15,
+            "drug": 7,
+            "visit": 20
+          }
+        },
+        {
+          "action": "prescribe",
+          "result": "treatmentPeriod",
+          "actor": null,
+          "args": {
+            "key": 4,
+            "start": 15,
+            "end": 12,
+            "drug": 7,
+            "visit": 10
+          }
+        },
+        {
+          "action": "extend",
+          "result": "noDuplicate",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "end": 16
+          }
+        },
+        {
+          "action": "extend",
+          "result": "onlyLonger",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "end": 14
+          }
+        },
+        {
+          "action": "stop",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 2
+          }
+        },
+        {
+          "action": "extend",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "end": 16
+          }
+        },
+        {
+          "action": "correctDate",
+          "result": "afterVisit",
+          "actor": null,
+          "args": {
+            "key": 10,
+            "day": 11
+          }
+        },
+        {
+          "action": "correctDate",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 10,
+            "day": 9
+          }
+        },
+        {
+          "action": "record",
+          "result": "reference",
+          "actor": null,
+          "args": {
+            "key": 31,
+            "patient": 99,
+            "day": 10
+          }
+        }
+      ],
+      "final": {
+        "None": {
+          "Patient": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            }
+          ],
+          "Visit": [
+            {
+              "id": 10,
+              "day": 9,
+              "patient": 1
+            },
+            {
+              "id": 20,
+              "day": 10,
+              "patient": 2
+            },
+            {
+              "id": 30,
+              "day": 30,
+              "patient": 2
+            }
+          ],
+          "Prescription": [
+            {
+              "id": 1,
+              "active": 1,
+              "drug": 7,
+              "end": 16,
+              "start": 10,
+              "patient": 1,
+              "visit": 10
+            },
+            {
+              "id": 2,
+              "active": 0,
+              "drug": 7,
+              "end": 18,
+              "start": 15,
+              "patient": 1,
+              "visit": 10
+            },
+            {
+              "id": 3,
+              "active": 1,
+              "drug": 7,
+              "end": 15,
+              "start": 10,
+              "patient": 2,
+              "visit": 20
+            }
+          ]
+        }
+      },
+      "declaration": {
+        "version": 1,
+        "types": {
+          "Day": [
+            "Day",
+            1,
+            36500
+          ],
+          "Drug": [
+            "Code",
+            1,
+            999999
+          ],
+          "Active": [
+            "State",
+            0,
+            1
+          ]
+        },
+        "entities": {
+          "Patient": {},
+          "Visit": {
+            "patient": "@Patient",
+            "day": "Day"
+          },
+          "Prescription": {
+            "patient": "@Patient",
+            "visit": "@Visit",
+            "drug": "Drug",
+            "start": "Day",
+            "end": "Day",
+            "active": "Active"
+          }
+        },
+        "rules": {
+          "treatmentPeriod": {
+            "each": "Prescription",
+            "assert": "start < end"
+          },
+          "samePatient": {
+            "link": "Prescription.visit",
+            "assert": "a.patient == b.patient"
+          },
+          "afterVisit": {
+            "link": "Prescription.visit",
+            "assert": "a.start >= b.day"
+          },
+          "noDuplicate": {
+            "pairs": "Prescription",
+            "assert": "a.patient != b.patient or a.drug != b.drug or a.active == 0 or b.active == 0 or a.end <= b.start or b.end <= a.start"
+          }
+        },
+        "actions": {
+          "record": {
+            "params": {
+              "key": "@Visit",
+              "patient": "@Patient",
+              "day": "Day"
+            },
+            "rows": {
+              "Visit": "key"
+            },
+            "write": {
+              "Visit": {
+                "insert": {
+                  "patient": "patient",
+                  "day": "day"
+                }
+              }
+            }
+          },
+          "prescribe": {
+            "params": {
+              "key": "@Prescription",
+              "visit": "@Visit",
+              "drug": "Drug",
+              "start": "Day",
+              "end": "Day"
+            },
+            "rows": {
+              "Visit": "visit",
+              "Prescription": "key"
+            },
+            "write": {
+              "Prescription": {
+                "insert": {
+                  "patient": "Visit.patient",
+                  "visit": "visit",
+                  "drug": "drug",
+                  "start": "start",
+                  "end": "end",
+                  "active": "1"
+                }
+              }
+            },
+            "ensure": {
+              "identified": "new.Prescription.patient == Visit.patient"
+            }
+          },
+          "extend": {
+            "params": {
+              "key": "@Prescription",
+              "end": "Day"
+            },
+            "rows": {
+              "Prescription": "key"
+            },
+            "require": {
+              "activeOnly": "Prescription.active == 1",
+              "onlyLonger": "end > Prescription.end"
+            },
+            "write": {
+              "Prescription": {
+                "update": {
+                  "end": "end"
+                }
+              }
+            },
+            "ensure": {
+              "sameDrug": "new.Prescription.drug == Prescription.drug"
+            }
+          },
+          "stop": {
+            "params": {
+              "key": "@Prescription"
+            },
+            "rows": {
+              "Prescription": "key"
+            },
+            "require": {
+              "once": "Prescription.active == 1"
+            },
+            "write": {
+              "Prescription": {
+                "update": {
+                  "active": "0"
+                }
+              }
+            }
+          },
+          "correctDate": {
+            "params": {
+              "key": "@Visit",
+              "day": "Day"
+            },
+            "rows": {
+              "Visit": "key"
+            },
+            "write": {
+              "Visit": {
+                "update": {
+                  "day": "day"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "logistics": {
+      "name": "물류",
+      "rules": {
+        "conserved": "누적 입고량은 가용량과 출고량의 합",
+        "withinCapacity": "가용량은 보관 용량 이내",
+        "dispatched": "품목별 유효 출고 기록 합계와 출고량 일치",
+        "ship.inStock": "가용량 안에서만 출고",
+        "returnGoods.sameSku": "반품은 원래 품목에만 반영"
+      },
+      "outside": "한 번의 출고를 임의 개수의 재고 행에 분할 배정",
+      "summary": {
+        "actions": 5,
+        "business": 20,
+        "runtime": 7,
+        "range_static": 7,
+        "invariants": 11,
+        "static": 13,
+        "range_runtime": 4,
+        "guarded": 2,
+        "compile_rejections": 2,
+        "named": 10,
+        "catalog": 5,
+        "outside": 1,
+        "rejected": 7,
+        "committed": 6
+      },
+      "plans": {
+        "ship": {
+          "action": "ship",
+          "operations": {
+            "Stock": "update",
+            "Shipment": "insert"
+          },
+          "checks": [
+            {
+              "rule": "inStock",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "sku": 1,
+                "qty": 1,
+                "Stock.id": 1,
+                "Stock.available": 0,
+                "Stock.capacity": 0,
+                "Stock.initial": 0,
+                "Stock.outbound": 0
+              }
+            },
+            {
+              "rule": "Stock.available",
+              "kind": "range",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "inStock"
+              ]
+            },
+            {
+              "rule": "Stock.outbound",
+              "kind": "range",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "inStock"
+              ]
+            },
+            {
+              "rule": "Shipment.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Shipment.qty",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Shipment.sku",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "exactDebit",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "conserved",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinCapacity",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "returnGoods": {
+          "action": "returnGoods",
+          "operations": {
+            "Stock": "update",
+            "Shipment": "update"
+          },
+          "checks": [
+            {
+              "rule": "sameSku",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "sku": 2,
+                "Stock.id": 2,
+                "Stock.available": 0,
+                "Stock.capacity": 0,
+                "Stock.initial": 0,
+                "Stock.outbound": 0,
+                "Shipment.id": 1,
+                "Shipment.active": 0,
+                "Shipment.qty": 1,
+                "Shipment.sku": 1
+              }
+            },
+            {
+              "rule": "onlyOnce",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "sku": 1,
+                "Stock.id": 1,
+                "Stock.available": 0,
+                "Stock.capacity": 0,
+                "Stock.initial": 0,
+                "Stock.outbound": 0,
+                "Shipment.id": 1,
+                "Shipment.active": 0,
+                "Shipment.qty": 1,
+                "Shipment.sku": 1
+              }
+            },
+            {
+              "rule": "Stock.available",
+              "kind": "range",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "sku": 1,
+                "Stock.id": 1,
+                "Stock.available": 1,
+                "Stock.capacity": 1,
+                "Stock.initial": 1,
+                "Stock.outbound": 0,
+                "Shipment.id": 1,
+                "Shipment.active": 1,
+                "Shipment.qty": 100000,
+                "Shipment.sku": 1
+              }
+            },
+            {
+              "rule": "Stock.outbound",
+              "kind": "range",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "sku": 1,
+                "Stock.id": 1,
+                "Stock.available": 0,
+                "Stock.capacity": 0,
+                "Stock.initial": 0,
+                "Stock.outbound": 0,
+                "Shipment.id": 1,
+                "Shipment.active": 1,
+                "Shipment.qty": 1,
+                "Shipment.sku": 1
+              }
+            },
+            {
+              "rule": "Shipment.active",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "restored",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "conserved",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinCapacity",
+              "kind": "each",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "sku": 1,
+                "Stock.id": 1,
+                "Stock.available": 0,
+                "Stock.capacity": 0,
+                "Stock.initial": 1,
+                "Stock.outbound": 1,
+                "Shipment.id": 1,
+                "Shipment.active": 1,
+                "Shipment.qty": 1,
+                "Shipment.sku": 1
+              }
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "sameSku",
+                "onlyOnce"
+              ]
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "restock": {
+          "action": "restock",
+          "operations": {
+            "Stock": "update"
+          },
+          "checks": [
+            {
+              "rule": "Stock.available",
+              "kind": "range",
+              "stage": "runtime",
+              "counterexample": {
+                "sku": 1,
+                "qty": 100000,
+                "Stock.id": 1,
+                "Stock.available": 1,
+                "Stock.capacity": 1,
+                "Stock.initial": 1,
+                "Stock.outbound": 0
+              }
+            },
+            {
+              "rule": "Stock.initial",
+              "kind": "range",
+              "stage": "runtime",
+              "counterexample": {
+                "sku": 1,
+                "qty": 1,
+                "Stock.id": 1,
+                "Stock.available": 0,
+                "Stock.capacity": 0,
+                "Stock.initial": 100000,
+                "Stock.outbound": 100000
+              }
+            },
+            {
+              "rule": "noOutflow",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "conserved",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinCapacity",
+              "kind": "each",
+              "stage": "runtime",
+              "counterexample": {
+                "sku": 1,
+                "qty": 1,
+                "Stock.id": 1,
+                "Stock.available": 0,
+                "Stock.capacity": 0,
+                "Stock.initial": 0,
+                "Stock.outbound": 0
+              }
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "resize": {
+          "action": "resize",
+          "operations": {
+            "Stock": "update"
+          },
+          "checks": [
+            {
+              "rule": "Stock.capacity",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "conserved",
+              "kind": "each",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "withinCapacity",
+              "kind": "each",
+              "stage": "runtime",
+              "counterexample": {
+                "sku": 1,
+                "capacity": 0,
+                "Stock.id": 1,
+                "Stock.available": 1,
+                "Stock.capacity": 1,
+                "Stock.initial": 1,
+                "Stock.outbound": 0
+              }
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "purge": {
+          "action": "purge",
+          "operations": {
+            "Shipment": "delete"
+          },
+          "checks": [
+            {
+              "rule": "inactive",
+              "kind": "require",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "Shipment.id": 1,
+                "Shipment.active": 1,
+                "Shipment.qty": 1,
+                "Shipment.sku": 1
+              }
+            },
+            {
+              "rule": "dispatched",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "inactive"
+              ]
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "mutants": [
+        {
+          "path": "ship.write.Stock.update.available",
+          "value": "Stock.available + qty",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "ship",
+            "condition": "exactDebit",
+            "counterexample": {
+              "key": 1,
+              "sku": 1,
+              "qty": 1,
+              "Stock.id": 1,
+              "Stock.available": 1,
+              "Stock.capacity": 1,
+              "Stock.initial": 1,
+              "Stock.outbound": 0
+            }
+          }
+        },
+        {
+          "path": "returnGoods.write.Stock.update.available",
+          "value": "Stock.available",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "returnGoods",
+            "condition": "restored",
+            "counterexample": {
+              "key": 1,
+              "sku": 1,
+              "Stock.id": 1,
+              "Stock.available": 0,
+              "Stock.capacity": 0,
+              "Stock.initial": 1,
+              "Stock.outbound": 1,
+              "Shipment.id": 1,
+              "Shipment.active": 1,
+              "Shipment.qty": 1,
+              "Shipment.sku": 1
+            }
+          }
+        }
+      ],
+      "scenarios": [
+        {
+          "action": "ship",
+          "result": "inStock",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1,
+            "qty": 11
+          }
+        },
+        {
+          "action": "ship",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1,
+            "qty": 5
+          }
+        },
+        {
+          "action": "returnGoods",
+          "result": "sameSku",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 2
+          }
+        },
+        {
+          "action": "purge",
+          "result": "inactive",
+          "actor": null,
+          "args": {
+            "key": 1
+          }
+        },
+        {
+          "action": "resize",
+          "result": "withinCapacity",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "capacity": 4
+          }
+        },
+        {
+          "action": "resize",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "capacity": 6
+          }
+        },
+        {
+          "action": "returnGoods",
+          "result": "withinCapacity",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1
+          }
+        },
+        {
+          "action": "resize",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "capacity": 12
+          }
+        },
+        {
+          "action": "returnGoods",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1
+          }
+        },
+        {
+          "action": "returnGoods",
+          "result": "onlyOnce",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "sku": 1
+          }
+        },
+        {
+          "action": "purge",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "key": 1
+          }
+        },
+        {
+          "action": "restock",
+          "result": "withinCapacity",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "qty": 3
+          }
+        },
+        {
+          "action": "restock",
+          "result": "ok",
+          "actor": null,
+          "args": {
+            "sku": 1,
+            "qty": 2
+          }
+        }
+      ],
+      "final": {
+        "None": {
+          "Stock": [
+            {
+              "id": 1,
+              "available": 12,
+              "capacity": 12,
+              "initial": 12,
+              "outbound": 0
+            },
+            {
+              "id": 2,
+              "available": 2,
+              "capacity": 5,
+              "initial": 2,
+              "outbound": 0
+            }
+          ],
+          "Shipment": []
+        }
+      },
+      "declaration": {
+        "version": 1,
+        "types": {
+          "Units": [
+            "Item",
+            0,
+            100000
+          ],
+          "Load": [
+            "Item",
+            1,
+            100000
+          ],
+          "Active": [
+            "State",
+            0,
+            1
+          ]
+        },
+        "entities": {
+          "Stock": {
+            "initial": "Units",
+            "available": "Units",
+            "outbound": "Units",
+            "capacity": "Units"
+          },
+          "Shipment": {
+            "sku": "@Stock",
+            "qty": "Load",
+            "active": "Active"
+          }
+        },
+        "rules": {
+          "conserved": {
+            "each": "Stock",
+            "assert": "initial == available + outbound"
+          },
+          "withinCapacity": {
+            "each": "Stock",
+            "assert": "available <= capacity"
+          },
+          "dispatched": {
+            "sum": "Shipment.qty",
+            "by": "sku",
+            "when": "active == 1",
+            "limit": "Stock.outbound",
+            "compare": "=="
+          }
+        },
+        "actions": {
+          "ship": {
+            "params": {
+              "key": "@Shipment",
+              "sku": "@Stock",
+              "qty": "Load"
+            },
+            "rows": {
+              "Stock": "sku",
+              "Shipment": "key"
+            },
+            "require": {
+              "inStock": "Stock.available >= qty"
+            },
+            "write": {
+              "Stock": {
+                "update": {
+                  "available": "Stock.available - qty",
+                  "outbound": "Stock.outbound + qty"
+                }
+              },
+              "Shipment": {
+                "insert": {
+                  "sku": "sku",
+                  "qty": "qty",
+                  "active": "1"
+                }
+              }
+            },
+            "ensure": {
+              "exactDebit": "new.Stock.available + new.Shipment.qty == Stock.available"
+            }
+          },
+          "returnGoods": {
+            "params": {
+              "key": "@Shipment",
+              "sku": "@Stock"
+            },
+            "rows": {
+              "Stock": "sku",
+              "Shipment": "key"
+            },
+            "require": {
+              "sameSku": "Shipment.sku == sku",
+              "onlyOnce": "Shipment.active == 1"
+            },
+            "write": {
+              "Stock": {
+                "update": {
+                  "available": "Stock.available + Shipment.qty",
+                  "outbound": "Stock.outbound - Shipment.qty"
+                }
+              },
+              "Shipment": {
+                "update": {
+                  "active": "0"
+                }
+              }
+            },
+            "ensure": {
+              "restored": "new.Stock.available == Stock.available + Shipment.qty"
+            }
+          },
+          "restock": {
+            "params": {
+              "sku": "@Stock",
+              "qty": "Load"
+            },
+            "rows": {
+              "Stock": "sku"
+            },
+            "write": {
+              "Stock": {
+                "update": {
+                  "initial": "Stock.initial + qty",
+                  "available": "Stock.available + qty"
+                }
+              }
+            },
+            "ensure": {
+              "noOutflow": "new.Stock.outbound == Stock.outbound"
+            }
+          },
+          "resize": {
+            "params": {
+              "sku": "@Stock",
+              "capacity": "Units"
+            },
+            "rows": {
+              "Stock": "sku"
+            },
+            "write": {
+              "Stock": {
+                "update": {
+                  "capacity": "capacity"
+                }
+              }
+            }
+          },
+          "purge": {
+            "params": {
+              "key": "@Shipment"
+            },
+            "rows": {
+              "Shipment": "key"
+            },
+            "require": {
+              "inactive": "Shipment.active == 0"
+            },
+            "write": {
+              "Shipment": {
+                "delete": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "saas": {
+      "name": "멀티테넌트 SaaS",
+      "rules": {
+        "isolation": "조회·수정 범위는 호스트가 지정한 테넌트",
+        "sameOwner": "문서와 폴더의 테넌트 일치",
+        "storageQuota": "테넌트별 파일 크기 합계 한도",
+        "uniqueTitle": "같은 폴더 내 제목 코드 중복 금지",
+        "move.samePayload": "폴더 이동 시 문서 크기 보존"
+      },
+      "outside": "하위 폴더 전체에 재귀적으로 권한 상속",
+      "summary": {
+        "actions": 6,
+        "without_residual": 1,
+        "range_static": 8,
+        "business": 26,
+        "invariants": 10,
+        "static": 15,
+        "runtime": 11,
+        "guarded": 5,
+        "compile_rejections": 2,
+        "named": 5,
+        "catalog": 5,
+        "outside": 1,
+        "committed": 8,
+        "rejected": 8
+      },
+      "plans": {
+        "createFolder": {
+          "action": "createFolder",
+          "operations": {
+            "Folder": "insert"
+          },
+          "checks": [
+            {
+              "rule": "Folder.tenant",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Folder.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "upload": {
+          "action": "upload",
+          "operations": {
+            "Folder": "read",
+            "Document": "insert"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Folder.read",
+              "kind": "scope",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "folder": 1,
+                "title": 1,
+                "size": 1,
+                "actor": 1,
+                "Folder.id": 1,
+                "Folder.tenant": 2
+              }
+            },
+            {
+              "rule": "Document.size",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Document.title",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Document.tenant",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "Document.folder",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Document.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Folder.read"
+              ]
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "folder": 1,
+                "title": 1,
+                "size": 1,
+                "actor": 1,
+                "Folder.id": 1,
+                "Folder.tenant": 1,
+                "group": 1
+              }
+            },
+            {
+              "rule": "uniqueTitle",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "folder": 1,
+                "title": 1,
+                "size": 1,
+                "actor": 1,
+                "Folder.id": 1,
+                "Folder.tenant": 1,
+                "peer.id": 1,
+                "peer.size": 1,
+                "peer.title": 1,
+                "peer.tenant": 1,
+                "peer.folder": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "move": {
+          "action": "move",
+          "operations": {
+            "Document": "update",
+            "Folder": "read"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Document.read",
+              "kind": "scope",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "folder": 1,
+                "actor": 2,
+                "Document.id": 1,
+                "Document.size": 1,
+                "Document.title": 1,
+                "Document.tenant": 1,
+                "Document.folder": 1,
+                "Folder.id": 1,
+                "Folder.tenant": 1
+              }
+            },
+            {
+              "rule": "isolation.Folder.read",
+              "kind": "scope",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "folder": 1,
+                "actor": 2,
+                "Document.id": 1,
+                "Document.size": 1,
+                "Document.title": 1,
+                "Document.tenant": 2,
+                "Document.folder": 1,
+                "Folder.id": 1,
+                "Folder.tenant": 1
+              }
+            },
+            {
+              "rule": "Document.folder",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Document.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Document.read"
+              ]
+            },
+            {
+              "rule": "samePayload",
+              "kind": "ensure",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Document.read",
+                "isolation.Folder.read"
+              ]
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "uniqueTitle",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "folder": 1,
+                "actor": 1,
+                "Document.id": 2,
+                "Document.size": 1,
+                "Document.title": 1,
+                "Document.tenant": 1,
+                "Document.folder": 2,
+                "Folder.id": 1,
+                "Folder.tenant": 1,
+                "peer.id": 1,
+                "peer.size": 1,
+                "peer.title": 1,
+                "peer.tenant": 1,
+                "peer.folder": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "rename": {
+          "action": "rename",
+          "operations": {
+            "Document": "update"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Document.read",
+              "kind": "scope",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "title": 1,
+                "actor": 2,
+                "Document.id": 1,
+                "Document.size": 1,
+                "Document.title": 1,
+                "Document.tenant": 1,
+                "Document.folder": 1
+              }
+            },
+            {
+              "rule": "Document.title",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Document.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Document.read"
+              ]
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "uniqueTitle",
+              "kind": "pairs",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "title": 1,
+                "actor": 1,
+                "Document.id": 2,
+                "Document.size": 1,
+                "Document.title": 2,
+                "Document.tenant": 1,
+                "Document.folder": 1,
+                "peer.id": 1,
+                "peer.size": 1,
+                "peer.title": 1,
+                "peer.tenant": 1,
+                "peer.folder": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "deleteFile": {
+          "action": "deleteFile",
+          "operations": {
+            "Document": "delete"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Document.read",
+              "kind": "scope",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "actor": 1,
+                "Document.id": 1,
+                "Document.size": 1,
+                "Document.title": 1,
+                "Document.tenant": 2,
+                "Document.folder": 1
+              }
+            },
+            {
+              "rule": "sameOwner",
+              "kind": "link",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "uniqueTitle",
+              "kind": "pairs",
+              "stage": "static",
+              "basis": "invariants"
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        },
+        "resizePlan": {
+          "action": "resizePlan",
+          "operations": {
+            "Tenant": "update"
+          },
+          "checks": [
+            {
+              "rule": "isolation.Tenant.read",
+              "kind": "scope",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 2,
+                "quota": 0,
+                "actor": 1,
+                "Tenant.id": 2,
+                "Tenant.quota": 0
+              }
+            },
+            {
+              "rule": "Tenant.quota",
+              "kind": "range",
+              "stage": "static",
+              "basis": "invariants"
+            },
+            {
+              "rule": "isolation.Tenant.write",
+              "kind": "scope",
+              "stage": "static",
+              "basis": "guarded",
+              "assumptions": [
+                "isolation.Tenant.read"
+              ]
+            },
+            {
+              "rule": "storageQuota",
+              "kind": "sum",
+              "stage": "runtime",
+              "counterexample": {
+                "key": 1,
+                "quota": 0,
+                "actor": 1,
+                "Tenant.id": 1,
+                "Tenant.quota": 1,
+                "group": 1
+              }
+            }
+          ],
+          "dynamic": [
+            "argument types",
+            "key presence",
+            "foreign keys"
+          ]
+        }
+      },
+      "mutants": [
+        {
+          "path": "createFolder.write.Folder.insert.tenant",
+          "value": "actor + 1",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "createFolder",
+            "condition": "isolation.Folder.write",
+            "counterexample": {
+              "key": 1,
+              "actor": 1
+            }
+          }
+        },
+        {
+          "path": "move.write.Document.update.size",
+          "value": "1",
+          "error": {
+            "code": "unsafe_action",
+            "message": "Unproved transition",
+            "action": "move",
+            "condition": "samePayload",
+            "counterexample": {
+              "key": 1,
+              "folder": 1,
+              "actor": 1,
+              "Document.id": 1,
+              "Document.size": 2,
+              "Document.title": 1,
+              "Document.tenant": 1,
+              "Document.folder": 1,
+              "Folder.id": 1,
+              "Folder.tenant": 1
+            }
+          }
+        }
+      ],
+      "scenarios": [
+        {
+          "action": "createFolder",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 11
+          }
+        },
+        {
+          "action": "upload",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "title": 7,
+            "size": 60,
+            "folder": 10
+          }
+        },
+        {
+          "action": "upload",
+          "result": "uniqueTitle",
+          "actor": 1,
+          "args": {
+            "key": 2,
+            "title": 7,
+            "size": 30,
+            "folder": 10
+          }
+        },
+        {
+          "action": "upload",
+          "result": "storageQuota",
+          "actor": 1,
+          "args": {
+            "key": 2,
+            "title": 8,
+            "size": 45,
+            "folder": 10
+          }
+        },
+        {
+          "action": "upload",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 2,
+            "title": 7,
+            "size": 40,
+            "folder": 11
+          }
+        },
+        {
+          "action": "upload",
+          "result": "ok",
+          "actor": 2,
+          "args": {
+            "key": 3,
+            "title": 7,
+            "size": 100,
+            "folder": 20
+          }
+        },
+        {
+          "action": "upload",
+          "result": "isolation.Folder.read",
+          "actor": 1,
+          "args": {
+            "key": 4,
+            "title": 9,
+            "size": 1,
+            "folder": 20
+          }
+        },
+        {
+          "action": "move",
+          "result": "isolation.Folder.read",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "folder": 20
+          }
+        },
+        {
+          "action": "move",
+          "result": "uniqueTitle",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "folder": 11
+          }
+        },
+        {
+          "action": "rename",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "title": 8
+          }
+        },
+        {
+          "action": "move",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "folder": 11
+          }
+        },
+        {
+          "action": "deleteFile",
+          "result": "isolation.Document.read",
+          "actor": 2,
+          "args": {
+            "key": 1
+          }
+        },
+        {
+          "action": "resizePlan",
+          "result": "storageQuota",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "quota": 99
+          }
+        },
+        {
+          "action": "deleteFile",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 2
+          }
+        },
+        {
+          "action": "resizePlan",
+          "result": "ok",
+          "actor": 1,
+          "args": {
+            "key": 1,
+            "quota": 60
+          }
+        },
+        {
+          "action": "rename",
+          "result": "scope",
+          "actor": null,
+          "args": {
+            "key": 1,
+            "title": 9
+          }
+        }
+      ],
+      "final": {
+        "1": {
+          "Tenant": [
+            {
+              "id": 1,
+              "quota": 60
+            }
+          ],
+          "Folder": [
+            {
+              "id": 10,
+              "tenant": 1
+            },
+            {
+              "id": 11,
+              "tenant": 1
+            }
+          ],
+          "Document": [
+            {
+              "id": 1,
+              "size": 60,
+              "title": 8,
+              "tenant": 1,
+              "folder": 11
+            }
+          ]
+        },
+        "2": {
+          "Tenant": [
+            {
+              "id": 2,
+              "quota": 500
+            }
+          ],
+          "Folder": [
+            {
+              "id": 20,
+              "tenant": 2
+            }
+          ],
+          "Document": [
+            {
+              "id": 3,
+              "size": 100,
+              "title": 7,
+              "tenant": 2,
+              "folder": 20
+            }
+          ]
+        }
+      },
+      "declaration": {
+        "version": 1,
+        "types": {
+          "Bytes": [
+            "Byte",
+            0,
+            1000000
+          ],
+          "FileSize": [
+            "Byte",
+            1,
+            1000000
+          ],
+          "Title": [
+            "TitleId",
+            1,
+            100000
+          ]
+        },
+        "entities": {
+          "Tenant": {
+            "quota": "Bytes"
+          },
+          "Folder": {
+            "tenant": "@Tenant"
+          },
+          "Document": {
+            "tenant": "@Tenant",
+            "folder": "@Folder",
+            "title": "Title",
+            "size": "FileSize"
+          }
+        },
+        "rules": {
+          "isolation": {
+            "scope": {
+              "Tenant": "id",
+              "Folder": "tenant",
+              "Document": "tenant"
+            }
+          },
+          "sameOwner": {
+            "link": "Document.folder",
+            "assert": "a.tenant == b.tenant"
+          },
+          "storageQuota": {
+            "sum": "Document.size",
+            "by": "tenant",
+            "limit": "Tenant.quota"
+          },
+          "uniqueTitle": {
+            "pairs": "Document",
+            "assert": "a.folder != b.folder or a.title != b.title"
+          }
+        },
+        "actions": {
+          "createFolder": {
+            "params": {
+              "key": "@Folder"
+            },
+            "rows": {
+              "Folder": "key"
+            },
+            "write": {
+              "Folder": {
+                "insert": {
+                  "tenant": "actor"
+                }
+              }
+            }
+          },
+          "upload": {
+            "params": {
+              "key": "@Document",
+              "folder": "@Folder",
+              "title": "Title",
+              "size": "FileSize"
+            },
+            "rows": {
+              "Folder": "folder",
+              "Document": "key"
+            },
+            "write": {
+              "Document": {
+                "insert": {
+                  "tenant": "actor",
+                  "folder": "folder",
+                  "title": "title",
+                  "size": "size"
+                }
+              }
+            }
+          },
+          "move": {
+            "params": {
+              "key": "@Document",
+              "folder": "@Folder"
+            },
+            "rows": {
+              "Document": "key",
+              "Folder": "folder"
+            },
+            "write": {
+              "Document": {
+                "update": {
+                  "folder": "folder"
+                }
+              }
+            },
+            "ensure": {
+              "samePayload": "new.Document.size == Document.size"
+            }
+          },
+          "rename": {
+            "params": {
+              "key": "@Document",
+              "title": "Title"
+            },
+            "rows": {
+              "Document": "key"
+            },
+            "write": {
+              "Document": {
+                "update": {
+                  "title": "title"
+                }
+              }
+            }
+          },
+          "deleteFile": {
+            "params": {
+              "key": "@Document"
+            },
+            "rows": {
+              "Document": "key"
+            },
+            "write": {
+              "Document": {
+                "delete": true
+              }
+            }
+          },
+          "resizePlan": {
+            "params": {
+              "key": "@Tenant",
+              "quota": "Bytes"
+            },
+            "rows": {
+              "Tenant": "key"
+            },
+            "write": {
+              "Tenant": {
+                "update": {
+                  "quota": "quota"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "totals": {
+    "actions": 26,
+    "business": 113,
+    "runtime": 44,
+    "range_static": 42,
+    "guarded": 10,
+    "static": 69,
+    "range_runtime": 6,
+    "invariants": 59,
+    "compile_rejections": 10,
+    "named": 45,
+    "catalog": 25,
+    "outside": 5,
+    "committed": 36,
+    "rejected": 36,
+    "without_residual": 2
+  }
+}

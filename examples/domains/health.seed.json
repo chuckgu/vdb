@@ -1,0 +1,23 @@
+{
+  "Patient": [
+    {
+      "id": 1
+    },
+    {
+      "id": 2
+    }
+  ],
+  "Visit": [
+    {
+      "id": 10,
+      "patient": 1,
+      "day": 10
+    },
+    {
+      "id": 20,
+      "patient": 2,
+      "day": 10
+    }
+  ],
+  "Prescription": []
+}

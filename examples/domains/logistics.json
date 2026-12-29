@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "types": {
+    "Units": [
+      "Item",
+      0,
+      100000
+    ],
+    "Load": [
+      "Item",
+      1,
+      100000
+    ],
+    "Active": [
+      "State",
+      0,
+      1
+    ]
+  },
+  "entities": {
+    "Stock": {
+      "initial": "Units",
+      "available": "Units",
+      "outbound": "Units",
+      "capacity": "Units"
+    },
+    "Shipment": {
+      "sku": "@Stock",
+      "qty": "Load",
+      "active": "Active"
+    }
+  },
+  "rules": {
+    "conserved": {
+      "each": "Stock",
+      "assert": "initial == available + outbound"
+    },
+    "withinCapacity": {
+      "each": "Stock",
+      "assert": "available <= capacity"
+    },
+    "dispatched": {
+      "sum": "Shipment.qty",
+      "by": "sku",
+      "when": "active == 1",
+      "limit": "Stock.outbound",
+      "compare": "=="
+    }
+  },
+  "actions": {
+    "ship": {
+      "params": {
+        "key": "@Shipment",
+        "sku": "@Stock",
+        "qty": "Load"
+      },
+      "rows": {
+        "Stock": "sku",
+        "Shipment": "key"
+      },
+      "require": {
+        "inStock": "Stock.available >= qty"
+      },
+      "write": {
+        "Stock": {
+          "update": {
+            "available": "Stock.available - qty",
+            "outbound": "Stock.outbound + qty"
+          }
+        },
+        "Shipment": {
+          "insert": {
+            "sku": "sku",
+            "qty": "qty",
+            "active": "1"
+          }
+        }
+      },
+      "ensure": {
+        "exactDebit": "new.Stock.available + new.Shipment.qty == Stock.available"
+      }
+    },
+    "returnGoods": {
+      "params": {
+        "key": "@Shipment",
+        "sku": "@Stock"
+      },
+      "rows": {
+        "Stock": "sku",
+        "Shipment": "key"
+      },
+      "require": {
+        "sameSku": "Shipment.sku == sku",
+        "onlyOnce": "Shipment.active == 1"
+      },
+      "write": {
+        "Stock": {
+          "update": {
+            "available": "Stock.available + Shipment.qty",
+            "outbound": "Stock.outbound - Shipment.qty"
+          }
+        },
+        "Shipment": {
+          "update": {
+            "active": "0"
+          }
+        }
+      },
+      "ensure": {
+        "restored": "new.Stock.available == Stock.available + Shipment.qty"
+      }
+    },
+    "restock": {
+      "params": {
+        "sku": "@Stock",
+        "qty": "Load"
+      },
+      "rows": {
+        "Stock": "sku"
+      },
+      "write": {
+        "Stock": {
+          "update": {
+            "initial": "Stock.initial + qty",
+            "available": "Stock.available + qty"
+          }
+        }
+      },
+      "ensure": {
+        "noOutflow": "new.Stock.outbound == Stock.outbound"
+      }
+    },
+    "resize": {
+      "params": {
+        "sku": "@Stock",
+        "capacity": "Units"
+      },
+      "rows": {
+        "Stock": "sku"
+      },
+      "write": {
+        "Stock": {
+          "update": {
+            "capacity": "capacity"
+          }
+        }
+      }
+    },
+    "purge": {
+      "params": {
+        "key": "@Shipment"
+      },
+      "rows": {
+        "Shipment": "key"
+      },
+      "require": {
+        "inactive": "Shipment.active == 0"
+      },
+      "write": {
+        "Shipment": {
+          "delete": true
+        }
+      }
+    }
+  }
+}

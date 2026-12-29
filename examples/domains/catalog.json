@@ -1,0 +1,57 @@
+{
+  "reservation": {
+    "name": "예약",
+    "rules": {
+      "chronology": "종료 시각은 시작 이후",
+      "maxDuration": "한 번에 최대 240분",
+      "capacity": "예약 인원은 회의실 정원 이내",
+      "noDoubleBooking": "같은 회의실의 활성 예약 중복 금지",
+      "guestAvailable": "한 이용자의 동시 예약 금지"
+    },
+    "outside": "시간대와 일광절약시간을 반영한 반복 예약 전개"
+  },
+  "hr": {
+    "name": "인사",
+    "rules": {
+      "inOrder": "휴가 종료일은 시작일 이후",
+      "accurateDays": "사용 일수와 신청 기간 일치",
+      "withinQuota": "승인된 휴가 일수 합계는 개인 한도 이내",
+      "noOverlap": "승인 기간 중복 금지",
+      "approve.independentReview": "신청자와 승인자 분리"
+    },
+    "outside": "깊이 제한 없는 조직도에서 상위 결재권자 판정"
+  },
+  "health": {
+    "name": "의료",
+    "rules": {
+      "treatmentPeriod": "처방 기록의 유효 기간 검사",
+      "samePatient": "처방 기록과 방문 기록의 환자 일치",
+      "afterVisit": "시작일은 방문일 이후 또는 당일",
+      "noDuplicate": "동일 환자·코드의 활성 기간 중복 금지",
+      "extend.onlyLonger": "기간 연장 시 종료일 증가"
+    },
+    "outside": "외부 자격 등록기관에서 실시간 유효 상태 확인"
+  },
+  "logistics": {
+    "name": "물류",
+    "rules": {
+      "conserved": "누적 입고량은 가용량과 출고량의 합",
+      "withinCapacity": "가용량은 보관 용량 이내",
+      "dispatched": "품목별 유효 출고 기록 합계와 출고량 일치",
+      "ship.inStock": "가용량 안에서만 출고",
+      "returnGoods.sameSku": "반품은 원래 품목에만 반영"
+    },
+    "outside": "한 번의 출고를 임의 개수의 재고 행에 분할 배정"
+  },
+  "saas": {
+    "name": "멀티테넌트 SaaS",
+    "rules": {
+      "isolation": "조회·수정 범위는 호스트가 지정한 테넌트",
+      "sameOwner": "문서와 폴더의 테넌트 일치",
+      "storageQuota": "테넌트별 파일 크기 합계 한도",
+      "uniqueTitle": "같은 폴더 내 제목 코드 중복 금지",
+      "move.samePayload": "폴더 이동 시 문서 크기 보존"
+    },
+    "outside": "하위 폴더 전체에 재귀적으로 권한 상속"
+  }
+}

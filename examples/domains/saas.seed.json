@@ -1,0 +1,23 @@
+{
+  "Tenant": [
+    {
+      "id": 1,
+      "quota": 100
+    },
+    {
+      "id": 2,
+      "quota": 500
+    }
+  ],
+  "Folder": [
+    {
+      "id": 10,
+      "tenant": 1
+    },
+    {
+      "id": 20,
+      "tenant": 2
+    }
+  ],
+  "Document": []
+}
