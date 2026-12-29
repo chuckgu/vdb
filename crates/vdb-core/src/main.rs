@@ -4,11 +4,11 @@ use serde::{Deserialize, Serialize, Serializer, ser::SerializeSeq};
 use serde_json::json;
 use std::env;
 use std::io::{self, BufRead, Write};
-use vdb_core::vdl::{Model, Store};
+use vdb_core::vdl::{Model, ProofPolicy, Store};
 use vdb_core::{Core, Error, Mutation, Result, Row, Transaction, parse};
 
 const USAGE: &str = "vdb init FILE SCHEMA.json | vdb open FILE | vdb audit FILE
-vdb compile MODEL.json | vdb vdl-init FILE MODEL.json SEED.json
+vdb compile MODEL.json | vdb vdl-init FILE MODEL.json SEED.json [--all-proofs]
 vdb vdl-open FILE [--actor ID] | vdb vdl-audit FILE | vdb vdl-proofs FILE [RULE GROUP]
 vdl-open accepts JSON Lines with op = run, read, or explain.
 open accepts JSON Lines on stdin. Commands: describe, get, records, scan, ingest,
@@ -225,9 +225,14 @@ fn run() -> Result<()> {
             let model = Model::compile(&input(path)?)?;
             println!("{}", json!({"ok":true,"value":model.explain()}));
         }
-        [cmd, file, path, seed] if cmd == "vdl-init" => {
+        [cmd, file, path, seed, flags @ ..] if cmd == "vdl-init" => {
+            let policy = match flags {
+                [] => ProofPolicy::Automatic,
+                [flag] if flag == "--all-proofs" => ProofPolicy::All,
+                _ => return Err(Error::new("usage", USAGE)),
+            };
             let model = Model::compile(&input(path)?)?;
-            let db = Store::create(file, model, parse(&input(seed)?)?)?;
+            let db = Store::create_with_policy(file, model, parse(&input(seed)?)?, policy)?;
             println!("{}", json!({"ok":true,"value":db.audit()?}));
         }
         [cmd, file] if cmd == "vdl-open" => verified_session(Store::open(file)?, None)?,

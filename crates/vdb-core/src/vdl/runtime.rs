@@ -26,6 +26,9 @@ fn pair(r: &Rule, a: &Row, b: &Row) -> bool {
 }
 
 fn validate(c: &Catalog, data: &Data) -> Result<()> {
+    validate_where(c, data, |_| true)
+}
+fn validate_where(c: &Catalog, data: &Data, check: impl Fn(usize) -> bool) -> Result<()> {
     for (t, cols) in &c.fields {
         for row in data[t].values() {
             for (k, d) in cols {
@@ -37,7 +40,10 @@ fn validate(c: &Catalog, data: &Data) -> Result<()> {
             }
         }
     }
-    for (label, r) in &c.rules {
+    for (i, (label, r)) in c.rules.iter().enumerate() {
+        if !check(i) {
+            continue;
+        }
         let rows = &data[&r.table];
         let err = || failure("constraint", label);
         match &r.kind {
@@ -258,13 +264,30 @@ pub struct Store {
 }
 impl Store {
     pub fn create(path: impl AsRef<Path>, model: Model, seed: Seed) -> Result<Self> {
-        Self::create_mode(path, model, seed, true)
+        Self::create_with_policy(path, model, seed, ProofPolicy::Automatic)
     }
+    pub fn create_with_policy(
+        path: impl AsRef<Path>,
+        model: Model,
+        seed: Seed,
+        policy: ProofPolicy,
+    ) -> Result<Self> {
+        Self::initialize(path, model, seed, Some(policy))
+    }
+    #[cfg(test)]
     pub(super) fn create_mode(
         path: impl AsRef<Path>,
         model: Model,
-        mut seed: Seed,
+        seed: Seed,
         persist: bool,
+    ) -> Result<Self> {
+        Self::initialize(path, model, seed, persist.then_some(ProofPolicy::All))
+    }
+    fn initialize(
+        path: impl AsRef<Path>,
+        model: Model,
+        mut seed: Seed,
+        policy: Option<ProofPolicy>,
     ) -> Result<Self> {
         let c = &model.catalog;
         if seed.len() != c.fields.len() {
@@ -291,8 +314,8 @@ impl Store {
             data.insert(t.clone(), entries);
         }
         validate(c, &data)?;
-        let graph = if persist {
-            Some(Graph::build(&model, &data, 1, "created")?)
+        let graph = if let Some(policy) = policy {
+            Some(Graph::build(&model, &data, 1, "created", policy)?)
         } else {
             None
         };
@@ -306,7 +329,7 @@ impl Store {
         let core = Core::initialize(
             path.as_ref(),
             model.schema.clone(),
-            Some(&model.source),
+            Some((&model.source, policy == Some(ProofPolicy::Automatic))),
             changes,
             |tx| {
                 if let Some(g) = &graph {
@@ -355,11 +378,19 @@ impl Store {
             None
         };
         let graph = if let Some(g) = restored {
+            if g.automatic() {
+                validate_where(&model.catalog, &data, |i| !g.stored(i))?;
+            }
             Some(g)
         } else {
             validate(&model.catalog, &data)?;
             if persist {
-                let g = Graph::build(&model, &data, view.revision(), "rebuilt")?;
+                let policy = if view.selective_proofs()? {
+                    ProofPolicy::Automatic
+                } else {
+                    ProofPolicy::All
+                };
+                let g = Graph::build(&model, &data, view.revision(), "rebuilt", policy)?;
                 let tx = core.begin(Some(view.revision()))?;
                 g.install(&model, &tx.tx)?;
                 tx.tx.commit().storage()?;
@@ -390,12 +421,34 @@ impl Store {
     }
     /// Host-only inspection of a certified group in the latest committed revision.
     pub fn evidence(&self, rule: &str, group: i64) -> Result<Evidence> {
-        self.graph
+        let graph = self
+            .graph
             .as_ref()
             .ok_or_else(|| Error::new("proof", "not installed"))?
             .lock()
-            .map_err(|_| Error::new("proof", "reopen required"))?
-            .evidence(&self.model.catalog, rule, group)
+            .map_err(|_| Error::new("proof", "reopen required"))?;
+        let c = &self.model.catalog;
+        let index = c
+            .rules
+            .get_index_of(rule)
+            .ok_or_else(|| Error::new("proof", "unknown rule"))?;
+        if graph.stored(index) {
+            return graph.evidence(c, rule, group);
+        }
+        // No cache miss may be used as positive evidence.
+        let view = self.core.snapshot()?;
+        let data = Self::data(&self.model, &view)?;
+        validate_where(c, &data, |i| i == index)?;
+        let mut result = Graph::build(
+            &self.model,
+            &data,
+            view.revision(),
+            "on_demand",
+            ProofPolicy::All,
+        )?
+        .evidence(c, rule, group)?;
+        result.persisted = false;
+        Ok(result)
     }
     fn data(model: &Model, view: &Snapshot<'_>) -> Result<Data> {
         let mut data = Data::new();
@@ -551,24 +604,54 @@ impl Store {
             .as_ref()
             .map(|g| g.lock().map_err(|_| Error::new("proof", "reopen required")))
             .transpose()?;
-        let mut pending = graph
-            .as_ref()
-            .map(|g| g.propagate(c, &old, &edits, view.revision()))
+        // Rebuild against the last committed image only. Neither a plan
+        // change nor observations become visible if this request is rejected.
+        let mut next = if let Some(g) = &graph {
+            g.next_plan(&self.model, &view)?
+        } else {
+            None
+        };
+        let mut replacement = None;
+        if let (Some(g), Some(p)) = (&graph, &next)
+            && g.switches(p)
+        {
+            let data = Self::data(&self.model, &view)?;
+            let new = Graph::materialize(
+                &self.model,
+                &data,
+                view.revision(),
+                "replanned",
+                next.take(),
+            )?;
+            new.install(&self.model, &tx.tx)?;
+            replacement = Some(new)
+        }
+        let active = replacement.as_ref().or(graph.as_deref());
+        let mut pending = active
+            .map(|g| g.propagate(c, &old, &edits, view.revision(), next))
             .transpose()?;
         let mut checks = 0;
         for key in &plan.residual {
-            let index = c.rules.get_index_of(key).unwrap() as u32;
-            if pending.as_ref().is_some_and(|p| !p.touches(index)) {
+            let index = c.rules.get_index_of(key).unwrap();
+            let cached = active.filter(|g| g.stored(index));
+            let proof = cached
+                .zip(pending.as_ref())
+                .map(|(g, p)| (g, p, index as u32));
+            if proof.is_some_and(|(_, p, i)| !p.touches(i)) {
                 continue;
             }
-            let proof = graph
-                .as_deref()
-                .zip(pending.as_ref())
-                .map(|(g, p)| (g, p, index));
-            image.check(key, &c.rules[key], proof)?;
+            let r = &c.rules[key];
+            let timing = active.filter(|g| g.automatic()).map(|_| Instant::now());
+            image.check(key, r, proof)?;
+            if let (Some(clock), Some(delta)) = (timing, pending.as_mut()) {
+                // Single parent lookups never benefit from a reverse index.
+                if !matches!(r.kind, Kind::Link { .. }) || edits.contains_key(&r.other) {
+                    delta.observe(index as u32, clock.elapsed().as_nanos() as u64)
+                }
+            }
             checks += 1;
         }
-        let stats = if let (Some(g), Some(p)) = (&graph, &mut pending) {
+        let stats = if let (Some(g), Some(p)) = (active, &mut pending) {
             g.stage(&tx.tx, p, plan, image.candidates.get(), checks)?
         } else {
             ProofStats {
@@ -602,6 +685,9 @@ impl Store {
         super::proof_bench::stop_at(2);
         let publish = Instant::now();
         if let (Some(g), Some(p)) = (&mut graph, pending) {
+            if let Some(new) = replacement {
+                **g = new;
+            }
             g.publish(p)
         }
         Ok((

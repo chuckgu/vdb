@@ -1,5 +1,7 @@
 # Rust 코어의 증명 저장과 의존성 그래프
 
+현재 새 파일의 기본값은 [규칙별 자동 저장](RUST_RETENTION.md)이다. 이 문서와 기존 실험은 모든 증명을 저장하는 방식에 해당한다.
+
 [오프라인 실험 보고서](results/rust_proofs.html) · [반복별 원자료](results/rust_proofs.json) · [그래프 구현](crates/vdb-core/src/vdl/graph.rs) · [실행기](crates/vdb-core/src/vdl/runtime.rs) · [동시성·복구 실험](crates/vdb-core/src/vdl/proof_bench.rs) · [테스트](crates/vdb-core/tests/vdl.rs)
 
 기존 [VDL 1 선언](examples/domains)을 그대로 사용한다. Rust 컴파일러가 식에서 의존 필드를 추출하고, DB가 행과 함께 검증한 사실을 redb에 저장한다. 에이전트들은 같은 `Store`를 공유한다. 새 요청의 입력·사전조건·접근 권한과 실제 데이터에 따라 달라지는 조건은 계속 검사한다.
@@ -11,7 +13,7 @@
 ```bash
 cargo build --release --locked --bin vdb
 VDB=target/release/vdb
-"$VDB" vdl-init demo.redb examples/domains/saas.json examples/domains/saas.seed.json
+"$VDB" vdl-init demo.redb examples/domains/saas.json examples/domains/saas.seed.json --all-proofs
 "$VDB" vdl-open demo.redb --actor 1 <<'JSONL'
 {"op":"run","action":"upload","args":{"key":1,"folder":10,"title":7,"size":50}}
 {"op":"run","action":"rename","args":{"key":1,"title":8}}

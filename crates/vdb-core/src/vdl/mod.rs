@@ -3,6 +3,8 @@ mod compiler;
 mod expr;
 mod graph;
 mod relations;
+mod retention;
+pub use retention::{Decision, ProofPolicy, Selection};
 mod runtime;
 pub use graph::{DerivedReport, Evidence, ProofReport, ProofStats, RuleReport};
 mod solver;

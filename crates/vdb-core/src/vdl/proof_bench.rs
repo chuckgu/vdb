@@ -177,8 +177,12 @@ fn concurrent(db: &Store, domain: &str, groups: i64) -> Value {
             .collect();
         (start.elapsed().as_nanos() as u64, all)
     });
+    totals(wall, &results)
+}
+
+fn totals(wall: u64, results: &[(ProofStats, u64)]) -> Value {
     let sum = |f: fn(&ProofStats) -> u64| results.iter().map(|(s, _)| f(s)).sum::<u64>();
-    for (s, _) in &results {
+    for (s, _) in results {
         assert_eq!(s.previous, s.retained + s.refreshed + s.removed)
     }
     json!({"wall_ns":wall,"operations":results.len(),"verify_ns":results.iter().map(|r|r.1).sum::<u64>(),
@@ -350,4 +354,134 @@ fn experiment() {
         .unwrap(),
     )
     .unwrap()
+}
+
+// Same generated request streams as the previous benchmark. Interleave the
+// three stores in blocks so they share periods of low/high disk latency.
+const ORDERS: [[usize; 3]; 6] = [
+    [0, 1, 2],
+    [2, 1, 0],
+    [1, 2, 0],
+    [0, 2, 1],
+    [2, 0, 1],
+    [1, 0, 2],
+];
+const MODES: [&str; 3] = ["none", "all", "auto"];
+fn matched(dbs: &[Store], domain: &str, groups: i64, round: usize) -> Vec<Value> {
+    let jobs: Vec<_> = (0..AGENTS)
+        .map(|i| workload(domain, i, groups, 10000))
+        .collect();
+    let mut runs = vec![Vec::new(); 3];
+    let mut times = [0; 3];
+    for (block, start) in (0..128).step_by(8).enumerate() {
+        for index in ORDERS[(round + block) % ORDERS.len()] {
+            let db = &dbs[index];
+            let barrier = Barrier::new(AGENTS as usize + 1);
+            thread::scope(|scope| {
+                let gate = &barrier;
+                let threads: Vec<_> = jobs
+                    .iter()
+                    .map(|requests| {
+                        scope.spawn(move || {
+                            let mut local = Vec::with_capacity(8);
+                            gate.wait();
+                            for (name, args, actor) in &requests[start..start + 8] {
+                                let (_, stats, ns) =
+                                    db.run_profiled(name, args, *actor, None).unwrap();
+                                local.push((stats, ns))
+                            }
+                            local
+                        })
+                    })
+                    .collect();
+                let clock = Instant::now();
+                barrier.wait();
+                for t in threads {
+                    runs[index].extend(t.join().unwrap())
+                }
+                times[index] += clock.elapsed().as_nanos() as u64;
+            });
+        }
+    }
+    (0..3).map(|i| totals(times[i], &runs[i])).collect()
+}
+
+#[test]
+#[ignore = "three-policy comparison; see bench_retention.py"]
+fn retention() {
+    let Some(dir) = env::var_os("RETENTION_DIR") else {
+        return;
+    };
+    let dir = Path::new(&dir);
+    let mut samples = vec![];
+    let mut crashes = vec![];
+    for (groups, per) in [(4, 2), (64, 12), (128, 24)] {
+        for domain in DOMAINS {
+            let text = source(domain);
+            let seed = opening(domain, groups, per);
+            let mut expected = None;
+            for round in 0..ROUNDS {
+                let files = MODES.map(|m| dir.join(format!("{m}.redb")));
+                let mut stores = vec![];
+                for i in ORDERS[round % 6] {
+                    let m = Model::compile(&text).unwrap();
+                    let db = if i == 2 {
+                        Store::create(&files[i], m, seed.clone())
+                    } else {
+                        Store::create_mode(&files[i], m, seed.clone(), i == 1)
+                    }
+                    .unwrap();
+                    stores.push((i, db));
+                }
+                stores.sort_by_key(|(i, _)| *i);
+                let stores: Vec<_> = stores.into_iter().map(|(_, db)| db).collect();
+                let initial = stores[2].proofs().unwrap();
+                let runs = matched(&stores, domain, groups, round);
+                let last = stores[2].proofs().unwrap();
+                drop(stores);
+                for i in ORDERS[round % 6] {
+                    let file = &files[i];
+                    let bytes = fs::metadata(file).unwrap().len();
+                    let out = worker(file, i != 0, domain).output().unwrap();
+                    assert!(
+                        out.status.success(),
+                        "{} {}",
+                        String::from_utf8_lossy(&out.stdout),
+                        String::from_utf8_lossy(&out.stderr)
+                    );
+                    let result: Value =
+                        serde_json::from_slice(&fs::read(file.with_extension("json")).unwrap())
+                            .unwrap();
+                    let audit = &result["audit"];
+                    assert_eq!(audit["revision"], 513);
+                    assert_eq!(&*expected.get_or_insert(audit.clone()), audit);
+                    if i == 2 {
+                        let mut before = serde_json::to_value(&last).unwrap();
+                        before["status"] = json!("reused");
+                        assert_eq!(before, result["proofs"]);
+                        if round == 0 && groups == 64 {
+                            for phase in [1, 2] {
+                                crashes.push(crash(file, domain, phase))
+                            }
+                        }
+                    }
+                    samples.push(
+                        json!({"domain":domain,"groups":groups,"per_group":per,"round":round+1,
+                        "mode":MODES[i],"bytes":bytes,"run":runs[i],"restart":result,
+                        "initial":if i==2{initial.selection.as_ref()}else{None}}),
+                    );
+                    fs::remove_file(file).unwrap();
+                }
+            }
+            println!("validated {domain}, {} rows", groups * per);
+            fs::write(
+                dir.join("measured.json"),
+                serde_json::to_vec(
+                    &json!({"threads":AGENTS,"rounds":ROUNDS,"samples":samples,"crashes":crashes}),
+                )
+                .unwrap(),
+            )
+            .unwrap();
+        }
+    }
 }

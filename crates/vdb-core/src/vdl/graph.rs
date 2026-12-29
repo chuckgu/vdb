@@ -1,13 +1,16 @@
 //! Local VDL proof store. The trust boundary is the redb file and this engine.
 //! Input fields -> row/group certificates -> rule summaries -> database root.
 //! The write transaction persists the root and changed certificates atomically.
+use super::retention::{Sample, Window};
 use super::runtime::{Data, Edits};
 use super::*;
+use crate::store::META;
 use crate::{Row, Snapshot, Storage};
 use redb::{ReadableTable, TableDefinition, WriteTransaction};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
+use std::time::Instant;
 
 type Key = (u32, i64);
 type Stamp = [u8; 32];
@@ -69,6 +72,9 @@ pub struct ProofStats {
 #[derive(Serialize)]
 pub struct ProofReport {
     pub revision: u64,
+    pub policy: &'static str,
+    pub selection: Option<Selection>,
+    pub window_commits: u64,
     pub status: &'static str,
     pub certificates: u64,
     pub solver_queries: usize,
@@ -84,6 +90,7 @@ pub struct RuleReport {
     pub inputs: BTreeMap<String, BTreeSet<String>>,
     pub group_by: Option<String>,
     pub certificates: usize,
+    pub persisted: bool,
     pub last_change: u64,
     pub required_by: Vec<String>,
 }
@@ -101,6 +108,7 @@ pub struct Evidence {
     pub rule: String,
     pub group: i64,
     pub established_at: u64,
+    pub persisted: bool,
     pub input_rows: u64,
     // Preserve the entire signed i128 range in JSON clients.
     pub sum: Option<String>,
@@ -137,14 +145,14 @@ fn separator(e: &Expr) -> Option<String> {
     }
 }
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
-struct Node {
-    rule: String,
+pub(super) struct Node {
+    pub rule: String,
     kind: String,
-    inputs: BTreeMap<String, BTreeSet<String>>,
-    group_by: Option<String>,
+    pub inputs: BTreeMap<String, BTreeSet<String>>,
+    pub group_by: Option<String>,
 }
 impl Node {
-    fn derive(label: &str, r: &Rule) -> Self {
+    pub fn derive(label: &str, r: &Rule) -> Self {
         let t = &r.table;
         let u = &r.other;
         let mut inputs = BTreeMap::from([(t.clone(), BTreeSet::from(["id".to_owned()]))]);
@@ -186,7 +194,7 @@ impl Node {
             group_by,
         }
     }
-    fn group(&self, r: &Rule, t: &str, row: &Row) -> i64 {
+    pub fn group(&self, r: &Rule, t: &str, row: &Row) -> i64 {
         if t != r.table {
             row["id"]
         } else {
@@ -217,6 +225,8 @@ struct Head {
     stats: ProofStats,
     // Leaf summaries first, followed by per-entity conjunctions and their root.
     epochs: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    window: Option<Window>,
 }
 #[derive(Serialize, Deserialize)]
 struct Manifest {
@@ -261,7 +271,10 @@ fn indexed(r: &Rule) -> bool {
     matches!(r.kind, Kind::Pairs | Kind::Link { .. })
 }
 
+const INLINE: &str = "state.proofs";
 pub(super) struct Graph {
+    selection: Option<Selection>,
+    plan_key: Stamp,
     nodes: Vec<Node>,
     by_table: BTreeMap<String, Vec<u32>>,
     buckets: BTreeMap<Key, Bucket>,
@@ -276,18 +289,38 @@ impl Graph {
         revision: u64,
         status: &'static str,
         calculate: bool,
+        selection: Option<Selection>,
     ) -> Result<Self> {
         let nodes = nodes(&model.catalog);
+        if let Some(p) = &selection
+            && (p.rules.len() != nodes.len()
+                || p.rules.iter().zip(&nodes).any(|(d, n)| d.rule != n.rule)
+                || p.planned_at > revision)
+        {
+            return Err(invalid("wrong selection"));
+        }
+        let plan_key = if let Some(p) = &selection {
+            stamp(&[&encode(p)?])
+        } else {
+            [0; 32]
+        };
+        let window = selection.as_ref().map(|_| Window {
+            commits: 0,
+            observations: vec![Sample::default(); nodes.len()],
+        });
         let body = encode(&Manifest {
             nodes: nodes.clone(),
             queries: model.transcript.clone(),
         })?;
         let mut g = Self {
+            selection,
+            plan_key,
             nodes,
             by_table: BTreeMap::new(),
             buckets: BTreeMap::new(),
             head: Head {
                 version: revision,
+                window,
                 ..Head::default()
             },
             model_key: manifest_key(&model.source, &body),
@@ -297,6 +330,9 @@ impl Graph {
             let r = &model.catalog.rules[&n.rule];
             for t in n.inputs.keys() {
                 g.by_table.entry(t.clone()).or_default().push(i as u32);
+                if !g.stored(i) {
+                    continue;
+                }
                 for (&id, row) in &data[t] {
                     let key = (i as u32, n.group(r, t, row));
                     let b = g.buckets.entry(key).or_default();
@@ -322,8 +358,28 @@ impl Graph {
         g.head.count = g.buckets.len() as u64;
         Ok(g)
     }
-    pub fn build(model: &Model, data: &Data, version: u64, status: &'static str) -> Result<Self> {
-        let mut g = Self::skeleton(model, data, version, status, true)?;
+    pub fn stored(&self, i: usize) -> bool {
+        self.selection.as_ref().is_none_or(|p| p.rules[i].persist)
+    }
+    pub fn build(
+        model: &Model,
+        data: &Data,
+        version: u64,
+        status: &'static str,
+        policy: ProofPolicy,
+    ) -> Result<Self> {
+        let plan = (policy == ProofPolicy::Automatic)
+            .then(|| model.initial_selection(&nodes(&model.catalog), data, version));
+        Self::materialize(model, data, version, status, plan)
+    }
+    pub fn materialize(
+        model: &Model,
+        data: &Data,
+        version: u64,
+        status: &'static str,
+        plan: Option<Selection>,
+    ) -> Result<Self> {
+        let mut g = Self::skeleton(model, data, version, status, true, plan)?;
         for (&key, b) in &g.buckets {
             toggle(&mut g.head.certificates, cert_stamp(key, &encode(&b.fact)?));
         }
@@ -342,13 +398,32 @@ impl Graph {
         }
         {
             let mut meta = tx.open_table(ROOT).storage()?;
+            if let Some(p) = &self.selection {
+                meta.insert("selection", encode(p)?.as_slice()).storage()?;
+                meta.remove("head").storage()?;
+                meta.remove("seal").storage()?;
+            } else {
+                meta.remove("selection").storage()?;
+                tx.open_table(META).storage()?.remove(INLINE).storage()?;
+            }
             meta.insert("manifest", body.as_slice()).storage()?;
             meta.insert("model", self.model_key.as_slice()).storage()?;
         }
-        self.persist_head(tx, &self.head)
+        self.persist_head(tx, &self.head, &self.plan_key)
     }
-    fn persist_head(&self, tx: &WriteTransaction, h: &Head) -> Result<()> {
-        let body = encode(h)?;
+    fn persist_head(&self, tx: &WriteTransaction, h: &Head, plan_key: &Stamp) -> Result<()> {
+        let mut body = encode(h)?;
+        if self.selection.is_some() {
+            // Share the already dirty state page. Bind every commit to its
+            // exact policy, even if no individual fact is worth writing.
+            let tag = stamp(&[&self.model_key, plan_key, &body]);
+            body.extend_from_slice(&tag);
+            tx.open_table(META)
+                .storage()?
+                .insert(INLINE, body.as_slice())
+                .storage()?;
+            return Ok(());
+        }
         let seal = stamp(&[&self.model_key, &body]);
         let mut meta = tx.open_table(ROOT).storage()?;
         meta.insert("head", body.as_slice()).storage()?;
@@ -356,12 +431,38 @@ impl Graph {
         Ok(())
     }
     pub fn restore(model: &Model, data: &Data, view: &Snapshot<'_>, audit: bool) -> Result<Self> {
-        let mut g = Self::skeleton(model, data, view.revision(), "reused", audit)?;
-        let body = read_meta(view, "head")?;
-        if stamp(&[&g.model_key, &body]).as_slice() != read_meta(view, "seal")? {
-            return Err(invalid("invalid head"));
+        let plan = if view.selective_proofs()? {
+            Some(decode::<Selection>(&read_meta(view, "selection")?)?)
+        } else {
+            None
+        };
+        let mut g = Self::skeleton(model, data, view.revision(), "reused", audit, plan)?;
+        let h: Head = if g.selection.is_some() {
+            let table = view.tx.open_table(META).storage()?;
+            let value = table
+                .get(INLINE)
+                .storage()?
+                .ok_or_else(|| invalid("missing inline proof"))?;
+            let v = value.value();
+            let (body, tag) = v.split_at(v.len().saturating_sub(32));
+            if stamp(&[&g.model_key, &g.plan_key, body]) != tag {
+                return Err(invalid("invalid selective head"));
+            }
+            decode(body)?
+        } else {
+            let body = read_meta(view, "head")?;
+            if stamp(&[&g.model_key, &body]).as_slice() != read_meta(view, "seal")? {
+                return Err(invalid("invalid head"));
+            }
+            decode(&body)?
+        };
+        if h.window.is_some() != g.selection.is_some()
+            || h.window
+                .as_ref()
+                .is_some_and(|w| w.observations.len() != g.nodes.len())
+        {
+            return Err(invalid("inconsistent profile"));
         }
-        let h: Head = decode(&body)?;
         if h.version != view.revision() {
             return Err(invalid("stale revision"));
         }
@@ -434,6 +535,7 @@ impl Graph {
             rule: rule.into(),
             group,
             established_at: b.fact.since,
+            persisted: true,
             input_rows: b.fact.inputs,
             sum: matches!(c.rules[rule].kind, Kind::Sum { .. }).then(|| b.fact.total.to_string()),
         })
@@ -458,7 +560,8 @@ impl Graph {
                     kind: n.kind.clone(),
                     inputs: n.inputs.clone(),
                     group_by: n.group_by.clone(),
-                    certificates: groups.clone().count(),
+                    certificates: groups.count(),
+                    persisted: self.stored(i),
                     last_change: self.head.epochs[i],
                     required_by,
                 }
@@ -483,6 +586,13 @@ impl Graph {
             last_change: *self.head.epochs.last().unwrap(),
         });
         ProofReport {
+            policy: if self.selection.is_some() {
+                "auto"
+            } else {
+                "all"
+            },
+            selection: self.selection.clone(),
+            window_commits: self.head.window.as_ref().map_or(0, |w| w.commits),
             derived,
             revision: self.head.version,
             status: self.status,
@@ -508,10 +618,18 @@ struct Change {
     insert: Option<i64>,
 }
 pub(super) struct Changes {
+    next: Option<(Selection, Stamp)>,
     head: Head,
     dirty: BTreeMap<Key, Change>,
 }
 impl Changes {
+    pub fn observe(&mut self, index: u32, ns: u64) {
+        if let Some(w) = &mut self.head.window {
+            let s = &mut w.observations[index as usize];
+            s.checks += 1;
+            s.check_ns += ns;
+        }
+    }
     pub fn touches(&self, index: u32) -> bool {
         self.dirty
             .range((index, i64::MIN)..=(index, i64::MAX))
@@ -534,17 +652,43 @@ impl Graph {
     pub fn grouping(&self, index: u32, r: &Rule, row: &Row) -> i64 {
         self.nodes[index as usize].group(r, &r.table, row)
     }
+    pub fn next_plan(&self, model: &Model, view: &Snapshot<'_>) -> Result<Option<Selection>> {
+        if let (Some(p), Some(w)) = (&self.selection, &self.head.window) {
+            return model.replan(&self.nodes, p, w, view);
+        }
+        Ok(None)
+    }
+    pub fn switches(&self, plan: &Selection) -> bool {
+        self.selection.as_ref().is_some_and(|old| old.differs(plan))
+    }
+    pub fn automatic(&self) -> bool {
+        self.selection.is_some()
+    }
     pub fn propagate(
         &self,
         c: &Catalog,
         old: &Named<Row>,
         edits: &Edits,
         version: u64,
+        next: Option<Selection>,
     ) -> Result<Changes> {
         if self.head.version != version {
             return Err(invalid("snapshot changed"));
         }
         let mut head = self.head.clone();
+        let next = if let Some(p) = next {
+            let key = stamp(&[&encode(&p)?]);
+            Some((p, key))
+        } else {
+            None
+        };
+        if let Some(w) = &mut head.window {
+            if next.is_some() {
+                w.commits = 0;
+                w.observations.fill(Sample::default())
+            }
+            w.commits += 1
+        }
         head.version = version
             .checked_add(1)
             .ok_or_else(|| invalid("revision overflow"))?;
@@ -565,6 +709,15 @@ impl Graph {
                     && node.inputs[t].iter().all(|k| a[k] == b[k])
                 {
                     continue;
+                }
+                if let Some(w) = &mut head.window {
+                    if head.epochs[i as usize] != head.version {
+                        w.observations[i as usize].changes += 1
+                    }
+                    head.epochs[i as usize] = head.version;
+                    if !self.stored(i as usize) {
+                        continue;
+                    }
                 }
                 let r = &c.rules[&node.rule];
                 for (adding, row) in [(false, prev), (true, next.as_ref())] {
@@ -607,7 +760,7 @@ impl Graph {
                 }
             }
         }
-        Ok(Changes { head, dirty })
+        Ok(Changes { head, dirty, next })
     }
     pub fn stage(
         &self,
@@ -620,34 +773,42 @@ impl Graph {
         let h = &mut changes.head;
         h.stats.candidate_rows = candidates;
         h.stats.residual_checks = checks;
-        let mut table = tx.open_table(FACTS).storage()?;
-        for (&key, d) in &changes.dirty {
-            let existed = self.buckets.contains_key(&key);
-            if existed {
-                h.stats.retained -= 1;
-                let old = table
-                    .get(key)
-                    .storage()?
-                    .ok_or_else(|| invalid("missing persisted fact"))?;
-                toggle(&mut h.certificates, cert_stamp(key, old.value()))
-            }
-            if d.fact.inputs == 0 {
-                table.remove(key).storage()?;
-                h.count -= 1;
-                h.stats.removed += 1;
-            } else {
+        if !changes.dirty.is_empty() {
+            let mut table = tx.open_table(FACTS).storage()?;
+            for (&key, d) in &changes.dirty {
+                let measure = h.window.as_ref().map(|_| Instant::now());
+                let existed = self.buckets.contains_key(&key);
                 if existed {
-                    h.stats.refreshed += 1
+                    h.stats.retained -= 1;
+                    let old = table
+                        .get(key)
+                        .storage()?
+                        .ok_or_else(|| invalid("missing persisted fact"))?;
+                    toggle(&mut h.certificates, cert_stamp(key, old.value()))
+                }
+                if d.fact.inputs == 0 {
+                    table.remove(key).storage()?;
+                    h.count -= 1;
+                    h.stats.removed += 1;
                 } else {
-                    h.stats.created += 1;
-                    h.count += 1
+                    if existed {
+                        h.stats.refreshed += 1
+                    } else {
+                        h.stats.created += 1;
+                        h.count += 1
+                    }
+                    if !plan.residual.contains(&self.nodes[key.0 as usize].rule) {
+                        h.stats.static_updates += 1
+                    }
+                    let bytes = encode(&d.fact)?;
+                    toggle(&mut h.certificates, cert_stamp(key, &bytes));
+                    table.insert(key, bytes.as_slice()).storage()?;
                 }
-                if !plan.residual.contains(&self.nodes[key.0 as usize].rule) {
-                    h.stats.static_updates += 1
+                if let (Some(start), Some(w)) = (measure, &mut h.window) {
+                    let s = &mut w.observations[key.0 as usize];
+                    s.writes += 1;
+                    s.stage_ns += start.elapsed().as_nanos() as u64;
                 }
-                let bytes = encode(&d.fact)?;
-                toggle(&mut h.certificates, cert_stamp(key, &bytes));
-                table.insert(key, bytes.as_slice()).storage()?;
             }
         }
         for &(rule, _) in changes.dirty.keys() {
@@ -657,7 +818,16 @@ impl Graph {
         let derived = &h.epochs[self.nodes.len()..];
         h.stats.derived_previous = derived.len() as u64;
         h.stats.derived_retained = derived.iter().filter(|e| **e < h.version).count() as u64;
-        self.persist_head(tx, h)?;
+        let key = if let Some((p, tag)) = &changes.next {
+            tx.open_table(ROOT)
+                .storage()?
+                .insert("selection", encode(p)?.as_slice())
+                .storage()?;
+            tag
+        } else {
+            &self.plan_key
+        };
+        self.persist_head(tx, h, key)?;
         Ok(h.stats)
     }
     pub fn publish(&mut self, changes: Changes) {
@@ -674,6 +844,10 @@ impl Graph {
             if let Some(k) = d.insert {
                 b.members.insert(k);
             }
+        }
+        if let Some((p, tag)) = changes.next {
+            self.selection = Some(p);
+            self.plan_key = tag
         }
         self.head = changes.head;
     }

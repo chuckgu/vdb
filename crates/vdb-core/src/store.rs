@@ -11,9 +11,14 @@ use std::fs::{File, OpenOptions};
 use std::path::Path;
 
 type Key = (u32, i64);
-const META: TableDefinition<&str, &[u8]> = TableDefinition::new("vdb.meta.v1");
+pub(crate) const META: TableDefinition<&str, &[u8]> = TableDefinition::new("vdb.meta.v1");
 const ROWS: TableDefinition<Key, &[u8]> = TableDefinition::new("vdb.rows.v1");
 const REFS: TableDefinition<Key, u64> = TableDefinition::new("vdb.incoming.v1");
+// Keep immutable schema + VDL text off the frequently rewritten state page.
+// A distinct format tag also makes missing policy metadata recoverable and
+// prevents older executables from silently replacing a selective plan.
+const DEFINITION: TableDefinition<&str, &[u8]> = TableDefinition::new("vdb.definition.v1");
+const SELECTIVE: &[u8] = b"vdb-redb/1+vdl/1+selective/1";
 const VERIFIED: &[u8] = b"vdb-redb/1+vdl/1";
 const FORMAT: &[u8] = b"vdb-redb/1";
 
@@ -146,7 +151,7 @@ impl Core {
     pub(crate) fn initialize(
         path: &Path,
         schema: Schema,
-        source: Option<&str>,
+        source: Option<(&str, bool)>,
         seed: Vec<Mutation>,
         initialize_proofs: impl FnOnce(&WriteTransaction) -> Result<()>,
     ) -> Result<Self> {
@@ -168,13 +173,25 @@ impl Core {
                 counts: vec![0; catalog.tables.len()],
             })
             .storage()?;
-            if let Some(model) = source {
-                meta.insert("vdl", model.as_bytes()).storage()?;
-                meta.insert("format", VERIFIED).storage()?;
-            } else {
-                meta.insert("format", FORMAT).storage()?;
+            let format = match source {
+                Some((_, true)) => SELECTIVE,
+                Some((_, false)) => VERIFIED,
+                None => FORMAT,
+            };
+            meta.insert("format", format).storage()?;
+            {
+                let mut definition;
+                let table = if format == SELECTIVE {
+                    definition = tx.open_table(DEFINITION).storage()?;
+                    &mut definition
+                } else {
+                    &mut meta
+                };
+                if let Some((model, _)) = source {
+                    table.insert("vdl", model.as_bytes()).storage()?;
+                }
+                table.insert("schema", schema.as_slice()).storage()?;
             }
-            meta.insert("schema", schema.as_slice()).storage()?;
             meta.insert("state", state.as_slice()).storage()?;
             tx.open_table(ROWS).storage()?;
             tx.open_table(REFS).storage()?;
@@ -224,9 +241,11 @@ impl Core {
         let (catalog, source) = {
             let tx = db.begin_read().storage()?;
             let table = tx.open_table(META).storage()?;
-            if meta(&table, "format")? != if verified { VERIFIED } else { FORMAT } {
-                return Err(Error::new("format", "unsupported database"));
-            }
+            let table = match (verified, meta(&table, "format")?.as_slice()) {
+                (true, SELECTIVE) => tx.open_table(DEFINITION).storage()?,
+                (true, VERIFIED) | (false, FORMAT) => table,
+                _ => return Err(Error::new("format", "unsupported database")),
+            };
             let schema: Schema = serde_json::from_slice(&meta(&table, "schema")?).storage()?;
             let source = if verified {
                 Some(String::from_utf8(meta(&table, "vdl")?).storage()?)
@@ -389,6 +408,12 @@ impl Transaction<'_> {
 }
 
 impl Snapshot<'_> {
+    pub(crate) fn selective_proofs(&self) -> Result<bool> {
+        Ok(meta(&self.tx.open_table(META).storage()?, "format")? == SELECTIVE)
+    }
+    pub(crate) fn row_count(&self, table: &str) -> Result<u64> {
+        Ok(self.state.counts[self.catalog.id(table)? as usize])
+    }
     pub fn revision(&self) -> u64 {
         self.state.revision
     }
