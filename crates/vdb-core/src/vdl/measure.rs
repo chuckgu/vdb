@@ -123,7 +123,7 @@ fn durable() {
                 let path = output.join(format!("{domain}-{round}-{mode}.redb"));
                 let mut model = Model::compile(&source).unwrap();
                 configure(&mut model, mode);
-                let db = Store::create(&path, model, seed.clone()).unwrap();
+                let db = Store::create_mode(&path, model, seed.clone(), false).unwrap();
                 databases.push((i, path, db));
             }
             databases.sort_by_key(|v| v.0);

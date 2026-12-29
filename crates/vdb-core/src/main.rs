@@ -9,7 +9,7 @@ use vdb_core::{Core, Error, Mutation, Result, Row, Transaction, parse};
 
 const USAGE: &str = "vdb init FILE SCHEMA.json | vdb open FILE | vdb audit FILE
 vdb compile MODEL.json | vdb vdl-init FILE MODEL.json SEED.json
-vdb vdl-open FILE [--actor ID] | vdb vdl-audit FILE
+vdb vdl-open FILE [--actor ID] | vdb vdl-audit FILE | vdb vdl-proofs FILE [RULE GROUP]
 vdl-open accepts JSON Lines with op = run, read, or explain.
 open accepts JSON Lines on stdin. Commands: describe, get, records, scan, ingest,
 txn, begin, stage, commit, rollback, audit. EOF abandons any uncommitted writes.";
@@ -235,6 +235,17 @@ fn run() -> Result<()> {
             let actor = id.parse().map_err(|e| Error::new("scope", e))?;
             verified_session(Store::open(file)?, Some(actor))?;
         }
+        [cmd, file, rule, id] if cmd == "vdl-proofs" => {
+            let group = id.parse().map_err(|e| Error::new("input", e))?;
+            println!(
+                "{}",
+                json!({"ok":true,"value":Store::open(file)?.evidence(rule,group)?})
+            );
+        }
+        [cmd, file] if cmd == "vdl-proofs" => println!(
+            "{}",
+            json!({"ok":true,"value":Store::open(file)?.proofs()?})
+        ),
         [cmd, file] if cmd == "vdl-audit" => {
             println!("{}", json!({"ok":true,"value":Store::open(file)?.audit()?}))
         }

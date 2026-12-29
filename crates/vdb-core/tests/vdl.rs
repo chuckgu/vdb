@@ -358,3 +358,261 @@ fn unavailable_solver_cannot_publish_a_database() {
     assert_eq!(error["error"]["code"], "unproved");
     assert!(!t.0.exists());
 }
+
+#[test]
+fn field_dependencies_survive_restart_and_propagate_to_parents() {
+    let t = Temp::new();
+    let db = t.create("saas");
+    db.run(
+        "upload",
+        &row(json!({"key":1,"folder":10,"title":7,"size":50})),
+        Some(1),
+        None,
+    )
+    .unwrap();
+    let cap = db.evidence("storageQuota", 1).unwrap();
+    assert_eq!(cap.sum.as_deref(), Some("50"));
+    assert_eq!(cap.established_at, 2);
+    db.run("rename", &row(json!({"key":1,"title":8})), Some(1), None)
+        .unwrap();
+    let report = db.proofs().unwrap();
+    assert_eq!(report.revision, 3);
+    assert_eq!(report.last_commit.refreshed, 1);
+    assert_eq!(report.last_commit.retained, report.certificates - 1);
+    assert_eq!(report.last_commit.aggregate_reads, 0);
+    let epoch = |n: &str| {
+        report
+            .derived
+            .iter()
+            .find(|x| x.name == n)
+            .unwrap()
+            .last_change
+    };
+    assert_eq!(epoch("entity.Tenant"), 2);
+    assert_eq!(epoch("entity.Document"), 3);
+    assert_eq!(epoch("invariants"), 3);
+    assert_eq!(report.last_commit.derived_retained, 2);
+    drop(db);
+    let db = Store::open(&t.0).unwrap();
+    assert_eq!(db.proofs().unwrap().status, "reused");
+    assert_eq!(db.evidence("uniqueTitle", 10).unwrap().established_at, 3);
+    assert_eq!(db.evidence("storageQuota", 1).unwrap().established_at, 2);
+    assert_eq!(db.evidence("storageQuota", 2).unwrap().established_at, 1);
+    let fail = db
+        .run(
+            "upload",
+            &row(json!({"key":2,"folder":10,"title":9,"size":51})),
+            Some(1),
+            None,
+        )
+        .unwrap_err();
+    assert_eq!(fail.condition.as_deref(), Some("storageQuota"));
+    assert_eq!(db.proofs().unwrap().last_commit, report.last_commit);
+    db.run("deleteFile", &row(json!({"key":1})), Some(1), None)
+        .unwrap();
+    assert!(db.evidence("uniqueTitle", 10).is_err());
+    assert_eq!(
+        db.evidence("storageQuota", 1).unwrap().sum.as_deref(),
+        Some("0")
+    );
+    db.audit().unwrap();
+}
+
+#[test]
+fn foreign_key_failure_rolls_back_the_proof_write() {
+    let t = Temp::new();
+    let db = t.create("health");
+    let before = db.audit().unwrap();
+    let error = db
+        .run(
+            "record",
+            &row(json!({"key":31,"patient":99,"day":1})),
+            None,
+            None,
+        )
+        .unwrap_err();
+    assert_eq!(error.code, "reference");
+    assert!(db.evidence("samePatient", 31).is_err());
+    drop(db);
+    let db = Store::open(&t.0).unwrap();
+    assert_eq!(db.proofs().unwrap().status, "reused");
+    assert_eq!(db.audit().unwrap(), before);
+}
+
+#[test]
+fn a_non_disjunct_is_not_a_partition_proof() {
+    let mut model = spec("saas");
+    model["rules"]["uniqueTitle"]["assert"] = json!("a.folder != b.folder and a.title != b.title");
+    let t = Temp::new();
+    let db = Store::create(
+        &t.0,
+        Model::compile(&model.to_string()).unwrap(),
+        seed("saas"),
+    )
+    .unwrap();
+    let upload = |key, actor, folder| {
+        db.run(
+            "upload",
+            &row(json!({"key":key,"folder":folder,"title":2,"size":1})),
+            Some(actor),
+            None,
+        )
+    };
+    upload(1, 1, 10).unwrap();
+    assert_eq!(
+        upload(2, 2, 20).unwrap_err().condition.as_deref(),
+        Some("uniqueTitle")
+    );
+    assert_eq!(db.evidence("uniqueTitle", 0).unwrap().input_rows, 1);
+}
+
+#[test]
+fn cache_loss_and_wrong_transcript_require_safe_recovery() {
+    use redb::{Database, ReadableTable, TableDefinition};
+    const META: TableDefinition<&str, &[u8]> = TableDefinition::new("vdl.proofs.v1");
+    const FACTS: TableDefinition<(u32, i64), &[u8]> = TableDefinition::new("vdl.facts.v1");
+    let t = Temp::new();
+    let db = t.create("logistics");
+    db.run("ship", &row(json!({"key":1,"sku":1,"qty":3})), None, None)
+        .unwrap();
+    let audit = db.audit().unwrap();
+    drop(db);
+    for test in 0..3 {
+        {
+            let file = Database::open(&t.0).unwrap();
+            let tx = file.begin_write().unwrap();
+            match test {
+                0 => {
+                    tx.open_table(FACTS).unwrap().remove((0, 1)).unwrap();
+                }
+                1 => {
+                    let mut meta = tx.open_table(META).unwrap();
+                    let mut bad = meta.get("manifest").unwrap().unwrap().value().to_vec();
+                    bad[0] = b'[';
+                    meta.insert("manifest", bad.as_slice()).unwrap();
+                }
+                _ => {
+                    tx.delete_table(META).unwrap();
+                    tx.delete_table(FACTS).unwrap();
+                }
+            }
+            tx.commit().unwrap();
+        }
+        let db = Store::open(&t.0).unwrap();
+        assert_eq!(db.proofs().unwrap().status, "rebuilt");
+        assert_eq!(db.audit().unwrap(), audit);
+        drop(db);
+        let db = Store::open(&t.0).unwrap();
+        assert_eq!(db.proofs().unwrap().status, "reused");
+        assert_eq!(
+            db.evidence("dispatched", 1).unwrap().sum.as_deref(),
+            Some("3")
+        );
+    }
+}
+
+#[test]
+fn out_of_band_row_change_at_the_same_revision_is_rejected() {
+    use redb::{Database, ReadableTable, TableDefinition};
+    const ROWS: TableDefinition<(u32, i64), &[u8]> = TableDefinition::new("vdb.rows.v1");
+    let t = Temp::new();
+    drop(t.create("logistics"));
+    {
+        let file = Database::open(&t.0).unwrap();
+        let tx = file.begin_write().unwrap();
+        {
+            let mut rows = tx.open_table(ROWS).unwrap();
+            let mut b = rows.get((1, 1)).unwrap().unwrap().value().to_vec();
+            // Stock.capacity remains valid; only the sealed data stamp can catch this.
+            b[8..16].copy_from_slice(&13_i64.to_le_bytes());
+            rows.insert((1, 1), b.as_slice()).unwrap();
+        }
+        tx.commit().unwrap();
+    }
+    let err = Store::open(&t.0).err().unwrap();
+    assert_eq!(err.code, "integrity");
+    assert_eq!(err.message, "sealed rows changed");
+}
+
+#[test]
+fn valid_transcript_can_reopen_without_solver() {
+    let t = Temp::new();
+    drop(t.create("reservation"));
+    let cmd = std::process::Command::new(env!("CARGO_BIN_EXE_vdb"))
+        .env("VDB_Z3", t.0.with_extension("missing"))
+        .arg("vdl-proofs")
+        .arg(&t.0)
+        .output()
+        .unwrap();
+    assert!(cmd.status.success());
+    let v: Value = serde_json::from_slice(&cmd.stdout).unwrap();
+    assert_eq!(v["value"]["status"], "reused");
+    assert_eq!(v["value"]["static_checks"], 23);
+}
+
+#[test]
+fn overlapping_approvals_and_prescriptions_serialize_after_reopen() {
+    for domain in ["hr", "health"] {
+        let t = Temp::new();
+        let db = t.create(domain);
+        if domain == "hr" {
+            for key in 1..=8 {
+                db.run(
+                    "submit",
+                    &row(json!({"key":key,"employee":1,"start":50,"end":52})),
+                    None,
+                    None,
+                )
+                .unwrap();
+            }
+        }
+        drop(db);
+        let db = Store::open(&t.0).unwrap();
+        let gate = Barrier::new(8);
+        thread::scope(|scope| {
+            let jobs: Vec<_> = (1..=8)
+                .map(|key| {
+                    let (db, gate) = (&db, &gate);
+                    scope.spawn(move || {
+                        gate.wait();
+                        if domain == "hr" {
+                            db.run("approve", &row(json!({"key":key,"reviewer":2})), None, None)
+                        } else {
+                            db.run(
+                                "prescribe",
+                                &row(json!({"key":key,"visit":10,"drug":7,"start":11,"end":12})),
+                                None,
+                                None,
+                            )
+                        }
+                    })
+                })
+                .collect();
+            let mut winners = 0;
+            for job in jobs {
+                match job.join().unwrap() {
+                    Ok(_) => winners += 1,
+                    Err(e) => assert_eq!(
+                        e.condition.as_deref(),
+                        Some(if domain == "hr" {
+                            "noOverlap"
+                        } else {
+                            "noDuplicate"
+                        })
+                    ),
+                }
+            }
+            assert_eq!(winners, 1);
+        });
+        drop(db);
+        let db = Store::open(&t.0).unwrap();
+        assert_eq!(db.proofs().unwrap().status, "reused");
+        db.audit().unwrap();
+        if domain == "hr" {
+            assert_eq!(
+                db.evidence("withinQuota", 1).unwrap().sum.as_deref(),
+                Some("2")
+            )
+        }
+    }
+}

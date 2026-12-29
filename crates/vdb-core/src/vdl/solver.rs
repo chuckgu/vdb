@@ -1,22 +1,37 @@
 //! One short-lived Z3 process per model. User strings never become SMT identifiers.
 use super::expr::Term;
-use crate::{Error, Result, Row};
+use crate::{Error, Result, Row, Storage};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::{env, path::PathBuf};
 
+#[derive(Serialize, Deserialize, Clone)]
+pub(super) struct Query {
+    // Bound to the exact query, symbol names, order, and witness request.
+    digest: [u8; 32],
+    answer: Option<Row>,
+}
+
 pub(super) struct Solver {
+    vars: Vec<String>,
+    live: Option<Process>,
+    replay: std::vec::IntoIter<Query>,
+    pub log: Vec<Query>,
+}
+
+struct Process {
     child: Child,
     input: BufWriter<ChildStdin>,
     output: BufReader<ChildStdout>,
-    vars: Vec<String>,
 }
 
 fn failure(e: impl std::fmt::Display) -> Error {
     Error::new("unproved", e)
 }
 
-impl Solver {
+impl Process {
     pub fn new() -> Result<Self> {
         let path = env::var_os("VDB_Z3")
             .map(PathBuf::from)
@@ -39,21 +54,9 @@ impl Solver {
             child,
             input,
             output,
-            vars: vec![],
         };
         writeln!(s.input, "(set-option :timeout 2000)\n(set-logic QF_LIA)").map_err(failure)?;
         Ok(s)
-    }
-    pub fn fresh(&mut self, name: String, unit: String) -> Term {
-        let code = format!("v{}", self.vars.len());
-        self.vars.push(name);
-        Term { code, unit }
-    }
-    pub fn mark(&self) -> usize {
-        self.vars.len()
-    }
-    pub fn restore(&mut self, n: usize) {
-        self.vars.truncate(n)
     }
     fn reply(&mut self) -> Result<String> {
         self.input.flush().map_err(failure)?;
@@ -64,8 +67,9 @@ impl Solver {
         Ok(line.trim().into())
     }
     // None iff UNSAT. An inconclusive answer cannot discharge a predicate.
-    pub fn check(
+    fn solve(
         &mut self,
+        vars: &[String],
         facts: &[String],
         goal: Option<&str>,
         witness: bool,
@@ -73,7 +77,7 @@ impl Solver {
         let w = &mut self.input;
         let mut emit = || -> std::io::Result<()> {
             writeln!(w, "(push)")?;
-            for i in 0..self.vars.len() {
+            for i in 0..vars.len() {
                 // Symbols are stored fields, inputs or group keys, never arithmetic
                 // intermediates. An unused peer in a joint proof can otherwise
                 // get an arbitrary non-representable model value.
@@ -97,7 +101,7 @@ impl Solver {
             "sat" => {
                 let mut row = Row::new();
                 if witness {
-                    for i in 0..self.vars.len() {
+                    for (i, var) in vars.iter().enumerate() {
                         writeln!(self.input, "(eval v{i} :completion true)").map_err(failure)?;
                         let raw = self.reply()?;
                         let num = if let Some(v) =
@@ -107,7 +111,7 @@ impl Solver {
                         } else {
                             raw
                         };
-                        row.insert(self.vars[i].clone(), num.parse().map_err(failure)?);
+                        row.insert(var.clone(), num.parse().map_err(failure)?);
                     }
                 }
                 Some(row)
@@ -117,6 +121,63 @@ impl Solver {
         writeln!(self.input, "(pop)").map_err(failure)?;
         Ok(result)
     }
+}
+
+impl Solver {
+    pub fn new(replay: Option<Vec<Query>>) -> Result<Self> {
+        let live = if replay.is_none() {
+            Some(Process::new()?)
+        } else {
+            None
+        };
+        Ok(Self {
+            vars: vec![],
+            live,
+            replay: replay.unwrap_or_default().into_iter(),
+            log: vec![],
+        })
+    }
+    pub fn fresh(&mut self, name: String, unit: String) -> Term {
+        let code = format!("v{}", self.vars.len());
+        self.vars.push(name);
+        Term { code, unit }
+    }
+    pub fn mark(&self) -> usize {
+        self.vars.len()
+    }
+    pub fn restore(&mut self, n: usize) {
+        self.vars.truncate(n)
+    }
+
+    pub fn check(
+        &mut self,
+        facts: &[String],
+        goal: Option<&str>,
+        witness: bool,
+    ) -> Result<Option<Row>> {
+        let input = serde_json::to_vec(&(&self.vars, facts, goal, witness)).storage()?;
+        let digest = Sha256::digest(input).into();
+        let answer = if let Some(process) = self.live.as_mut() {
+            process.solve(&self.vars, facts, goal, witness)?
+        } else {
+            self.replay
+                .next()
+                .filter(|q| q.digest == digest)
+                .ok_or_else(|| Error::new("proof", "solver transcript mismatch"))?
+                .answer
+        };
+        self.log.push(Query {
+            digest,
+            answer: answer.clone(),
+        });
+        Ok(answer)
+    }
+    pub fn finish(self) -> Result<Vec<Query>> {
+        if self.replay.len() != 0 {
+            return Err(Error::new("proof", "unused solver transcript"));
+        }
+        Ok(self.log)
+    }
     pub fn feasible(&mut self, facts: &[String], label: &str) -> Result<()> {
         if self.check(facts, None, false)?.is_none() {
             return Err(Error::new("empty_domain", label));
@@ -124,7 +185,7 @@ impl Solver {
         Ok(())
     }
 }
-impl Drop for Solver {
+impl Drop for Process {
     fn drop(&mut self) {
         let _ = self.child.kill();
         let _ = self.child.wait();

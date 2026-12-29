@@ -1,8 +1,10 @@
 //! VDL 1. Compile closed, unit-typed declarations to verified redb operations.
 mod compiler;
 mod expr;
+mod graph;
 mod relations;
 mod runtime;
+pub use graph::{DerivedReport, Evidence, ProofReport, ProofStats, RuleReport};
 mod solver;
 pub use compiler::{Check, Report};
 pub use runtime::{Seed, Store};
@@ -130,6 +132,7 @@ pub struct Model {
     schema: Schema,
     catalog: Catalog,
     plans: Named<Plan>,
+    transcript: Vec<solver::Query>,
 }
 fn schema(msg: impl std::fmt::Display) -> Error {
     Error::new("schema", msg)
@@ -315,6 +318,9 @@ impl Catalog {
 
 impl Model {
     pub fn compile(text: &str) -> Result<Self> {
+        Self::build(text, None)
+    }
+    fn build(text: &str, replay: Option<Vec<solver::Query>>) -> Result<Self> {
         let src: Source = parse(text)?;
         if src.version != 1 {
             return Err(Error::new("version", "expected VDL 1"));
@@ -374,7 +380,7 @@ impl Model {
             c.fields.insert(table, cols);
         }
         let schema = c.physical()?;
-        let mut s = Solver::new()?;
+        let mut s = Solver::new(replay)?;
         for (label, r) in src.rules {
             c.add_rule(label, r, &mut s)?
         }
@@ -394,6 +400,7 @@ impl Model {
             catalog: c,
             schema,
             plans,
+            transcript: s.finish()?,
         })
     }
     pub fn explain(&self) -> IndexMap<&str, &Report> {
@@ -406,3 +413,6 @@ impl Model {
 
 #[cfg(test)]
 mod measure;
+
+#[cfg(test)]
+mod proof_bench;

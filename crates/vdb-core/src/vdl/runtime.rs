@@ -1,12 +1,14 @@
 //! Only the verified plans can publish writes. No solver or interpreter process
 //! is needed after opening the file.
+use super::graph::{Changes, Graph};
 use super::*;
 use crate::{Audit, Core, Mutation, Receipt, Row, Snapshot, Storage};
+use std::{cell::Cell, sync::Mutex, time::Instant};
 use std::{collections::BTreeSet, path::Path};
 
 pub type Seed = BTreeMap<String, Vec<Row>>;
-type Data = BTreeMap<String, BTreeMap<i64, Row>>;
-type Edits = Named<(i64, Option<Row>)>;
+pub(super) type Data = BTreeMap<String, BTreeMap<i64, Row>>;
+pub(super) type Edits = Named<(i64, Option<Row>)>;
 
 fn failure(code: &'static str, label: &str) -> Error {
     let mut e = Error::new(code, label);
@@ -93,6 +95,7 @@ struct Image<'a> {
     view: &'a Snapshot<'a>,
     edits: &'a Edits,
     old: &'a Named<Row>,
+    candidates: Cell<u64>,
 }
 impl Image<'_> {
     fn lookup(&self, t: &str, id: i64) -> Result<Option<Row>> {
@@ -103,10 +106,31 @@ impl Image<'_> {
         }
         self.view.get(t, id)
     }
-    fn visit(&self, t: &str, mut f: impl FnMut(&dyn Fn(&str) -> i64) -> Result<()>) -> Result<()> {
+    fn visit(
+        &self,
+        t: &str,
+        filter: Option<(&Graph, u32, i64)>,
+        mut f: impl FnMut(&dyn Fn(&str) -> i64) -> Result<()>,
+    ) -> Result<()> {
         let changed = self.edits.get(t);
+        if let Some((graph, index, group)) = filter {
+            for id in graph.members(index, group) {
+                if changed.is_some_and(|(key, _)| *key == id) {
+                    continue;
+                }
+                self.candidates.set(self.candidates.get() + 1);
+                let row = self
+                    .view
+                    .get(t, id)?
+                    .ok_or_else(|| Error::new("integrity", "missing proof member"))?;
+                f(&|k| row[k])?;
+            }
+            // The changed child is checked directly against the final parent.
+            return Ok(());
+        }
         self.view
             .visit(t, 1, i64::MAX, usize::MAX, |names, values| {
+                self.candidates.set(self.candidates.get() + 1);
                 let get = |k: &str| values[names.binary_search_by(|v| v.as_str().cmp(k)).unwrap()];
                 if !changed.is_some_and(|(id, _)| *id == get("id")) {
                     f(&get)?
@@ -118,7 +142,7 @@ impl Image<'_> {
         }
         Ok(())
     }
-    fn check(&self, label: &str, r: &Rule) -> Result<()> {
+    fn check(&self, label: &str, r: &Rule, proof: Option<(&Graph, &Changes, u32)>) -> Result<()> {
         let t = &r.table;
         let u = &r.other;
         let row = self.edits.get(t).and_then(|(_, v)| v.as_ref());
@@ -139,7 +163,7 @@ impl Image<'_> {
             }
             Kind::Pairs => {
                 if let Some(a) = row {
-                    self.visit(t, |b| {
+                    self.visit(t, proof.map(|(g, _, i)| (g, i, g.grouping(i, r, a))), |b| {
                         if b("id") == a["id"] {
                             return Ok(());
                         }
@@ -165,7 +189,7 @@ impl Image<'_> {
                     require(pair(r, a, &b))?
                 }
                 if let Some((key, Some(parent))) = self.edits.get(u) {
-                    self.visit(t, |child| {
+                    self.visit(t, proof.map(|(g, _, i)| (g, i, *key)), |child| {
                         if child(fk) == *key {
                             require(
                                 r.test.eval(&|k| {
@@ -188,6 +212,15 @@ impl Image<'_> {
                 limit,
                 exact,
             } => {
+                if let Some((_, changes, index)) = proof {
+                    for (key, total) in changes.sums(index) {
+                        if let Some(parent) = self.lookup(u, key)? {
+                            let cap = i128::from(parent[limit]);
+                            require(if *exact { total == cap } else { total <= cap })?;
+                        }
+                    }
+                    return Ok(());
+                }
                 let mut touched = BTreeSet::new();
                 if self.edits.contains_key(t) {
                     for a in [self.old.get(t), row].into_iter().flatten() {
@@ -198,7 +231,7 @@ impl Image<'_> {
                     touched.insert(*key);
                 }
                 let mut sums = BTreeMap::<i64, i128>::new();
-                self.visit(t, |get| {
+                self.visit(t, None, |get| {
                     let key = get(fk);
                     if touched.contains(&key) && r.test.eval(&get) != 0 {
                         *sums.entry(key).or_default() += i128::from(get(amount))
@@ -221,9 +254,18 @@ impl Image<'_> {
 pub struct Store {
     core: Core,
     model: Model,
+    graph: Option<Mutex<Graph>>,
 }
 impl Store {
-    pub fn create(path: impl AsRef<Path>, model: Model, mut seed: Seed) -> Result<Self> {
+    pub fn create(path: impl AsRef<Path>, model: Model, seed: Seed) -> Result<Self> {
+        Self::create_mode(path, model, seed, true)
+    }
+    pub(super) fn create_mode(
+        path: impl AsRef<Path>,
+        model: Model,
+        mut seed: Seed,
+        persist: bool,
+    ) -> Result<Self> {
         let c = &model.catalog;
         if seed.len() != c.fields.len() {
             return Err(Error::new("shape", "seed tables"));
@@ -249,6 +291,11 @@ impl Store {
             data.insert(t.clone(), entries);
         }
         validate(c, &data)?;
+        let graph = if persist {
+            Some(Graph::build(&model, &data, 1, "created")?)
+        } else {
+            None
+        };
         let mut changes = vec![];
         for (table, rows) in data {
             changes.extend(rows.into_values().map(|row| Mutation::Insert {
@@ -261,39 +308,114 @@ impl Store {
             model.schema.clone(),
             Some(&model.source),
             changes,
+            |tx| {
+                if let Some(g) = &graph {
+                    g.install(&model, tx)
+                } else {
+                    Ok(())
+                }
+            },
         )?;
-        Ok(Self { core, model })
+        Ok(Self {
+            core,
+            model,
+            graph: graph.map(Mutex::new),
+        })
     }
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
+        Self::open_mode(path, true)
+    }
+    pub(super) fn open_mode(path: impl AsRef<Path>, persist: bool) -> Result<Self> {
         let (core, text) = Core::load(path.as_ref(), true)?;
-        let model = Model::compile(&text.ok_or_else(|| Error::new("integrity", "missing model"))?)?;
+        let text = text.ok_or_else(|| Error::new("integrity", "missing model"))?;
+        let view = core.snapshot()?;
+        let cached = if persist {
+            graph::replay(&text, &view).ok()
+        } else {
+            None
+        };
+        let reuse = cached.is_some();
+        let model = match cached {
+            Some(m) => m,
+            None => Model::compile(&text)?,
+        };
         if serde_json::to_vec(&model.schema).storage()?
             != serde_json::to_vec(core.schema()).storage()?
         {
             return Err(Error::new("integrity", "VDL schema mismatch"));
         }
-        let db = Self { core, model };
-        db.validate(&db.core.snapshot()?)?;
-        Ok(db)
+        let data = Self::data(&model, &view)?;
+        let restored = if reuse {
+            match Graph::restore(&model, &data, &view, false) {
+                Ok(g) => Some(g),
+                Err(e) if e.code == "proof" => None,
+                Err(e) => return Err(e),
+            }
+        } else {
+            None
+        };
+        let graph = if let Some(g) = restored {
+            Some(g)
+        } else {
+            validate(&model.catalog, &data)?;
+            if persist {
+                let g = Graph::build(&model, &data, view.revision(), "rebuilt")?;
+                let tx = core.begin(Some(view.revision()))?;
+                g.install(&model, &tx.tx)?;
+                tx.tx.commit().storage()?;
+                Some(g)
+            } else {
+                None
+            }
+        };
+        drop(view);
+        Ok(Self {
+            core,
+            model,
+            graph: graph.map(Mutex::new),
+        })
     }
     pub fn model(&self) -> &Model {
         &self.model
     }
-    fn validate(&self, view: &Snapshot<'_>) -> Result<()> {
+    /// Administrative summary. Contains global group counts; do not expose to tenants.
+    pub fn proofs(&self) -> Result<ProofReport> {
+        let g = self
+            .graph
+            .as_ref()
+            .ok_or_else(|| Error::new("proof", "not installed"))?;
+        Ok(g.lock()
+            .map_err(|_| Error::new("proof", "reopen required"))?
+            .report(&self.model))
+    }
+    /// Host-only inspection of a certified group in the latest committed revision.
+    pub fn evidence(&self, rule: &str, group: i64) -> Result<Evidence> {
+        self.graph
+            .as_ref()
+            .ok_or_else(|| Error::new("proof", "not installed"))?
+            .lock()
+            .map_err(|_| Error::new("proof", "reopen required"))?
+            .evidence(&self.model.catalog, rule, group)
+    }
+    fn data(model: &Model, view: &Snapshot<'_>) -> Result<Data> {
         let mut data = Data::new();
-        for t in self.model.catalog.fields.keys() {
+        for t in model.catalog.fields.keys() {
             let rows = view.scan(t, 1, i64::MAX, usize::MAX)?;
             data.insert(
                 t.clone(),
                 rows.into_iter().map(|row| (row["id"], row)).collect(),
             );
         }
-        validate(&self.model.catalog, &data)
+        Ok(data)
     }
     pub fn audit(&self) -> Result<Audit> {
         let view = self.core.snapshot()?;
         let mut report = view.audit()?;
-        self.validate(&view)?;
+        let data = Self::data(&self.model, &view)?;
+        validate(&self.model.catalog, &data)?;
+        if self.graph.is_some() {
+            Graph::restore(&self.model, &data, &view, true)?;
+        }
         report.sum_rules += self
             .model
             .catalog
@@ -329,6 +451,16 @@ impl Store {
         actor: Option<i64>,
         expected: Option<u64>,
     ) -> Result<Receipt> {
+        self.run_profiled(action, args, actor, expected)
+            .map(|x| x.0)
+    }
+    pub(super) fn run_profiled(
+        &self,
+        action: &str,
+        args: &Row,
+        actor: Option<i64>,
+        expected: Option<u64>,
+    ) -> Result<(Receipt, ProofStats, u64)> {
         self.context(actor)?;
         let c = &self.model.catalog;
         let plan = self
@@ -405,14 +537,47 @@ impl Store {
             };
             edits.insert(t.clone(), (key, next));
         }
+        let start = Instant::now();
         let image = Image {
             view: &view,
             edits: &edits,
             old: &old,
+            candidates: Cell::new(0),
         };
+        // redb serializes writers. Hold this lock until the matching in-memory
+        // member index is published, including when a second writer is waiting.
+        let mut graph = self
+            .graph
+            .as_ref()
+            .map(|g| g.lock().map_err(|_| Error::new("proof", "reopen required")))
+            .transpose()?;
+        let mut pending = graph
+            .as_ref()
+            .map(|g| g.propagate(c, &old, &edits, view.revision()))
+            .transpose()?;
+        let mut checks = 0;
         for key in &plan.residual {
-            image.check(key, &c.rules[key])?
+            let index = c.rules.get_index_of(key).unwrap() as u32;
+            if pending.as_ref().is_some_and(|p| !p.touches(index)) {
+                continue;
+            }
+            let proof = graph
+                .as_deref()
+                .zip(pending.as_ref())
+                .map(|(g, p)| (g, p, index));
+            image.check(key, &c.rules[key], proof)?;
+            checks += 1;
         }
+        let stats = if let (Some(g), Some(p)) = (&graph, &mut pending) {
+            g.stage(&tx.tx, p, plan, image.candidates.get(), checks)?
+        } else {
+            ProofStats {
+                residual_checks: checks,
+                candidate_rows: image.candidates.get(),
+                ..Default::default()
+            }
+        };
+        let elapsed = start.elapsed();
         drop(view);
         let changes = edits.into_iter().map(|(table, (key, row))| match row {
             None => Mutation::Delete { table, key },
@@ -430,6 +595,19 @@ impl Store {
             }
         });
         tx.stage(changes)?;
-        tx.commit()
+        #[cfg(test)]
+        super::proof_bench::stop_at(1);
+        let receipt = tx.commit()?;
+        #[cfg(test)]
+        super::proof_bench::stop_at(2);
+        let publish = Instant::now();
+        if let (Some(g), Some(p)) = (&mut graph, pending) {
+            g.publish(p)
+        }
+        Ok((
+            receipt,
+            stats,
+            (elapsed + publish.elapsed()).as_nanos() as u64,
+        ))
     }
 }

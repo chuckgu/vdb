@@ -72,12 +72,12 @@ pub struct Core {
     catalog: Catalog,
 }
 pub struct Snapshot<'a> {
-    tx: ReadTransaction,
+    pub(crate) tx: ReadTransaction,
     catalog: &'a Catalog,
     state: State,
 }
 pub struct Transaction<'a> {
-    tx: WriteTransaction,
+    pub(crate) tx: WriteTransaction,
     catalog: &'a Catalog,
     state: State,
     writes: u64,
@@ -140,7 +140,7 @@ fn durable(db: &Database) -> Result<WriteTransaction> {
 impl Core {
     /// Exclusive creation. Never replace an existing path, including an empty file.
     pub fn create(path: impl AsRef<Path>, schema: Schema) -> Result<Self> {
-        Self::initialize(path.as_ref(), schema, None, vec![])
+        Self::initialize(path.as_ref(), schema, None, vec![], |_| Ok(()))
     }
 
     pub(crate) fn initialize(
@@ -148,6 +148,7 @@ impl Core {
         schema: Schema,
         source: Option<&str>,
         seed: Vec<Mutation>,
+        initialize_proofs: impl FnOnce(&WriteTransaction) -> Result<()>,
     ) -> Result<Self> {
         let catalog = schema.compile()?;
         let file = OpenOptions::new()
@@ -178,6 +179,7 @@ impl Core {
             tx.open_table(ROWS).storage()?;
             tx.open_table(REFS).storage()?;
         }
+        initialize_proofs(&tx)?;
         if seed.is_empty() {
             tx.commit().storage()?;
         } else {
