@@ -1,6 +1,8 @@
 # 100만 행에서 개별 증명 저장을 선택한 결과
 
-[오프라인 보고서](results/rust_keys.html) · [원자료](results/rust_keys.json) · [실험 코드](rust/keys.rs) · [저장 정책](../../crates/vdb-core/src/vdl/graph/adaptive.rs) · [재현](README.md)
+> 표와 HTML은 당시 측정 기록입니다. 현재 Rust 코드의 실행 방법과 결과 형식은 [벤치마크 가이드](README.md)에서 확인하세요.
+
+[오프라인 보고서](results/rust_keys.html) · [원자료](results/rust_keys.json) · [실험 코드](../../crates/vdb-core/benchmarks/keys.rs) · [저장 정책](../../crates/vdb-core/src/vdl/graph/adaptive.rs) · [재현](README.md)
 
 기존 자동 선택은 규칙 하나에 해당하는 모든 행과 그룹에 같은 결정을 내렸다. 새 `--adaptive-proofs` 모드는 규칙 ID와 개별 키를 묶어 관리한다. 이 실험에서 저장한 증명의 크기는 크게 줄었지만 물류의 재검증은 느려졌고 메모리에서 관리하는 그룹 소속 정보는 늘었다. 규칙 단위가 계속 기본값이다.
 

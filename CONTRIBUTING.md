@@ -11,7 +11,7 @@ cargo run --locked --bin vdb -- demo first-run.redb
 cargo test --locked --test vdl
 ```
 
-The demo file is ignored by Git. Use a new filename for each run. The product and its regular tests require no Python installation.
+The demo file is ignored by Git. Use a new filename for each run. The engine, tests, benchmarks and report generator use Rust. Only release packaging uses Python.
 
 ## Find a starting point
 
@@ -35,8 +35,10 @@ cargo test --workspace --locked
 
 - Explain the problem, the change and how you tested it. Keep unrelated generated reports out of product changes.
 - For verification changes, name the assumption that justifies each skipped check. Include a case that violates it, a rollback check and a reopen check when persistence changes.
-- For performance claims, give the baseline, workload, hardware or runtime limits and any regressions. [Research instructions](research/README.md) cover optional benchmarks and the historical Python reference.
+- For performance claims, give the baseline, workload, hardware or runtime limits and any regressions. Run the [Rust benchmark suite](research/benchmarks/README.md) and attach its report with the raw measurements.
 - For CLI or API changes, update the relevant example and run it from a clean directory.
+
+The [verification guide](docs/verification.md) explains how to extend the five domain histories and finite tests. Keep new regression cases independent of historical scripts.
 
 For packaging changes, see [testing and publishing portable releases](docs/releases.md).
 

@@ -1,23 +1,21 @@
-# VDB research archive
+# VDB verification research
 
-The [product](../README.md) is the Rust engine and CLI. This directory holds the experiments that informed it. The production executable does not depend on these scripts or the Python runtime.
+The live implementation, tests and measurement tools are in [vdb-core](../crates/vdb-core). The [Rust benchmark guide](benchmarks/README.md) describes the current workloads and links to the original measurements. The [test guide](../docs/verification.md) explains the guarantees and limits of the finite checks.
 
-| Area | Contents |
-| --- | --- |
-| [Rust benchmarks](benchmarks/README.md) | Test harnesses, environment details, reports and raw measurements |
-| [Per-key proof retention](benchmarks/KEYS.md) | Four access phases over one million business rows per domain |
-| [Python pilot](pilot/README.md) | Earlier designs, reference interpreter, simulations and historical test suite |
+## Archived pilot
 
-The Python interpreter is also a differential test oracle for the five shared [models](../examples/domains). Features in historical experiments may have no Rust equivalent. See [the current CLI](../docs/cli.md) for supported commands.
-
-## Run the archived Python suite
-
-From the repository root, use Python 3.12 and a local environment. Some historical concurrency experiments also require a C++ compiler.
+The [pilot-archive tag](https://github.com/chuckgu/vdb/tree/pilot-archive) preserves the last complete Python reference, its original tests, the differential benchmark drivers, report generators and their shared inputs. It also includes the Rust regression tests that replaced the live comparison. To inspect or reproduce a historical run in a separate checkout, run the following from the repository root.
 
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r research/pilot/requirements.txt
-(cd research/pilot && ../../.venv/bin/python -B -m unittest discover -s tests)
+git fetch origin tag pilot-archive
+git worktree add --detach ../vdb-pilot pilot-archive
 ```
 
-Run the historical scripts from `research/pilot`. The shared VDL models are under `../../examples/domains`. The Rust benchmarks have their own [reproduction instructions](benchmarks/README.md).
+Use the instructions in that checkout. The main branch needs no Python to build, test or benchmark the engine. Release packaging still uses Python on GitHub runners.
+
+## Design notes for future policy changes
+
+These ideas were explored in the pilot. The current Rust engine seals a model when creating the database and has no policy migration or merge command.
+
+- [Policy evolution](https://github.com/chuckgu/vdb/blob/pilot-archive/research/pilot/EVOLUTION.md) separates logical implication from checking today's rows. An old invariant can justify a new one for every legal state. If implication fails, a new rule can still hold on this snapshot. Track the dependencies of reusable facts, validate the rest, and check whether future actions preserve the new rule before publishing it.
+- [Proposal merging](https://github.com/chuckgu/vdb/blob/pilot-archive/research/pilot/MERGE.md) compares proposed edits against a common base version. Isolate conflicting proposals, compile the remaining combination and check it against current data. Recheck the base version before committing the definition and its evidence together.

@@ -1,7 +1,0 @@
-{"op":"prepare_transaction","plan":"pay","transaction":{"table":"accounts","amount_type":"Positive","requires":["src_balance - src_held >= amount","dst_balance + amount <= 9223372036854775807"],"set":{"src_balance":"src_balance - amount","dst_balance":"dst_balance + amount"}}}
-{"op":"ingest","table":"accounts","rows":[{"id":1,"balance":105,"held":5},{"id":2,"balance":105,"held":5},{"id":3,"balance":105,"held":5},{"id":9,"balance":0,"held":0}]}
-{"op":"enable_commits","plan":"pay","partitions":8,"merge_limit":32}
-{"op":"transact_many","plan":"pay","requests":[{"request_id":"A","source":1,"destination":9,"amount":30},{"request_id":"B","source":2,"destination":9,"amount":50},{"request_id":"C","source":3,"destination":9,"amount":100}]}
-{"op":"transact_many","plan":"pay","requests":[{"request_id":"C","source":3,"destination":9,"amount":100},{"request_id":"D","source":3,"destination":9,"amount":1},{"request_id":"E","source":9,"destination":1,"amount":35}]}
-{"op":"audit","table":"accounts"}
-{"op":"records","table":"accounts"}

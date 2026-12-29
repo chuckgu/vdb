@@ -1,7 +1,0 @@
-{"op":"prepare_transaction","plan":"pay","transaction":{"table":"accounts","amount_type":"Positive","requires":["src_balance - src_held >= amount","dst_balance + amount <= 9223372036854775807"],"set":{"src_balance":"src_balance - amount","dst_balance":"dst_balance + amount"}}}
-{"op":"ingest","table":"accounts","rows":[{"id":1,"balance":100,"held":5},{"id":2,"balance":100,"held":5},{"id":3,"balance":100,"held":5},{"id":4,"balance":100,"held":5},{"id":5,"balance":100,"held":5},{"id":6,"balance":100,"held":5},{"id":7,"balance":100,"held":5},{"id":8,"balance":100,"held":5}]}
-{"op":"enable_commits","plan":"pay","partitions":2,"merge_limit":32,"access":[[[1,2],[3,4],[1,2],[3,4]],[[5,6],[7,8],[5,6],[7,8]]]}
-{"op":"explain","plan":"pay"}
-{"op":"transact_many","plan":"pay","requests":[{"request_id":"first","source":1,"destination":2,"amount":20},{"request_id":"second","source":5,"destination":6,"amount":20},{"request_id":"unseen","source":1,"destination":6,"amount":20}]}
-{"op":"audit","table":"accounts"}
-{"op":"records","table":"accounts"}

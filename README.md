@@ -97,6 +97,7 @@ Bring a business rule that is hard to enforce across writes. A tiny model, two r
 
 - [Choose a first task and run the tests](CONTRIBUTING.md)
 - [Report a bug or propose a model](https://github.com/chuckgu/vdb/issues/new/choose)
-- [Explore the design and measurements](research/README.md)
+- [See how 72 transactions, 10 invalid models and bounded state spaces are tested](docs/verification.md)
+- [Run the Rust benchmarks](research/benchmarks/README.md)
 
 Licensed under the [MIT License](LICENSE).

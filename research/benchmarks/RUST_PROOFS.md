@@ -1,8 +1,10 @@
 # Rust 코어의 증명 저장과 의존성 그래프
 
+> 표와 HTML은 당시 측정 기록입니다. 현재 Rust 코드의 실행 방법과 결과 형식은 [벤치마크 가이드](README.md)에서 확인하세요.
+
 현재 새 파일의 기본값은 [규칙별 자동 저장](RUST_RETENTION.md)이다. 이 문서와 기존 실험은 모든 증명을 저장하는 방식에 해당한다.
 
-[오프라인 실험 보고서](results/rust_proofs.html) · [반복별 원자료](results/rust_proofs.json) · [그래프 구현](../../crates/vdb-core/src/vdl/graph.rs) · [실행기](../../crates/vdb-core/src/vdl/runtime.rs) · [동시성·복구 실험](rust/proof_bench.rs) · [테스트](../../crates/vdb-core/tests/vdl.rs)
+[오프라인 실험 보고서](results/rust_proofs.html) · [반복별 원자료](results/rust_proofs.json) · [그래프 구현](../../crates/vdb-core/src/vdl/graph.rs) · [실행기](../../crates/vdb-core/src/vdl/runtime.rs) · [동시성·복구 실험](../../crates/vdb-core/benchmarks/proof_bench.rs) · [테스트](../../crates/vdb-core/tests/vdl.rs)
 
 기존 [VDL 1 선언](../../examples/domains)을 그대로 사용한다. Rust 컴파일러가 식에서 의존 필드를 추출하고, DB가 행과 함께 검증한 사실을 redb에 저장한다. 에이전트들은 같은 `Store`를 공유한다. 새 요청의 입력·사전조건·접근 권한과 실제 데이터에 따라 달라지는 조건은 계속 검사한다.
 
@@ -48,7 +50,7 @@ JSONL
 - 정상 재개방은 redb 물리 검사, 저장 계층의 범위·참조·건수 감사, 모델과 질의 지문, 데이터 및 증명 집합의 검사값, 그룹의 입력 수와 의존 버전을 확인한다. 멤버 인덱스는 저장된 행에서 다시 만든다. Z3 재실행과 전 행 쌍 비교를 생략한다. 데이터와 증명을 순회하므로 상수 시간 복구를 보장하지 않는다.
 - 새 파일에서는 `created`, 정상 복구에서는 `reused`, 이전 파일이나 빠진 증명을 다시 만든 경우에는 `rebuilt`로 보고한다. 선언이나 질의 기록이 일치하지 않으면 Z3를 사용해 새로 컴파일한다. 그룹 증명이 누락되거나 오래되었을 때는 전체 데이터 규칙을 검사하고 같은 DB 버전에서 증명 저장소를 다시 만든다. 이 복구 경로는 보수적으로 전체 데이터 증명을 재생성한다.
 - 같은 버전의 유효한 메타데이터에 기록된 데이터 검사값과 실제 행이 다르면 개방을 거절한다. `vdl-audit`은 저장된 증명으로 업무 검사를 생략하지 않고 쌍과 그룹 합계까지 전부 다시 계산해 확인한다.
-- 저장한 질의 판정과 체크섬은 신뢰하는 로컬 DB와 실행 파일을 전제로 한다. 파일 전체를 임의로 다시 쓸 수 있는 공격자에 대한 인증이나 독립적으로 검증 가능한 형식 증명서는 제공하지 않는다. [Python 그래프](../pilot/PROOFS.md)의 임의 추론 규칙 등록, 대체 증명 경로와 JSON-LD 내보내기는 이번 범위 밖이다. 현재 파생 결론은 VDL 불변조건으로부터 자동 생성한다.
+- 저장한 질의 판정과 체크섬은 신뢰하는 로컬 DB와 실행 파일을 전제로 한다. 파일 전체를 임의로 다시 쓸 수 있는 공격자에 대한 인증이나 독립적으로 검증 가능한 형식 증명서는 제공하지 않는다. [초기 증명 그래프](https://github.com/chuckgu/vdb/blob/pilot-archive/research/pilot/PROOFS.md)의 임의 추론 규칙 등록, 대체 증명 경로와 JSON-LD 내보내기는 이번 범위 밖이다. 현재 파생 결론은 VDL 불변조건으로부터 자동 생성한다.
 
 ## 측정 결과
 
@@ -86,7 +88,7 @@ JSONL
 
 ### 검증 방법과 한계
 
-1. [기존 선언과 Python 참조 구현](bench_rust_vdl.py)을 그대로 사용해 조건 판정 161건, 거래 72건과 오류 주입 모델 10개를 다시 대조했다. 기존 저장 결과의 해시, 버전과 일치했다.
+1. [당시 선언과 참조 구현](../README.md)을 그대로 사용해 조건 판정 161건, 거래 72건과 오류 주입 모델 10개를 다시 대조했다. 기존 저장 결과의 해시, 버전과 일치했다.
 2. 4개 스레드가 각각 128건씩 요청했다. 매회 512건 모두 성공하도록 서로 다른 키와 그룹을 배정했다. 동일 자원에 경쟁하는 경우는 [별도 테스트](../../crates/vdb-core/tests/vdl.rs)에서 8개 스레드로 검증했다. 같은 시간대 예약, 중복 휴가 승인, 중복 처방은 각각 1건만 성공했고, 한도 내 업로드 4건과 출고 5건만 성공했다.
 3. 그룹 수와 그룹별 초기 행은 각각 4×2, 64×12, 128×24다. 같은 선언과 동일한 초기 상태, 동일한 요청열로 두 방식을 6회씩 교대 실행했다. 두 방식 모두 Rust 릴리스 빌드와 redb 즉시 내구성 커밋을 사용했다. 대조군은 같은 테스트 바이너리에서 이전 전체 검사 경로를 사용한다. 일반 실행 파일에는 검증 해제 옵션이 없다.
 4. 5개 분야 × 3개 크기 × 2개 방식 × 6회로 총 **92,160건**을 커밋했다. 매회 다른 프로세스에서 파일을 다시 열고 시간 측정 후 전수 감사했다. **180회 전부** 같은 도메인·크기에서 해시와 버전 513이 일치했다. 증명 저장 방식의 90회 모두 재사용으로 열렸다.
@@ -96,13 +98,8 @@ JSONL
 
 ## 재현
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r research/pilot/requirements.txt
-export VDB_Z3="$PWD/.venv/bin/z3"
-cargo test --release --locked
-.venv/bin/python -B research/benchmarks/bench_proofs_rust.py
-.venv/bin/python -B research/benchmarks/report_proofs_rust.py
+```sh
+cargo test --release --locked --lib -- bench_proofs --ignored --nocapture
 ```
 
-[측정 스크립트](bench_proofs_rust.py)는 임시 파일에서만 정상 실행과 강제 종료 실험을 수행하고 결과 JSON을 갱신한다. [보고서 생성기](report_proofs_rust.py)는 결과 JSON으로 인터넷 연결 없이 열리는 HTML을 만든다.
+[측정 코드](../../crates/vdb-core/benchmarks/proof_bench.rs)는 증명 재사용 여부에 따른 처리량과 재개방 시간을 기록하고 커밋 직전·직후의 복구 상태를 검사한다. 전체 규모 및 보고서 생성은 [벤치마크 가이드](README.md)를 참고한다.

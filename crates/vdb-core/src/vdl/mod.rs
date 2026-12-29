@@ -414,9 +414,13 @@ impl Model {
 }
 
 #[cfg(test)]
-#[path = "../../../../research/benchmarks/rust/measure.rs"]
+#[path = "../../benchmarks/measure.rs"]
 mod measure;
 
 #[cfg(test)]
-#[path = "../../../../research/benchmarks/rust/proof_bench.rs"]
+#[path = "../../benchmarks/proof_bench.rs"]
 mod proof_bench;
+
+#[cfg(test)]
+#[path = "../../benchmarks/run.rs"]
+mod run;

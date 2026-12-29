@@ -1,3 +1,2 @@
-# Keep historical pilot and generated reports out of the product language mix.
-research/** linguist-vendored
-research/**/results/** linguist-generated
+# Preserve the historical reports without counting generated files as source.
+research/benchmarks/results/** linguist-generated

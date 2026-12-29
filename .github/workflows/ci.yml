@@ -27,6 +27,12 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - name: Exercise Rust benchmarks and check the report
+        env:
+          VDB_BENCH_DIR: ${{ runner.temp }}/vdb-bench-smoke
+        run: |
+          cargo test --release --locked --workspace -- bench_ --ignored --test-threads=1
+          cargo run --release --locked --quiet --example bench-report -- "$VDB_BENCH_DIR" >> "$GITHUB_STEP_SUMMARY"
       - name: Test the installed CLI outside the checkout
         run: |
           cargo install --locked --path crates/vdb-core --root "$RUNNER_TEMP/vdb-install"

@@ -1,13 +1,6 @@
 /target/
+*.redb
+/dist/
 **/__pycache__/
 *.pyc
-*.redb
-
-/.bench-*/
-/.recovery-*/
 /.venv/
-**/.ruff_cache/
-**/.pytest_cache/
-**/.bench-*/
-**/.recovery-*/
-/dist/
