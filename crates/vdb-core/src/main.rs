@@ -8,7 +8,7 @@ use vdb_core::vdl::{Model, ProofPolicy, Store};
 use vdb_core::{Core, Error, Mutation, Result, Row, Transaction, parse};
 
 const USAGE: &str = "vdb init FILE SCHEMA.json | vdb open FILE | vdb audit FILE
-vdb compile MODEL.json | vdb vdl-init FILE MODEL.json SEED.json [--all-proofs]
+vdb compile MODEL.json | vdb vdl-init FILE MODEL.json SEED.json [--all-proofs | --adaptive-proofs]
 vdb vdl-open FILE [--actor ID] | vdb vdl-audit FILE | vdb vdl-proofs FILE [RULE GROUP]
 vdl-open accepts JSON Lines with op = run, read, or explain.
 open accepts JSON Lines on stdin. Commands: describe, get, records, scan, ingest,
@@ -229,6 +229,7 @@ fn run() -> Result<()> {
             let policy = match flags {
                 [] => ProofPolicy::Automatic,
                 [flag] if flag == "--all-proofs" => ProofPolicy::All,
+                [flag] if flag == "--adaptive-proofs" => ProofPolicy::Adaptive,
                 _ => return Err(Error::new("usage", USAGE)),
             };
             let model = Model::compile(&input(path)?)?;

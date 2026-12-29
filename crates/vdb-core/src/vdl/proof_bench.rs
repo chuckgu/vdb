@@ -190,6 +190,8 @@ fn totals(wall: u64, results: &[(ProofStats, u64)]) -> Value {
         "previous":sum(|s|s.previous),"retained":sum(|s|s.retained),
         "refreshed":sum(|s|s.refreshed),"created":sum(|s|s.created),"removed":sum(|s|s.removed),
         "candidate_rows":sum(|s|s.candidate_rows),"aggregate_reads":sum(|s|s.aggregate_reads),
+        "key_hits":sum(|s|s.key_hits),"key_misses":sum(|s|s.key_misses),
+        "expired":sum(|s|s.expired),"reconstructed_rows":sum(|s|s.reconstructed_rows),
         "residual_checks":sum(|s|s.residual_checks),"static_updates":sum(|s|s.static_updates)})
 }
 
@@ -485,3 +487,6 @@ fn retention() {
         }
     }
 }
+
+#[cfg(test)]
+mod keys;

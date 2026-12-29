@@ -18,6 +18,7 @@ const REFS: TableDefinition<Key, u64> = TableDefinition::new("vdb.incoming.v1");
 // A distinct format tag also makes missing policy metadata recoverable and
 // prevents older executables from silently replacing a selective plan.
 const DEFINITION: TableDefinition<&str, &[u8]> = TableDefinition::new("vdb.definition.v1");
+const ADAPTIVE: &[u8] = b"vdb-redb/1+vdl/1+keys/1";
 const SELECTIVE: &[u8] = b"vdb-redb/1+vdl/1+selective/1";
 const VERIFIED: &[u8] = b"vdb-redb/1+vdl/1";
 const FORMAT: &[u8] = b"vdb-redb/1";
@@ -151,7 +152,7 @@ impl Core {
     pub(crate) fn initialize(
         path: &Path,
         schema: Schema,
-        source: Option<(&str, bool)>,
+        source: Option<(&str, crate::vdl::ProofPolicy)>,
         seed: Vec<Mutation>,
         initialize_proofs: impl FnOnce(&WriteTransaction) -> Result<()>,
     ) -> Result<Self> {
@@ -174,14 +175,15 @@ impl Core {
             })
             .storage()?;
             let format = match source {
-                Some((_, true)) => SELECTIVE,
-                Some((_, false)) => VERIFIED,
+                Some((_, crate::vdl::ProofPolicy::Adaptive)) => ADAPTIVE,
+                Some((_, crate::vdl::ProofPolicy::Automatic)) => SELECTIVE,
+                Some((_, crate::vdl::ProofPolicy::All)) => VERIFIED,
                 None => FORMAT,
             };
             meta.insert("format", format).storage()?;
             {
                 let mut definition;
-                let table = if format == SELECTIVE {
+                let table = if format == SELECTIVE || format == ADAPTIVE {
                     definition = tx.open_table(DEFINITION).storage()?;
                     &mut definition
                 } else {
@@ -242,7 +244,7 @@ impl Core {
             let tx = db.begin_read().storage()?;
             let table = tx.open_table(META).storage()?;
             let table = match (verified, meta(&table, "format")?.as_slice()) {
-                (true, SELECTIVE) => tx.open_table(DEFINITION).storage()?,
+                (true, SELECTIVE | ADAPTIVE) => tx.open_table(DEFINITION).storage()?,
                 (true, VERIFIED) | (false, FORMAT) => table,
                 _ => return Err(Error::new("format", "unsupported database")),
             };
@@ -408,6 +410,9 @@ impl Transaction<'_> {
 }
 
 impl Snapshot<'_> {
+    pub(crate) fn adaptive_proofs(&self) -> Result<bool> {
+        Ok(meta(&self.tx.open_table(META).storage()?, "format")? == ADAPTIVE)
+    }
     pub(crate) fn selective_proofs(&self) -> Result<bool> {
         Ok(meta(&self.tx.open_table(META).storage()?, "format")? == SELECTIVE)
     }

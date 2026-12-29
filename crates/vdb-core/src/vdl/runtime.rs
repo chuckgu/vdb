@@ -29,6 +29,17 @@ fn validate(c: &Catalog, data: &Data) -> Result<()> {
     validate_where(c, data, |_| true)
 }
 fn validate_where(c: &Catalog, data: &Data, check: impl Fn(usize) -> bool) -> Result<()> {
+    validate_except(c, data, check, None)
+}
+fn validate_cold(c: &Catalog, data: &Data, graph: &Graph) -> Result<()> {
+    validate_except(c, data, |_| true, Some(graph))
+}
+fn validate_except(
+    c: &Catalog,
+    data: &Data,
+    check: impl Fn(usize) -> bool,
+    saved: Option<&Graph>,
+) -> Result<()> {
     for (t, cols) in &c.fields {
         for row in data[t].values() {
             for (k, d) in cols {
@@ -44,28 +55,39 @@ fn validate_where(c: &Catalog, data: &Data, check: impl Fn(usize) -> bool) -> Re
         if !check(i) {
             continue;
         }
+        let proven = |key| saved.is_some_and(|g| g.has_fact(i, key));
         let rows = &data[&r.table];
         let err = || failure("constraint", label);
         match &r.kind {
             Kind::Each => {
                 for row in rows.values() {
-                    if r.test.eval(&|k| row[k]) == 0 {
+                    if !proven(row["id"]) && r.test.eval(&|k| row[k]) == 0 {
                         return Err(err());
                     }
                 }
             }
             Kind::Pairs => {
-                for (id, a) in rows {
-                    for (j, b) in rows {
-                        if id != j && !pair(r, a, b) {
+                // Only a proven top-level separator permits skipping cross-group
+                // pairs. Without one the node maps every row to the same group.
+                let node = graph::Node::derive(label, r);
+                let mut groups: BTreeMap<i64, Vec<&Row>> = BTreeMap::new();
+                for a in rows.values() {
+                    let key = node.group(r, &r.table, a);
+                    if proven(key) {
+                        continue;
+                    }
+                    let group = groups.entry(key).or_default();
+                    for b in group.iter() {
+                        if !pair(r, a, b) || !pair(r, b, a) {
                             return Err(err());
                         }
                     }
+                    group.push(a);
                 }
             }
             Kind::Link { fk } => {
                 for a in rows.values() {
-                    if !pair(r, a, &data[&r.other][&a[fk]]) {
+                    if !proven(a[fk]) && !pair(r, a, &data[&r.other][&a[fk]]) {
                         return Err(err());
                     }
                 }
@@ -78,11 +100,14 @@ fn validate_where(c: &Catalog, data: &Data, check: impl Fn(usize) -> bool) -> Re
             } => {
                 let mut sums = BTreeMap::<i64, i128>::new();
                 for row in rows.values() {
-                    if r.test.eval(&|k| row[k]) != 0 {
+                    if !proven(row[fk]) && r.test.eval(&|k| row[k]) != 0 {
                         *sums.entry(row[fk]).or_default() += i128::from(row[amount]);
                     }
                 }
                 for (id, parent) in &data[&r.other] {
+                    if proven(*id) {
+                        continue;
+                    }
                     let n = sums.get(id).copied().unwrap_or(0);
                     let cap = i128::from(parent[limit]);
                     if n > cap || (*exact && n != cap) {
@@ -125,6 +150,10 @@ impl Image<'_> {
                     continue;
                 }
                 self.candidates.set(self.candidates.get() + 1);
+                if let Some(row) = graph.projected(index, group, id) {
+                    f(&|k| row[k])?;
+                    continue;
+                }
                 let row = self
                     .view
                     .get(t, id)?
@@ -329,7 +358,7 @@ impl Store {
         let core = Core::initialize(
             path.as_ref(),
             model.schema.clone(),
-            Some((&model.source, policy == Some(ProofPolicy::Automatic))),
+            Some((&model.source, policy.unwrap_or(ProofPolicy::All))),
             changes,
             |tx| {
                 if let Some(g) = &graph {
@@ -378,14 +407,20 @@ impl Store {
             None
         };
         let graph = if let Some(g) = restored {
-            if g.automatic() {
+            if g.adaptive() {
+                // Validate cold groups on reopen. A corrupt/missing entry
+                // must never be interpreted as a proof.
+                validate_cold(&model.catalog, &data, &g)?;
+            } else if g.automatic() {
                 validate_where(&model.catalog, &data, |i| !g.stored(i))?;
             }
             Some(g)
         } else {
             validate(&model.catalog, &data)?;
             if persist {
-                let policy = if view.selective_proofs()? {
+                let policy = if view.adaptive_proofs()? {
+                    ProofPolicy::Adaptive
+                } else if view.selective_proofs()? {
                     ProofPolicy::Automatic
                 } else {
                     ProofPolicy::All
@@ -432,6 +467,9 @@ impl Store {
             .rules
             .get_index_of(rule)
             .ok_or_else(|| Error::new("proof", "unknown rule"))?;
+        if graph.adaptive() && !graph.has_fact(index, group) {
+            return graph.cold_evidence(c, &self.core.snapshot()?, index, group);
+        }
         if graph.stored(index) {
             return graph.evidence(c, rule, group);
         }
@@ -628,7 +666,7 @@ impl Store {
         }
         let active = replacement.as_ref().or(graph.as_deref());
         let mut pending = active
-            .map(|g| g.propagate(c, &old, &edits, view.revision(), next))
+            .map(|g| g.propagate(c, &old, &edits, &view, plan, next))
             .transpose()?;
         let mut checks = 0;
         for key in &plan.residual {
@@ -652,6 +690,7 @@ impl Store {
             checks += 1;
         }
         let stats = if let (Some(g), Some(p)) = (active, &mut pending) {
+            g.finish_adaptive(c, &view, &edits, p)?;
             g.stage(&tx.tx, p, plan, image.candidates.get(), checks)?
         } else {
             ProofStats {
@@ -695,5 +734,33 @@ impl Store {
             stats,
             (elapsed + publish.elapsed()).as_nanos() as u64,
         ))
+    }
+}
+
+#[cfg(test)]
+impl Store {
+    pub(super) fn measurements(&self) -> Result<(Audit, u64, u64)> {
+        use redb::{ReadableTable, ReadableTableMetadata, TableDefinition};
+        let view = self.core.snapshot()?;
+        let facts = view
+            .tx
+            .open_table(TableDefinition::<(u32, i64), &[u8]>::new("vdl.facts.v1"))
+            .storage()?
+            .stats()
+            .storage()?
+            .stored_bytes();
+        let root = view
+            .tx
+            .open_table(TableDefinition::<&str, &[u8]>::new("vdl.proofs.v1"))
+            .storage()?
+            .stats()
+            .storage()?
+            .stored_bytes();
+        let meta = view.tx.open_table(crate::store::META).storage()?;
+        let inline = meta
+            .get("state.proofs")
+            .storage()?
+            .map_or(0, |v| v.value().len() as u64 + 12);
+        Ok((view.audit()?, facts, facts + root + inline))
     }
 }

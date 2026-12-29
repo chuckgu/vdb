@@ -59,7 +59,7 @@ def hashes(d):
     }
 
 
-def compare(d, tmp):
+def compare(d, tmp, *, init_options=()):
     files = hashes(d)
     spec, seed = load(d)
     model = Model(spec)
@@ -98,7 +98,7 @@ def compare(d, tmp):
         )
 
     path = tmp / f"{d}.redb"
-    init = cli("vdl-init", path, source, initial)
+    init = cli("vdl-init", path, source, initial, *init_options)
     same(cli("open", path, reject=True)["code"], "format", d)
     cases = []
     entities = list(spec["entities"])

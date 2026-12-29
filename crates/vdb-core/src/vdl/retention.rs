@@ -9,6 +9,9 @@ use std::collections::BTreeSet;
 pub enum ProofPolicy {
     #[default]
     Automatic,
+    /// Persist individual hot row/group facts. Cold groups use a complete
+    /// in-memory routing index, reconstructed from the verified rows.
+    Adaptive,
     All,
 }
 

@@ -765,3 +765,274 @@ fn changing_the_stored_plan_requires_revalidation() {
         "reused"
     );
 }
+
+#[test]
+fn adaptive_each_distinguishes_rows_and_does_not_skip_a_changed_input() {
+    let t = Temp::new();
+    let db = Store::create_with_policy(
+        &t.0,
+        Model::compile(&input("logistics")).unwrap(),
+        seed("logistics"),
+        ProofPolicy::Adaptive,
+    )
+    .unwrap();
+    let resize = |db: &Store, sku, capacity| {
+        db.run(
+            "resize",
+            &row(json!({"sku":sku,"capacity":capacity})),
+            None,
+            None,
+        )
+    };
+    for _ in 0..16 {
+        resize(&db, 1, 12).unwrap();
+    }
+    let first = db.evidence("withinCapacity", 1).unwrap();
+    assert!(first.persisted);
+    assert!(first.established_at < first.revision);
+    assert!(!db.evidence("withinCapacity", 2).unwrap().persisted);
+    assert_eq!(db.proofs().unwrap().last_commit.key_hits, 1);
+    let before = db.audit().unwrap();
+    drop(db);
+    let db = Store::open(&t.0).unwrap();
+    assert_eq!(db.proofs().unwrap().policy, "adaptive");
+    assert_eq!(
+        resize(&db, 1, 9).unwrap_err().condition.as_deref(),
+        Some("withinCapacity")
+    );
+    assert_eq!(db.audit().unwrap(), before);
+    assert_eq!(
+        db.evidence("withinCapacity", 1).unwrap().established_at,
+        first.established_at
+    );
+    for _ in 0..160 {
+        resize(&db, 2, 5).unwrap();
+    }
+    assert!(!db.evidence("withinCapacity", 1).unwrap().persisted);
+    assert!(db.evidence("withinCapacity", 2).unwrap().persisted);
+    assert!(resize(&db, 1, 9).is_err());
+    drop(db);
+    let db = Store::open(&t.0).unwrap();
+    assert!(db.evidence("withinCapacity", 2).unwrap().persisted);
+    assert!(!db.evidence("withinCapacity", 1).unwrap().persisted);
+    db.audit().unwrap();
+}
+
+#[test]
+fn adaptive_sums_cover_both_sides_of_group_moves_and_rollback() {
+    let mut m = spec("hr");
+    m["actions"]["reassign"] = json!({
+        "params":{"key":"@Leave","newId":"@Employee","cap":"Quota"},
+        "rows":{"Leave":"key","Employee":"newId"},
+        "write":{"Leave":{"update":{"employee":"newId"}},"Employee":{"update":{"quota":"cap"}}}
+    });
+    let mut data = seed("hr");
+    data.insert(
+        "Leave".into(),
+        (1..=8)
+            .map(|id| {
+                row(json!({
+                    "id":id,"employee":1,"start":id,"end":id+1,"days":1,"status":1
+                }))
+            })
+            .collect(),
+    );
+    let t = Temp::new();
+    let db = Store::create_with_policy(
+        &t.0,
+        Model::compile(&m.to_string()).unwrap(),
+        data,
+        ProofPolicy::Adaptive,
+    )
+    .unwrap();
+    for j in 0..5 {
+        db.run("setQuota", &row(json!({"key":1,"days":11+j})), None, None)
+            .unwrap();
+    }
+    let change = |db: &Store, employee, cap| {
+        db.run(
+            "reassign",
+            &row(json!({"key":1,"newId":employee,"cap":cap})),
+            None,
+            None,
+        )
+    };
+    let total = |db: &Store, id| db.evidence("withinQuota", id).unwrap();
+    assert!(total(&db, 1).persisted && !total(&db, 2).persisted);
+    let before = db.audit().unwrap();
+    assert_eq!(
+        change(&db, 2, 0).unwrap_err().condition.as_deref(),
+        Some("withinQuota")
+    );
+    assert_eq!(before, db.audit().unwrap());
+    change(&db, 2, 1).unwrap();
+    assert_eq!(total(&db, 1).sum.as_deref(), Some("7"));
+    assert_eq!(total(&db, 2).sum.as_deref(), Some("1"));
+    drop(db);
+    let db = Store::open(&t.0).unwrap();
+    assert_eq!(db.proofs().unwrap().status, "reused");
+    assert!(change(&db, 1, 7).is_err());
+    change(&db, 1, 8).unwrap();
+    assert_eq!(total(&db, 1).sum.as_deref(), Some("8"));
+    assert_eq!(total(&db, 2).sum.as_deref(), Some("0"));
+    db.audit().unwrap();
+}
+
+#[test]
+fn adaptive_projected_rows_follow_edits_deletes_and_group_moves() {
+    let mut data = seed("saas");
+    data.get_mut("Folder")
+        .unwrap()
+        .push(row(json!({"id":11,"tenant":1})));
+    data.insert(
+        "Document".into(),
+        (1..=9)
+            .map(|id| {
+                row(json!({
+                    "id":id,"tenant":1,"folder":if id==9{11}else{10},"size":1,"title":id
+                }))
+            })
+            .collect(),
+    );
+    let t = Temp::new();
+    let db = Store::create_with_policy(
+        &t.0,
+        Model::compile(&input("saas")).unwrap(),
+        data,
+        ProofPolicy::Adaptive,
+    )
+    .unwrap();
+    let rename = |db: &Store, key, title| {
+        db.run(
+            "rename",
+            &row(json!({"key":key,"title":title})),
+            Some(1),
+            None,
+        )
+    };
+    for title in 21..=27 {
+        rename(&db, 1, title).unwrap();
+    }
+    assert!(db.evidence("uniqueTitle", 10).unwrap().persisted);
+    assert!(!db.evidence("uniqueTitle", 11).unwrap().persisted);
+    assert_eq!(
+        rename(&db, 2, 27).unwrap_err().condition.as_deref(),
+        Some("uniqueTitle")
+    );
+    db.run("move", &row(json!({"key":1,"folder":11})), Some(1), None)
+        .unwrap();
+    rename(&db, 2, 27).unwrap();
+    assert!(rename(&db, 9, 27).is_err());
+    let audit = db.audit().unwrap();
+    drop(db);
+    let db = Store::open(&t.0).unwrap();
+    assert_eq!(audit, db.audit().unwrap());
+    assert!(rename(&db, 3, 27).is_err());
+    db.run("deleteFile", &row(json!({"key":2})), Some(1), None)
+        .unwrap();
+    rename(&db, 3, 27).unwrap();
+    assert!(rename(&db, 4, 27).is_err());
+    db.audit().unwrap();
+}
+
+#[test]
+fn incomplete_sparse_facts_rebuild_from_data_and_concurrent_writers_obey_quota() {
+    use redb::{Database, TableDefinition};
+    const FACTS: TableDefinition<(u32, i64), &[u8]> = TableDefinition::new("vdl.facts.v1");
+    let t = Temp::new();
+    let mut data = seed("saas");
+    data.insert(
+        "Document".into(),
+        (1..=8)
+            .map(|id| {
+                row(json!({
+                    "id":id,"tenant":1,"folder":10,"title":id,"size":1
+                }))
+            })
+            .collect(),
+    );
+    let db = Store::create_with_policy(
+        &t.0,
+        Model::compile(&input("saas")).unwrap(),
+        data,
+        ProofPolicy::Adaptive,
+    )
+    .unwrap();
+    for quota in (9..=14).rev() {
+        db.run(
+            "resizePlan",
+            &row(json!({"key":1,"quota":quota})),
+            Some(1),
+            None,
+        )
+        .unwrap();
+    }
+    assert!(db.evidence("storageQuota", 1).unwrap().persisted);
+    let i = db
+        .proofs()
+        .unwrap()
+        .rules
+        .iter()
+        .position(|r| r.rule == "storageQuota")
+        .unwrap() as u32;
+    drop(db);
+    let db = Store::open(&t.0).unwrap();
+    let barrier = Barrier::new(8);
+    thread::scope(|scope| {
+        let jobs: Vec<_> = (20..28)
+            .map(|key| {
+                let (b, db) = (&barrier, &db);
+                scope.spawn(move || {
+                    b.wait();
+                    db.run(
+                        "upload",
+                        &row(json!({"key":key,"folder":10,"title":key,"size":1})),
+                        Some(1),
+                        None,
+                    )
+                })
+            })
+            .collect();
+        let mut accepted = 0;
+        for j in jobs {
+            match j.join().unwrap() {
+                Ok(_) => accepted += 1,
+                Err(e) => assert_eq!(e.condition.as_deref(), Some("storageQuota")),
+            }
+        }
+        assert_eq!(accepted, 1);
+    });
+    let audit = db.audit().unwrap();
+    assert_eq!(audit.revision, 8);
+    assert!(db.evidence("storageQuota", 1).unwrap().persisted);
+    drop(db);
+    {
+        let f = Database::open(&t.0).unwrap();
+        let tx = f.begin_write().unwrap();
+        assert!(
+            tx.open_table(FACTS)
+                .unwrap()
+                .remove((i, 1))
+                .unwrap()
+                .is_some()
+        );
+        tx.commit().unwrap();
+    }
+    let db = Store::open(&t.0).unwrap();
+    assert_eq!(db.proofs().unwrap().status, "rebuilt");
+    assert_eq!(db.proofs().unwrap().policy, "adaptive");
+    assert_eq!(db.audit().unwrap(), audit);
+    assert_eq!(
+        db.evidence("storageQuota", 1).unwrap().sum.as_deref(),
+        Some("9")
+    );
+    assert!(
+        db.run(
+            "resizePlan",
+            &row(json!({"key":1,"quota":8})),
+            Some(1),
+            None
+        )
+        .is_err()
+    );
+}

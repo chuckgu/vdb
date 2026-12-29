@@ -12,6 +12,9 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::time::Instant;
 
+mod adaptive;
+use adaptive::{Adaptive, Pending};
+
 type Key = (u32, i64);
 type Stamp = [u8; 32];
 const ROOT: TableDefinition<&str, &[u8]> = TableDefinition::new("vdl.proofs.v1");
@@ -68,6 +71,14 @@ pub struct ProofStats {
     pub aggregate_reads: u64,
     pub derived_previous: u64,
     pub derived_retained: u64,
+    #[serde(default)]
+    pub key_hits: u64,
+    #[serde(default)]
+    pub key_misses: u64,
+    #[serde(default)]
+    pub expired: u64,
+    #[serde(default)]
+    pub reconstructed_rows: u64,
 }
 #[derive(Serialize)]
 pub struct ProofReport {
@@ -77,6 +88,8 @@ pub struct ProofReport {
     pub window_commits: u64,
     pub status: &'static str,
     pub certificates: u64,
+    pub routed_members: usize,
+    pub cached_rows: usize,
     pub solver_queries: usize,
     pub static_checks: usize,
     pub last_commit: ProofStats,
@@ -90,6 +103,7 @@ pub struct RuleReport {
     pub inputs: BTreeMap<String, BTreeSet<String>>,
     pub group_by: Option<String>,
     pub certificates: usize,
+    pub sample_keys: Vec<i64>,
     pub persisted: bool,
     pub last_change: u64,
     pub required_by: Vec<String>,
@@ -273,6 +287,7 @@ fn indexed(r: &Rule) -> bool {
 
 const INLINE: &str = "state.proofs";
 pub(super) struct Graph {
+    keys: Option<Adaptive>,
     selection: Option<Selection>,
     plan_key: Stamp,
     nodes: Vec<Node>,
@@ -289,6 +304,7 @@ impl Graph {
         revision: u64,
         status: &'static str,
         calculate: bool,
+        adaptive: bool,
         selection: Option<Selection>,
     ) -> Result<Self> {
         let nodes = nodes(&model.catalog);
@@ -299,7 +315,9 @@ impl Graph {
         {
             return Err(invalid("wrong selection"));
         }
-        let plan_key = if let Some(p) = &selection {
+        let plan_key = if adaptive {
+            stamp(&[b"per-key-v1"])
+        } else if let Some(p) = &selection {
             stamp(&[&encode(p)?])
         } else {
             [0; 32]
@@ -313,6 +331,7 @@ impl Graph {
             queries: model.transcript.clone(),
         })?;
         let mut g = Self {
+            keys: adaptive.then(Adaptive::default),
             selection,
             plan_key,
             nodes,
@@ -330,6 +349,15 @@ impl Graph {
             let r = &model.catalog.rules[&n.rule];
             for t in n.inputs.keys() {
                 g.by_table.entry(t.clone()).or_default().push(i as u32);
+                if let Some(keys) = &mut g.keys {
+                    if *t == r.table && !matches!(r.kind, Kind::Each) {
+                        for (&id, row) in &data[t] {
+                            let group = n.group(r, t, row);
+                            keys.routes.entry((i as u32, group)).or_default().insert(id);
+                        }
+                    }
+                    continue;
+                }
                 if !g.stored(i) {
                     continue;
                 }
@@ -368,6 +396,9 @@ impl Graph {
         status: &'static str,
         policy: ProofPolicy,
     ) -> Result<Self> {
+        if policy == ProofPolicy::Adaptive {
+            return Self::skeleton(model, data, version, status, true, true, None);
+        }
         let plan = (policy == ProofPolicy::Automatic)
             .then(|| model.initial_selection(&nodes(&model.catalog), data, version));
         Self::materialize(model, data, version, status, plan)
@@ -379,7 +410,7 @@ impl Graph {
         status: &'static str,
         plan: Option<Selection>,
     ) -> Result<Self> {
-        let mut g = Self::skeleton(model, data, version, status, true, plan)?;
+        let mut g = Self::skeleton(model, data, version, status, true, false, plan)?;
         for (&key, b) in &g.buckets {
             toggle(&mut g.head.certificates, cert_stamp(key, &encode(&b.fact)?));
         }
@@ -413,7 +444,7 @@ impl Graph {
     }
     fn persist_head(&self, tx: &WriteTransaction, h: &Head, plan_key: &Stamp) -> Result<()> {
         let mut body = encode(h)?;
-        if self.selection.is_some() {
+        if self.selection.is_some() || self.adaptive() {
             // Share the already dirty state page. Bind every commit to its
             // exact policy, even if no individual fact is worth writing.
             let tag = stamp(&[&self.model_key, plan_key, &body]);
@@ -436,8 +467,16 @@ impl Graph {
         } else {
             None
         };
-        let mut g = Self::skeleton(model, data, view.revision(), "reused", audit, plan)?;
-        let h: Head = if g.selection.is_some() {
+        let mut g = Self::skeleton(
+            model,
+            data,
+            view.revision(),
+            "reused",
+            audit,
+            view.adaptive_proofs()?,
+            plan,
+        )?;
+        let h: Head = if g.selection.is_some() || g.adaptive() {
             let table = view.tx.open_table(META).storage()?;
             let value = table
                 .get(INLINE)
@@ -479,7 +518,7 @@ impl Graph {
         if derived != h.epochs {
             return Err(invalid("stale derived conclusion"));
         }
-        if h.count != g.head.count {
+        if !g.adaptive() && h.count != g.head.count {
             return Err(invalid("group count"));
         }
         let tab = view.tx.open_table(FACTS).map_err(invalid)?;
@@ -487,6 +526,17 @@ impl Graph {
         let mut checksum = [0; 32];
         for item in tab.iter().storage()? {
             let (k, v) = item.storage()?;
+            if let Some(keys) = &mut g.keys {
+                let key = k.value();
+                let fact = keys.restore(&model.catalog, data, key, h.version)?;
+                g.buckets.insert(
+                    key,
+                    Bucket {
+                        fact,
+                        ..Bucket::default()
+                    },
+                );
+            }
             let b = g
                 .buckets
                 .get_mut(&k.value())
@@ -495,7 +545,7 @@ impl Graph {
             if f.inputs != b.fact.inputs
                 || f.since == 0
                 || f.since > h.epochs[k.value().0 as usize]
-                || (audit && f.total != b.fact.total)
+                || ((audit || g.keys.is_some()) && f.total != b.fact.total)
             {
                 return Err(invalid("certificate disagrees with inputs"));
             }
@@ -555,13 +605,20 @@ impl Graph {
                     .filter(|(_, p)| p.report.checks.iter().any(|c| c.rule == n.rule))
                     .map(|(k, _)| k.clone())
                     .collect();
+                let sample_keys = groups.clone().take(16).map(|(k, _)| k.1).collect();
+                let count = groups.count();
                 RuleReport {
                     rule: n.rule.clone(),
                     kind: n.kind.clone(),
                     inputs: n.inputs.clone(),
                     group_by: n.group_by.clone(),
-                    certificates: groups.count(),
-                    persisted: self.stored(i),
+                    certificates: count,
+                    sample_keys,
+                    persisted: if self.adaptive() {
+                        count > 0
+                    } else {
+                        self.stored(i)
+                    },
                     last_change: self.head.epochs[i],
                     required_by,
                 }
@@ -586,7 +643,9 @@ impl Graph {
             last_change: *self.head.epochs.last().unwrap(),
         });
         ProofReport {
-            policy: if self.selection.is_some() {
+            policy: if self.adaptive() {
+                "adaptive"
+            } else if self.selection.is_some() {
                 "auto"
             } else {
                 "all"
@@ -597,6 +656,14 @@ impl Graph {
             revision: self.head.version,
             status: self.status,
             certificates: self.head.count,
+            routed_members: self.keys.as_ref().map_or_else(
+                || self.buckets.values().map(|b| b.members.len()).sum(),
+                |a| a.routes.values().map(BTreeSet::len).sum(),
+            ),
+            cached_rows: self
+                .keys
+                .as_ref()
+                .map_or(0, |a| a.projections.values().map(BTreeMap::len).sum()),
             solver_queries: model.transcript.len(),
             static_checks: model
                 .plans
@@ -618,6 +685,7 @@ struct Change {
     insert: Option<i64>,
 }
 pub(super) struct Changes {
+    keys: Option<Pending>,
     next: Option<(Selection, Stamp)>,
     head: Head,
     dirty: BTreeMap<Key, Change>,
@@ -631,10 +699,14 @@ impl Changes {
         }
     }
     pub fn touches(&self, index: u32) -> bool {
-        self.dirty
-            .range((index, i64::MIN)..=(index, i64::MAX))
-            .next()
-            .is_some()
+        self.keys
+            .as_ref()
+            .is_some_and(|p| p.check_unchanged.contains(&index))
+            || self
+                .dirty
+                .range((index, i64::MIN)..=(index, i64::MAX))
+                .next()
+                .is_some()
     }
     pub fn sums(&self, index: u32) -> impl Iterator<Item = (i64, i128)> + '_ {
         self.dirty
@@ -644,10 +716,13 @@ impl Changes {
 }
 impl Graph {
     pub fn members(&self, index: u32, group: i64) -> impl Iterator<Item = i64> + '_ {
-        self.buckets
-            .get(&(index, group))
-            .into_iter()
-            .flat_map(|b| b.members.iter().copied())
+        let key = (index, group);
+        let ids = if let Some(keys) = &self.keys {
+            keys.routes.get(&key)
+        } else {
+            self.buckets.get(&key).map(|b| &b.members)
+        };
+        ids.into_iter().flatten().copied()
     }
     pub fn grouping(&self, index: u32, r: &Rule, row: &Row) -> i64 {
         self.nodes[index as usize].group(r, &r.table, row)
@@ -669,9 +744,12 @@ impl Graph {
         c: &Catalog,
         old: &Named<Row>,
         edits: &Edits,
-        version: u64,
+        view: &Snapshot<'_>,
+        plan: &Plan,
         next: Option<Selection>,
     ) -> Result<Changes> {
+        let version = view.revision();
+        let mut keys = self.keys.as_ref().map(|_| Pending::default());
         if self.head.version != version {
             return Err(invalid("snapshot changed"));
         }
@@ -708,6 +786,15 @@ impl Graph {
                 if let (Some(a), Some(b)) = (prev, next)
                     && node.inputs[t].iter().all(|k| a[k] == b[k])
                 {
+                    if let Some(p) = &mut keys
+                        && matches!(c.rules[&node.rule].kind, Kind::Each)
+                        && plan.residual.contains(&node.rule)
+                    {
+                        p.unchanged.insert((i, *key));
+                        if !self.buckets.contains_key(&(i, *key)) {
+                            p.check_unchanged.insert(i);
+                        }
+                    }
                     continue;
                 }
                 if let Some(w) = &mut head.window {
@@ -719,21 +806,42 @@ impl Graph {
                         continue;
                     }
                 }
+                if keys.is_some() {
+                    head.epochs[i as usize] = head.version;
+                }
                 let r = &c.rules[&node.rule];
                 for (adding, row) in [(false, prev), (true, next.as_ref())] {
                     let Some(row) = row else { continue };
                     let id = (i, node.group(r, t, row));
-                    let d = dirty.entry(id).or_insert_with(|| {
-                        let fact = self.buckets.get(&id).map(|b| b.fact).unwrap_or_default();
-                        if fact.inputs > 0 && matches!(r.kind, Kind::Sum { .. }) {
-                            head.stats.aggregate_reads += 1
+                    let demand = plan.residual.contains(&node.rule)
+                        && match r.kind {
+                            Kind::Link { .. } => *t == r.other && adding,
+                            Kind::Pairs | Kind::Each => adding,
+                            Kind::Sum { .. } => true,
+                        };
+                    if demand && let Some(p) = &mut keys {
+                        p.demand.insert(id);
+                    }
+                    let d = match dirty.entry(id) {
+                        std::collections::btree_map::Entry::Occupied(e) => e.into_mut(),
+                        std::collections::btree_map::Entry::Vacant(e) => {
+                            let fact = if let Some(b) = self.buckets.get(&id) {
+                                if matches!(r.kind, Kind::Sum { .. }) {
+                                    head.stats.aggregate_reads += 1
+                                }
+                                b.fact
+                            } else if let Some(a) = &self.keys {
+                                a.load(view, r, id, demand, &mut head.stats)?
+                            } else {
+                                Fact::default()
+                            };
+                            e.insert(Change {
+                                fact,
+                                remove: None,
+                                insert: None,
+                            })
                         }
-                        Change {
-                            fact,
-                            remove: None,
-                            insert: None,
-                        }
-                    });
+                    };
                     d.fact.since = head.version;
                     d.fact.inputs = if adding {
                         d.fact.inputs + 1
@@ -747,12 +855,12 @@ impl Graph {
                         let amount = contribution(r, row);
                         if adding {
                             d.fact.total += amount;
-                            if indexed(r) {
+                            if indexed(r) || keys.is_some() {
                                 d.insert = Some(*key)
                             }
                         } else {
                             d.fact.total -= amount;
-                            if indexed(r) {
+                            if indexed(r) || keys.is_some() {
                                 d.remove = Some(*key)
                             }
                         }
@@ -760,7 +868,12 @@ impl Graph {
                 }
             }
         }
-        Ok(Changes { head, dirty, next })
+        Ok(Changes {
+            head,
+            dirty,
+            next,
+            keys,
+        })
     }
     pub fn stage(
         &self,
@@ -811,8 +924,10 @@ impl Graph {
                 }
             }
         }
-        for &(rule, _) in changes.dirty.keys() {
-            h.epochs[rule as usize] = h.version
+        if self.keys.is_none() {
+            for &(rule, _) in changes.dirty.keys() {
+                h.epochs[rule as usize] = h.version
+            }
         }
         self.derive(&mut h.epochs);
         let derived = &h.epochs[self.nodes.len()..];
@@ -831,6 +946,9 @@ impl Graph {
         Ok(h.stats)
     }
     pub fn publish(&mut self, changes: Changes) {
+        if let (Some(a), Some(p)) = (&mut self.keys, changes.keys) {
+            a.publish(p);
+        }
         for (key, d) in changes.dirty {
             if d.fact.inputs == 0 {
                 self.buckets.remove(&key);
@@ -838,6 +956,9 @@ impl Graph {
             }
             let b = self.buckets.entry(key).or_default();
             b.fact = d.fact;
+            if self.keys.is_some() {
+                continue;
+            }
             if let Some(k) = d.remove {
                 b.members.remove(&k);
             }
