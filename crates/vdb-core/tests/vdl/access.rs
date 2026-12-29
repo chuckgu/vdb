@@ -5,6 +5,7 @@ use super::*;
 fn five_domain_access_matrix() {
     let histories: Value = parse(include_str!("../fixtures/decisions.json")).unwrap();
     let mut totals = [0; 5];
+    let mut conditional = 0;
     for (domain, grants, expected) in [
         (
             "reservation",
@@ -57,6 +58,9 @@ fn five_domain_access_matrix() {
         for (action, report) in model.explain() {
             counts[0] += 1;
             for check in &report.checks {
+                if check.basis == Some("guarded") {
+                    conditional += 1;
+                }
                 counts[if check.stage == "static" { 3 } else { 4 }] += 1;
             }
             let case = histories[domain]["cases"]
@@ -110,6 +114,7 @@ fn five_domain_access_matrix() {
         assert_eq!(before, db.audit().unwrap());
     }
     assert_eq!(totals, [26, 28, 34, 114, 51]);
+    assert_eq!(conditional, 14);
 }
 
 #[test]

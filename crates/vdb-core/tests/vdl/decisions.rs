@@ -57,6 +57,30 @@ fn assert_visible(store: &Store, actor: Option<i64>, expected: &Seed, context: &
     }
 }
 
+// Count a history once, independent of how many storage policies replay it.
+// The reference outcome is checked against a live store in ordered_transactions.
+#[test]
+fn preflight_ordered_calls_without_storage() {
+    let (mut accepted, mut early_rejections, mut live_rejections) = (0, 0, 0);
+    for (domain, suite) in fixtures() {
+        let model = Model::compile(&input(&domain)).unwrap();
+        for case in suite.cases {
+            match model.compile_call(&case.action, &case.args, &case.caller) {
+                Ok(_) if case.code == "ok" => accepted += 1,
+                Ok(_) => live_rejections += 1,
+                Err(error) => {
+                    assert_eq!((domain.as_str(), case.action.as_str()), ("saas", "rename"));
+                    assert!(case.caller.tenant.is_none());
+                    assert_eq!(error.code, "scope");
+                    assert_eq!(case.code, error.code);
+                    early_rejections += 1;
+                }
+            }
+        }
+    }
+    assert_eq!((accepted, early_rejections, live_rejections), (36, 1, 35));
+}
+
 #[test]
 fn ordered_transactions() {
     let suites = fixtures();

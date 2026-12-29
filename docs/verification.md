@@ -21,7 +21,7 @@ Run `cargo test --locked --test vdl access::five_domain_access_matrix -- --nocap
 | SaaS | 6 | 12 | 7 | 5 | 23 | 11 |
 | Total | 26 | 62 | 28 | 34 | 114 | 51 |
 
-1. **Model compilation** checks complete action coverage, role names and typed host bindings. Of 165 business and range obligations, 114 are proved (69.1%), including 72 of 117 business obligations and 42 of 48 ranges. This includes conditional proofs whose named guards must run. The earlier models had 111 static and 50 runtime checks. HR adds three proved postconditions and one runtime ownership guard.
+1. **Model compilation** checks complete action coverage, role names and typed host bindings. Of 165 business and range obligations, 114 are proved (69.1%), including 72 of 117 business obligations and 42 of 48 ranges. Of those proofs, 100 follow from the model and 14 depend on named runtime guards. The earlier models had 111 static and 50 runtime checks. HR adds three proved postconditions and one runtime ownership guard.
 2. **Call preflight** with known host claims classifies all 62 combinations before opening a database. The test then repeats each call with a stale revision. All 34 unauthorized calls must return `forbidden` before observing the revision. All 28 permitted calls reach `stale`. Permissions are separate from the 165 proof obligations.
 3. **Execution** rechecks claims and arguments on each call. The 51 residual checks use live inputs or rows. Standard checks such as authentication by the host, key existence, references and revision conflicts are outside the proof count. A permitted role alone cannot guarantee a commit.
 
@@ -39,6 +39,8 @@ Additional tests remove HR guards, supply a different applicant, spoof JSON Line
 | Inventory | 6 | 7 | 2 |
 | SaaS | 8 | 8 | 2 |
 | Total | 36 | 36 | 10 |
+
+The test `preflight_ordered_calls_without_storage` uses the same 72 inputs. All 36 successful transactions pass preflight. Among the 36 rejected transactions only one fails preflight, a SaaS `rename` with a missing tenant. The other 35 reach execution, including self-approval, quota failures and overlaps. Preflight checks host claims, role grants and input contracts. It leaves business guards to the executor, even if a particular guard could be evaluated from arguments alone. The role matrix above deliberately includes disallowed roles that the original histories never attempted.
 
 Each history starts from its [checked-in seed](../examples/domains). The fixtures now supply trusted callers separately, moving the HR applicant and reviewer IDs out of request arguments. The original outcomes and snapshots are unchanged. The test runs all 72 cases under automatic, all and adaptive proof storage. It checks expected revisions, visible rows, errors and named conditions. A rejected write must preserve the previous audit. The final audit and visible rows for each actor must survive reopening. The ten separate model mutations cover nine unsafe actions with counterexamples and one unit mismatch. Multiple policies exercise the same cases.
 
