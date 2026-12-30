@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize, Serializer, ser::SerializeSeq};
 use serde_json::json;
 use std::env;
 use std::io::{self, BufRead, Write};
-use vdb_core::vdl::{Caller, Model, ProofPolicy, Store};
+use vdb_core::vdl::{Caller, Model, PreflightMode, ProofPolicy, Store};
 use vdb_core::{Core, Error, Mutation, Result, Row, Transaction, parse};
 
 const USAGE: &str = "VDB — an embedded database with verified write actions
@@ -22,6 +22,8 @@ Verified databases
   vdb vdl-open FILE --caller-file FILE
                                    Host-bound JSON Lines (run, read, explain)
   vdb vdl-open FILE [--actor ID]   Legacy models without an access policy
+  vdb vdl-preflight FILE CANDIDATE.json [--full]
+                                   Inspect a change on a closed DB, read-only
   vdb vdl-audit FILE               Check all rows, references, rules and proofs
   vdb vdl-proofs FILE [RULE GROUP] Inspect the plan or one row/group certificate
 
@@ -349,6 +351,15 @@ fn run() -> Result<()> {
             "{}",
             json!({"ok":true,"value":Store::open(file)?.proofs()?})
         ),
+        [cmd, file, path, flags @ ..] if cmd == "vdl-preflight" => {
+            let mode = match flags {
+                [] => PreflightMode::Reuse,
+                [flag] if flag == "--full" => PreflightMode::Full,
+                _ => return Err(Error::new("usage", USAGE)),
+            };
+            let result = Store::preflight_file(file, &input(path)?, mode)?;
+            println!("{}", json!({"ok":true,"value":result}));
+        }
         [cmd, file] if cmd == "vdl-audit" => {
             println!("{}", json!({"ok":true,"value":Store::open(file)?.audit()?}))
         }

@@ -386,6 +386,9 @@ impl Graph {
         g.head.count = g.buckets.len() as u64;
         Ok(g)
     }
+    pub fn certificate_count(&self) -> usize {
+        self.buckets.len()
+    }
     pub fn stored(&self, i: usize) -> bool {
         self.selection.as_ref().is_none_or(|p| p.rules[i].persist)
     }

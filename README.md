@@ -96,6 +96,16 @@ A model compiles to a set of named actions. Applications supply typed arguments.
 
 [Each example has a seed file](examples/README.md). [Build your own model](docs/model.md) or [embed VDB in Rust](docs/embedding.md).
 
+## Preview a rule change on main
+
+What would break if every warehouse had to keep three units in reserve? [Run a read-only preflight](docs/preflight.md) to see which actions fail compilation, which checks must run at execution and which stored keys already violate the rule.
+
+```sh
+vdb vdl-preflight warehouse.redb proposed.json
+```
+
+The [five-domain comparison](docs/verification.md#rule-change-preflight) shows which solver results and row or group certificates carry over to a new model. The command reports the inspected revision and leaves the database unchanged.
+
 ## Where it fits today
 
 VDB is an **early developer preview** for local, structured workflows. It supports bounded integers, references, group sums and named transactions. Multiple threads can share a store. redb serializes writes. The host authenticates callers and protects the file. Rules cover what you declare, and a valid action can still be the wrong action for a user's intent.

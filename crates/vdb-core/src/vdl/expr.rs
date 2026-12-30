@@ -2,7 +2,7 @@
 use crate::{Error, Result, TypeSpec};
 use std::collections::BTreeMap;
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq)]
 pub(super) enum Expr {
     Num(i128),
     Field(String),

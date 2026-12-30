@@ -63,6 +63,19 @@ vdb vdl-open shop.redb --caller-file shipping.json
 
 5개 도메인의 역할과 액션 62개 조합을 DB를 열기 전에 검사해 28개를 허용하고 34개를 거절했습니다. 업무·범위 조건은 165개 중 114개를 컴파일 시점에 증명했습니다. [검증 방법과 결과](verification.md#caller-and-role-coverage)와 [실행 예제](access.md)를 확인하세요. 기존 DB의 모델은 자동으로 변경되지 않습니다.
 
+### 업무 규칙을 바꾸기 전에
+
+현재 소스 빌드에서는 닫힌 DB와 변경할 전체 VDL 모델을 비교할 수 있습니다.
+
+```sh
+vdb vdl-preflight warehouse.redb proposed.json
+vdb vdl-preflight warehouse.redb proposed.json --full
+```
+
+안전재고를 3개로 정하면 기존 출고 액션이 그 조건을 보장하는지, 이미 3개 미만인 품목은 무엇인지 함께 볼 수 있습니다. `value.status`가 `blocked`이면 컴파일 오류나 데이터 위반이 있습니다. `review`는 변경된 액션이나 권한 등을 검토해야 한다는 뜻입니다. 명령은 데이터와 증명을 수정하지 않습니다.
+
+[물류 예제](preflight.md) · [5개 도메인의 변경안과 증명 재사용 결과](verification.md#rule-change-preflight)
+
 ## 어디까지 증명할 수 있나요?
 
 [물류 모델](../examples/domains/logistics.json)의 `conserved`는 모든 품목에 대해 `initial == available + outbound`를 선언합니다. 압축을 푼 폴더에서 `./vdb compile examples/domains/logistics.json`을 실행하면 각 조건을 어디에서 확인하는지 볼 수 있습니다.

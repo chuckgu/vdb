@@ -143,6 +143,40 @@ fn durable(db: &Database) -> Result<WriteTransaction> {
     Ok(tx)
 }
 
+fn definition(tx: &ReadTransaction, verified: bool) -> Result<(Catalog, Option<String>)> {
+    let table = tx.open_table(META).storage()?;
+    let table = match (verified, meta(&table, "format")?.as_slice()) {
+        (true, SELECTIVE | ADAPTIVE) => tx.open_table(DEFINITION).storage()?,
+        (true, VERIFIED) | (false, FORMAT) => table,
+        _ => return Err(Error::new("format", "unsupported database")),
+    };
+    let schema: Schema = serde_json::from_slice(&meta(&table, "schema")?).storage()?;
+    let source = if verified {
+        Some(String::from_utf8(meta(&table, "vdl")?).storage()?)
+    } else {
+        None
+    };
+    Ok((schema.compile()?, source))
+}
+
+/// A closed file can be inspected without acquiring a writer or repairing metadata.
+pub(crate) fn inspect_vdl<T>(
+    path: &Path,
+    inspect: impl FnOnce(&str, &Schema, &Snapshot<'_>) -> Result<T>,
+) -> Result<T> {
+    let db = redb::ReadOnlyDatabase::open(path).storage()?;
+    let tx = db.begin_read().storage()?;
+    let (catalog, source) = definition(&tx, true)?;
+    let state = state(&tx.open_table(META).storage()?, &catalog)?;
+    let view = Snapshot {
+        tx,
+        catalog: &catalog,
+        state,
+    };
+    let source = source.ok_or_else(|| Error::new("integrity", "missing model"))?;
+    inspect(&source, &catalog.schema, &view)
+}
+
 impl Core {
     /// Exclusive creation. Never replace an existing path, including an empty file.
     pub fn create(path: impl AsRef<Path>, schema: Schema) -> Result<Self> {
@@ -240,22 +274,7 @@ impl Core {
             .set_check_integrity_on_open(true)
             .open(path)
             .storage()?;
-        let (catalog, source) = {
-            let tx = db.begin_read().storage()?;
-            let table = tx.open_table(META).storage()?;
-            let table = match (verified, meta(&table, "format")?.as_slice()) {
-                (true, SELECTIVE | ADAPTIVE) => tx.open_table(DEFINITION).storage()?,
-                (true, VERIFIED) | (false, FORMAT) => table,
-                _ => return Err(Error::new("format", "unsupported database")),
-            };
-            let schema: Schema = serde_json::from_slice(&meta(&table, "schema")?).storage()?;
-            let source = if verified {
-                Some(String::from_utf8(meta(&table, "vdl")?).storage()?)
-            } else {
-                None
-            };
-            (schema.compile()?, source)
-        };
+        let (catalog, source) = definition(&db.begin_read().storage()?, verified)?;
         let core = Self { db, catalog };
         core.snapshot()?.audit()?;
         Ok((core, source))

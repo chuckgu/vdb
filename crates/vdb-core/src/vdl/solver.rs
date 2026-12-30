@@ -3,6 +3,7 @@ use super::expr::Term;
 use crate::{Error, Result, Row, Storage};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::{env, path::PathBuf};
@@ -14,10 +15,21 @@ pub(super) struct Query {
     answer: Option<Row>,
 }
 
+enum Mode {
+    Live,
+    Replay(std::vec::IntoIter<Query>),
+    // Only a candidate can fall back to Z3 on a miss. Reopening the original
+    // model requires an exact, ordered match with the entire transcript.
+    Preflight(HashMap<[u8; 32], Option<Row>>),
+}
+
 pub(super) struct Solver {
     vars: Vec<String>,
     live: Option<Process>,
-    replay: std::vec::IntoIter<Query>,
+    mode: Mode,
+    pub reused: usize,
+    pub static_goals: usize,
+    pub reused_static: usize,
     pub log: Vec<Query>,
 }
 
@@ -124,18 +136,26 @@ impl Process {
 }
 
 impl Solver {
-    pub fn new(replay: Option<Vec<Query>>) -> Result<Self> {
-        let live = if replay.is_none() {
-            Some(Process::new()?)
-        } else {
-            None
-        };
-        Ok(Self {
-            vars: vec![],
-            live,
-            replay: replay.unwrap_or_default().into_iter(),
-            log: vec![],
+    pub fn new(replay: Option<Vec<Query>>) -> Self {
+        Self::with_mode(match replay {
+            Some(queries) => Mode::Replay(queries.into_iter()),
+            None => Mode::Live,
         })
+    }
+    pub fn preflight(saved: &[Query]) -> Self {
+        let cache = saved.iter().map(|q| (q.digest, q.answer.clone())).collect();
+        Self::with_mode(Mode::Preflight(cache))
+    }
+    fn with_mode(mode: Mode) -> Self {
+        Self {
+            vars: vec![],
+            live: None,
+            mode,
+            reused: 0,
+            static_goals: 0,
+            reused_static: 0,
+            log: vec![],
+        }
     }
     pub fn fresh(&mut self, name: String, unit: String) -> Term {
         let code = format!("v{}", self.vars.len());
@@ -157,15 +177,39 @@ impl Solver {
     ) -> Result<Option<Row>> {
         let input = serde_json::to_vec(&(&self.vars, facts, goal, witness)).storage()?;
         let digest = Sha256::digest(input).into();
-        let answer = if let Some(process) = self.live.as_mut() {
-            process.solve(&self.vars, facts, goal, witness)?
-        } else {
-            self.replay
-                .next()
-                .filter(|q| q.digest == digest)
-                .ok_or_else(|| Error::new("proof", "solver transcript mismatch"))?
-                .answer
+        // The key covers the ordered variables, every assumption, the goal
+        // and the witness flag. Never use a rule name as a solver cache key.
+        let cached = match &mut self.mode {
+            Mode::Replay(queries) => Some(
+                queries
+                    .next()
+                    .filter(|q| q.digest == digest)
+                    .ok_or_else(|| Error::new("proof", "solver transcript mismatch"))?
+                    .answer,
+            ),
+            Mode::Preflight(previous) => previous.get(&digest).cloned(),
+            Mode::Live => None,
         };
+        let reused = cached.is_some();
+        let answer = match cached {
+            Some(answer) => {
+                self.reused += 1;
+                answer
+            }
+            None => {
+                let process = match self.live.as_mut() {
+                    Some(process) => process,
+                    None => self.live.insert(Process::new()?),
+                };
+                process.solve(&self.vars, facts, goal, witness)?
+            }
+        };
+        // Only the primary goal in Proof::decide requests a counterexample.
+        // Auxiliary feasibility and guard-minimization queries count separately.
+        if witness && goal.is_some() && answer.is_none() {
+            self.static_goals += 1;
+            self.reused_static += usize::from(reused);
+        }
         self.log.push(Query {
             digest,
             answer: answer.clone(),
@@ -173,7 +217,7 @@ impl Solver {
         Ok(answer)
     }
     pub fn finish(self) -> Result<Vec<Query>> {
-        if self.replay.len() != 0 {
+        if matches!(&self.mode,Mode::Replay(q) if q.len()!=0) {
             return Err(Error::new("proof", "unused solver transcript"));
         }
         Ok(self.log)

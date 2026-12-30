@@ -5,7 +5,9 @@ pub use access::{Binding, Caller, Permission};
 mod compiler;
 mod expr;
 mod graph;
+mod preflight;
 mod relations;
+pub use preflight::{ActionImpact, Preflight, PreflightMode, Reuse, RuleImpact, Violation};
 mod retention;
 pub use retention::{Decision, ProofPolicy, Selection};
 mod runtime;
@@ -26,14 +28,14 @@ type Names = Named<String>;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Source {
+struct Source<A = Action> {
     version: u32,
     types: Named<(String, i64, i64)>,
     entities: Named<Names>,
     rules: Named<RuleSpec>,
     #[serde(default, deserialize_with = "present")]
     access: Option<Access>,
-    actions: Named<Action>,
+    actions: Named<A>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -93,11 +95,13 @@ fn at_most() -> String {
     "<=".into()
 }
 
+#[derive(PartialEq, Eq)]
 struct Scope {
     label: String,
     fields: Names,
     unit: String,
 }
+#[derive(PartialEq, Eq)]
 enum Kind {
     Each,
     Pairs,
@@ -111,6 +115,7 @@ enum Kind {
         exact: bool,
     },
 }
+#[derive(PartialEq, Eq)]
 struct Rule {
     kind: Kind,
     table: String,
@@ -328,26 +333,19 @@ impl Catalog {
     }
 }
 
-impl Model {
-    pub fn compile(text: &str) -> Result<Self> {
-        Self::build(text, None)
-    }
-    fn build(text: &str, replay: Option<Vec<solver::Query>>) -> Result<Self> {
-        let src: Source = parse(text)?;
-        if src.version != 1 {
+impl<A> Source<A> {
+    fn catalog(self, s: &mut Solver) -> Result<(Catalog, Schema, Named<A>)> {
+        if self.version != 1 {
             return Err(Error::new("version", "expected VDL 1"));
         }
-        if src.actions.is_empty() {
-            return Err(schema("empty actions"));
-        }
         let mut c = Catalog {
-            access: src.access,
+            access: self.access,
             types: Named::new(),
             fields: Named::new(),
             rules: Named::new(),
             scope: None,
         };
-        for t in src.entities.keys() {
+        for t in self.entities.keys() {
             name(t)?;
             c.types.insert(
                 format!("@{t}"),
@@ -358,19 +356,19 @@ impl Model {
                 },
             );
         }
-        for (k, (unit, min, max)) in src.types {
+        for (k, (unit, min, max)) in self.types {
             name(&k)?;
             name(&unit)?;
             if min > max
                 || unit
                     .strip_suffix("Id")
-                    .is_some_and(|t| src.entities.contains_key(t))
+                    .is_some_and(|t| self.entities.contains_key(t))
             {
                 return Err(schema(k));
             }
             c.types.insert(k, TypeSpec { unit, min, max });
         }
-        for (table, attrs) in src.entities {
+        for (table, attrs) in self.entities {
             let mut cols = Names::from([("id".into(), format!("@{table}"))]);
             // Match VDL's logical binding order, independent of redb column offsets.
             let mut plain = vec![];
@@ -396,17 +394,31 @@ impl Model {
             access.validate(&c)?;
         }
         let schema = c.physical()?;
-        let mut s = Solver::new(replay)?;
-        for (label, r) in src.rules {
-            c.add_rule(label, r, &mut s)?
+        for (label, r) in self.rules {
+            c.add_rule(label, r, s)?
         }
+        Ok((c, schema, self.actions))
+    }
+}
+
+impl Model {
+    pub fn compile(text: &str) -> Result<Self> {
+        Self::build(text, None)
+    }
+    fn build(text: &str, replay: Option<Vec<solver::Query>>) -> Result<Self> {
+        let src: Source = parse(text)?;
+        if src.actions.is_empty() {
+            return Err(schema("empty actions"));
+        }
+        let mut s = Solver::new(replay);
+        let (c, schema, actions) = src.catalog(&mut s)?;
         for t in c.fields.keys() {
             let row = c.symbols(t, t, &mut s)?;
             s.feasible(&c.facts(t, &row)?, t)?;
             s.restore(0);
         }
         let mut plans = Named::new();
-        for (label, action) in src.actions {
+        for (label, action) in actions {
             name(&label)?;
             plans.insert(label.clone(), Plan::compile(&c, &mut s, &label, action)?);
             s.restore(0);

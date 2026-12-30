@@ -40,6 +40,10 @@ Each line receives one flushed JSON response. A request can fail while the sessi
 - `check-call MODEL ACTION ARGS_JSON --caller-file FILE` validates a concrete request without opening a DB. Live guards still apply at execution.
 - The host authenticates and fixes one caller per session. For [SaaS](../examples/domains/saas.json) supply a file such as `{"id":47,"role":"editor","tenant":1}`. The legacy `--actor` flag only applies to models without `access`. Never let an agent choose flags or edit the host file. See [caller permissions](access.md).
 
+## Preview a rule change
+
+Close the database, then run `vdb vdl-preflight FILE CANDIDATE.json`. Add `--full` to check the same candidate without proof reuse. Check `value.status` for `pass`, `review` or `blocked`. A successful inspection can report a blocked change. [Try the inventory proposal](preflight.md) to see a failing action, a stored row violation and proof reuse in one read-only report.
+
 ## Inspect a database
 
 Close any existing session for this file first. These commands expose global information and belong on the trusted host.

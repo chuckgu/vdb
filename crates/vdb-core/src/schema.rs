@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 pub type Row = BTreeMap<String, i64>;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct TypeSpec {
     pub unit: String,

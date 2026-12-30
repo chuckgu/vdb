@@ -25,7 +25,7 @@ fn pair(r: &Rule, a: &Row, b: &Row) -> bool {
     }) != 0
 }
 
-fn validate(c: &Catalog, data: &Data) -> Result<()> {
+pub(super) fn validate(c: &Catalog, data: &Data) -> Result<()> {
     validate_where(c, data, |_| true)
 }
 fn validate_where(c: &Catalog, data: &Data, check: impl Fn(usize) -> bool) -> Result<()> {
@@ -56,63 +56,101 @@ fn validate_except(
             continue;
         }
         let proven = |key| saved.is_some_and(|g| g.has_fact(i, key));
-        let rows = &data[&r.table];
-        let err = || failure("constraint", label);
-        match &r.kind {
-            Kind::Each => {
-                for row in rows.values() {
-                    if !proven(row["id"]) && r.test.eval(&|k| row[k]) == 0 {
-                        return Err(err());
-                    }
+        check_rule(label, r, data, proven, |_| {
+            Err(failure("constraint", label))
+        })?;
+    }
+    Ok(())
+}
+
+// Normal validation stops at the first counterexample. Preflight collects all
+// of them using the same grouping, expression evaluation and sum arithmetic.
+pub(super) fn check_rule(
+    label: &str,
+    r: &Rule,
+    data: &Data,
+    proven: impl Fn(i64) -> bool,
+    mut violation: impl FnMut(Violation) -> Result<()>,
+) -> Result<()> {
+    let rows = &data[&r.table];
+    match &r.kind {
+        Kind::Each => {
+            for row in rows.values() {
+                if !proven(row["id"]) && r.test.eval(&|k| row[k]) == 0 {
+                    violation(Violation::Each {
+                        table: r.table.clone(),
+                        key: row["id"],
+                    })?;
                 }
             }
-            Kind::Pairs => {
-                // Only a proven top-level separator permits skipping cross-group
-                // pairs. Without one the node maps every row to the same group.
-                let node = graph::Node::derive(label, r);
-                let mut groups: BTreeMap<i64, Vec<&Row>> = BTreeMap::new();
-                for a in rows.values() {
-                    let key = node.group(r, &r.table, a);
-                    if proven(key) {
+        }
+        Kind::Pairs => {
+            // Only a proven top-level separator permits skipping cross-group
+            // pairs. Without one the node maps every row to the same group.
+            let node = graph::Node::derive(label, r);
+            let mut groups: BTreeMap<i64, Vec<&Row>> = BTreeMap::new();
+            for a in rows.values() {
+                let key = node.group(r, &r.table, a);
+                if proven(key) {
+                    continue;
+                }
+                let group = groups.entry(key).or_default();
+                for b in group.iter() {
+                    // Report one counterexample per unordered pair, in a failing orientation.
+                    let (left, right) = if !pair(r, a, b) {
+                        (a["id"], b["id"])
+                    } else if !pair(r, b, a) {
+                        (b["id"], a["id"])
+                    } else {
                         continue;
-                    }
-                    let group = groups.entry(key).or_default();
-                    for b in group.iter() {
-                        if !pair(r, a, b) || !pair(r, b, a) {
-                            return Err(err());
-                        }
-                    }
-                    group.push(a);
+                    };
+                    violation(Violation::Pairs {
+                        table: r.table.clone(),
+                        key: left,
+                        peer: right,
+                    })?;
+                }
+                group.push(a);
+            }
+        }
+        Kind::Link { fk } => {
+            for a in rows.values() {
+                if !proven(a[fk]) && !pair(r, a, &data[&r.other][&a[fk]]) {
+                    violation(Violation::Link {
+                        table: r.table.clone(),
+                        key: a["id"],
+                        parent: r.other.clone(),
+                        parent_key: a[fk],
+                    })?;
                 }
             }
-            Kind::Link { fk } => {
-                for a in rows.values() {
-                    if !proven(a[fk]) && !pair(r, a, &data[&r.other][&a[fk]]) {
-                        return Err(err());
-                    }
+        }
+        Kind::Sum {
+            fk,
+            amount,
+            limit,
+            exact,
+        } => {
+            let mut sums = BTreeMap::<i64, i128>::new();
+            for row in rows.values() {
+                if !proven(row[fk]) && r.test.eval(&|k| row[k]) != 0 {
+                    *sums.entry(row[fk]).or_default() += i128::from(row[amount]);
                 }
             }
-            Kind::Sum {
-                fk,
-                amount,
-                limit,
-                exact,
-            } => {
-                let mut sums = BTreeMap::<i64, i128>::new();
-                for row in rows.values() {
-                    if !proven(row[fk]) && r.test.eval(&|k| row[k]) != 0 {
-                        *sums.entry(row[fk]).or_default() += i128::from(row[amount]);
-                    }
+            for (id, parent) in &data[&r.other] {
+                if proven(*id) {
+                    continue;
                 }
-                for (id, parent) in &data[&r.other] {
-                    if proven(*id) {
-                        continue;
-                    }
-                    let n = sums.get(id).copied().unwrap_or(0);
-                    let cap = i128::from(parent[limit]);
-                    if n > cap || (*exact && n != cap) {
-                        return Err(err());
-                    }
+                let n = sums.get(id).copied().unwrap_or(0);
+                let cap = i128::from(parent[limit]);
+                if n > cap || (*exact && n != cap) {
+                    violation(Violation::Sum {
+                        table: r.other.clone(),
+                        key: *id,
+                        total: n.to_string(),
+                        limit: parent[limit],
+                        compare: if *exact { "==" } else { "<=" },
+                    })?;
                 }
             }
         }
@@ -287,7 +325,7 @@ impl Image<'_> {
 }
 
 pub struct Store {
-    core: Core,
+    pub(super) core: Core,
     model: Model,
     graph: Option<Mutex<Graph>>,
 }
@@ -488,7 +526,7 @@ impl Store {
         result.persisted = false;
         Ok(result)
     }
-    fn data(model: &Model, view: &Snapshot<'_>) -> Result<Data> {
+    pub(super) fn data(model: &Model, view: &Snapshot<'_>) -> Result<Data> {
         let mut data = Data::new();
         for t in model.catalog.fields.keys() {
             let rows = view.scan(t, 1, i64::MAX, usize::MAX)?;

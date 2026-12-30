@@ -64,4 +64,4 @@ Expect one accepted request, one `fits` rejection and a final `used` value of 4.
 
 A `static` check with `basis: invariants` follows from the model and action. A `guarded` result depends on every condition in `assumptions`. A `runtime` check needs the actual request or data. Its counterexample illustrates why the compiler cannot generally assume it. An actual request can still succeed.
 
-The model is stored in the database. Editing the source JSON does not migrate existing files. Use a fresh file and test both positive and negative cases before putting a new model into service.
+The model is stored in the database. Editing the source JSON does not migrate existing files. [Run a read-only preflight](preflight.md) against a proposed model to find affected actions and existing violations. Use a fresh file and test both positive and negative cases before putting a new model into service.

@@ -46,6 +46,40 @@ Each history starts from its [checked-in seed](../examples/domains). The fixture
 
 When changing a rule, inspect the expected state by hand, record why any outcomes must change, and add a regression that fails without the fix. Keep the input, expected outcome and explanation together.
 
+## Rule change preflight
+
+Run `cargo test --locked --test vdl preflight:: -- --nocapture`. The [tests and five proposals](../crates/vdb-core/tests/vdl/preflight.rs) replay the 72 requests under each storage policy and check one proposed model per final snapshot. They compare affected actions, errors, guard transitions and exact data findings with `--full`. They also check hand-written expected keys and conditions. Solver witness values can differ.
+
+Counts below are **reused / attempted** with all certificates stored. Each proposal changes a business rule or a numeric bound. Three also request a strict action guarantee through `ensure`. A failed guarantee blocks that action at compile time. A row rule alone can instead add a runtime check.
+
+| Model and proposed change | Action impact | Stored data findings | Solver queries | Static goals | Groups |
+| --- | --- | --- | ---: | ---: | ---: |
+| Reservations, 45-minute limit and 90-minute room buffer | `reserve` fails `shortBooking` | Bookings 2 and 3 each last 60 minutes and the pair has a 60-minute gap | 18/64 | 7/22 | 6/9 |
+| HR, pending leave also consumes quota | `submit` needs `withinQuota` at runtime | Employee 1 has 8 days against 5 | 67/76 | 21/24 | 5/7 |
+| Health, prescription begins after visit day | `prescribe` fails `nextDay` | Prescription 3 starts on the date of visit 20 | 45/52 | 20/23 | 8/11 |
+| Logistics, keep 3 units in stock | `ship` fails `keepReserve` | Stock 2 has 2 units | 7/76 | 1/20 | 6/8 |
+| SaaS, maximum file size 64 | `upload` takes the narrower input type | Document 3 has size 100 | 14/76 | 4/23 | 7/7 |
+| **Total** | **3 actions fail compilation** | **7 findings** | **151/344** | **53/112** | **32/42** |
+
+Static goals count successful primary proofs reached before any failure. The 112 goals come from these proposals, including partial plans. They are a subset of 344 queries. Cached feasibility checks and counterexamples can also avoid solver calls. Unchanged expressions can need fresh proofs when the surrounding assumptions change.
+
+The original full-storage snapshots had 40 certificates. The candidates reused 32 of them and required 42 row or group checks in total. That saves 76.2% of checks at this granularity. The automatic and adaptive policies stored zero group certificates for these short histories. Both still reused the same 151 solver answers. The tests cover partially cached groups separately by warming a single stock key and changing the order of the rules.
+
+### Automatic storage on larger snapshots
+
+The same proposals run on [synthetic seeds](../crates/vdb-core/benchmarks/datasets.rs) with 64 groups and 12 child rows per group in each domain. These are fresh stores before workload adaptation. Each report must agree with a full check.
+
+| Domain | Stored before | Reused | Candidate groups |
+| --- | ---: | ---: | ---: |
+| Reservations | 192 | 128 | 1,728 |
+| HR | 128 | 64 | 1,664 |
+| Health | 128 | 64 | 960 |
+| Logistics | 0 | 0 | 256 |
+| SaaS | 128 | 128 | 192 |
+| **Total** | **576** | **384** | **4,800** |
+
+Automatic storage reused 66.7% of the available certificates, covering 8.0% of candidate groups. A cached group can eliminate many pair comparisons. Neither percentage estimates elapsed time. The [preflight guide](preflight.md) explains snapshot costs, status values and the read-only API.
+
 ## Exhaust bounded state spaces
 
 The [finite tests](../crates/vdb-core/tests/vdl/exhaustive.rs) compare the compiler and database with direct Rust arithmetic. The reference calculations use neither VDL expressions nor a solver.

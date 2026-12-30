@@ -1139,3 +1139,5 @@ mod access;
 mod decisions;
 #[path = "vdl/exhaustive.rs"]
 mod exhaustive;
+#[path = "vdl/preflight.rs"]
+mod preflight;
